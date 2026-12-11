@@ -39,7 +39,7 @@
 <p><code>db.transaction(fn)</code> runs <code>fn</code> inside one SQLite transaction and returns whatever <code>fn</code> returned. If <code>fn</code> throws, every write inside it is rolled back and the error propagates unchanged. Nested calls open savepoints instead of new transactions.</p>
 <figure class="snippet"><div class="block-label">examples/10-transactions.js</div><pre class="code" data-lang="js"><code>'use strict';
 // All or nothing, savepoints, and the two callbacks Qeed refuses.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 db.set('account:a', 100);
@@ -154,7 +154,7 @@ still usable: 70</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-batch-'));
 const N = 5000;
@@ -208,13 +208,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-mp-'));
 const file = path.join(dir, 'shared.sqlite');
 
 const child = (mode) =&gt; `
-  const Qeed = require('qeed');
+  const Qeed = require('@na3san/qeed');
   const db = new Qeed(${JSON.stringify(file)}, { sweeperInterval: 0, busyTimeout: 10000 });
   for (let i = 0; i &lt; 200; i += 1) {
     if (${JSON.stringify(mode)} === 'loose') db.inc('counter');
@@ -267,7 +267,7 @@ a reader in a third process sees: 400</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-tx-'));
 const file = path.join(dir, 'app.sqlite');

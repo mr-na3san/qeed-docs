@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-first-'));
 const file = path.join(dir, 'app.sqlite');

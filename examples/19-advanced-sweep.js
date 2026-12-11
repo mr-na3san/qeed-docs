@@ -1,6 +1,6 @@
 'use strict';
 // The sweeper: what it removes, what it announces, and how to drive it yourself.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { autoSweep: false });
 

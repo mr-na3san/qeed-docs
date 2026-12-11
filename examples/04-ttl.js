@@ -1,6 +1,6 @@
 'use strict';
 // Expiry: reads hide expired rows, the sweeper removes them later.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { autoSweep: false });
 const expiries = [];

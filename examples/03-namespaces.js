@@ -1,6 +1,6 @@
 'use strict';
 // One file, several logical partitions, and how the default namespace applies.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { namespace: 'prod', sweeperInterval: 0 });
 

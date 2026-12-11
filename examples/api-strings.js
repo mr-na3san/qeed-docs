@@ -1,6 +1,6 @@
 'use strict';
 // set, get, has, delete, clear and ensure, with the exact shape of each return value.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { namespace: 'app', sweeperInterval: 0 });
 

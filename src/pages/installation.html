@@ -1,8 +1,8 @@
 <h1>Installation</h1>
-<p class="lead">One dependency, one file on disk, no build step. If <code>npm install qeed</code> succeeds and <code>new Qeed('app.sqlite')</code> returns a handle, you are done.</p>
+<p class="lead">One dependency, one file on disk, no build step. If <code>npm install @na3san/qeed</code> succeeds and <code>new Qeed('app.sqlite')</code> returns a handle, you are done.</p>
 
 <h2>Overview</h2>
-<p>Qeed ships as CommonJS with an exports map, so both <code>require('qeed')</code> and <code>import Qeed from 'qeed'</code> resolve to the same file. It has exactly one runtime dependency: <code>better-sqlite3</code>, which binds SQLite into the Node process. There is nothing to compile, nothing to generate, and no schema to write by hand.</p>
+<p>Qeed ships as CommonJS with an exports map, so both <code>require('@na3san/qeed')</code> and <code>import Qeed from '@na3san/qeed'</code> resolve to the same file. It has exactly one runtime dependency: <code>better-sqlite3</code>, which binds SQLite into the Node process. There is nothing to compile, nothing to generate, and no schema to write by hand.</p>
 
 <h2>Requirements</h2>
 <div class="table-wrap">
@@ -83,7 +83,7 @@
 
 <h2>A beginner path</h2>
 <ol class="steps">
-  <li><strong>Install and open a file.</strong> <code>npm install qeed</code>, then <code>new Qeed('data/app.sqlite')</code>. Create the directory first if it does not exist: Qeed creates the file, not the directory.</li>
+  <li><strong>Install and open a file.</strong> <code>npm install @na3san/qeed</code>, then <code>new Qeed('data/app.sqlite')</code>. Create the directory first if it does not exist: Qeed creates the file, not the directory.</li>
   <li><strong>Write and read one key.</strong> <code>db.set('k', value)</code> then <code>db.get('k')</code>. If that works, storage works.</li>
   <li><strong>Close the handle</strong> when the process ends. <code>db.close()</code> stops the sweeper, checkpoints on exit and unregisters the cache. A long-lived server does not need it, a script does.</li>
   <li><strong>Add the second handle you actually need.</strong> A read-only handle for a report process, or a second writable handle in the same process. Both are supported; a second <em>writer process</em> is not.</li>
@@ -93,7 +93,7 @@
 <p>The package is CommonJS with an exports map, which means both module systems work with no interop flags:</p>
 {{code:examples/esm.mjs|examples/esm.mjs}}
 {{out:examples/esm.out|Real output}}
-<p>TypeScript users get <code>types/index.d.ts</code> automatically, because <code>package.json</code> points <code>types</code> at it and the exports map names it per condition. Import it as <code>import Qeed = require('qeed')</code> or with <code>esModuleInterop</code> as a default import.</p>
+<p>TypeScript users get <code>types/index.d.ts</code> automatically, because <code>package.json</code> points <code>types</code> at it and the exports map names it per condition. Import it as <code>import Qeed = require('@na3san/qeed')</code> or with <code>esModuleInterop</code> as a default import.</p>
 
 <h2>Edge cases</h2>
 <ul>

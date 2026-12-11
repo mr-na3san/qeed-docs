@@ -1,5 +1,5 @@
 // The package is CommonJS with an exports map, so ESM gets a default export.
-import Qeed from 'qeed';
+import Qeed from '@na3san/qeed';
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 db.set('from', 'esm');

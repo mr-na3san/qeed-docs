@@ -39,7 +39,7 @@
 <p><code>new Qeed(file, options)</code> takes a file path (or <code>':memory:'</code>) and one options object. The resolved options are available as <code>db.options</code>, with every default filled in, so you can log them at boot and see exactly what a process is running with.</p>
 <figure class="snippet"><div class="block-label">examples/24-configuration.js</div><pre class="code" data-lang="js"><code>'use strict';
 // Every constructor option, its default, and the effect you can observe.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:');
 console.log('defaults:', JSON.stringify(db.options));
@@ -170,7 +170,7 @@ options as the only argument: no-file :memory:</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-config-'));
 const db = new Qeed(path.join(dir, 'app.sqlite'), {
@@ -198,7 +198,7 @@ everything else is a default: true</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-tuned-'));
 const db = new Qeed(path.join(dir, 'batch.sqlite'), {

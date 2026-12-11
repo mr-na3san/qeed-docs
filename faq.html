@@ -75,7 +75,7 @@
 <p>There is no schema. Each value is opaque JSON, so adding a field is just writing it. The usual pattern is a version field inside the value and a read path that upgrades old shapes:</p>
 <figure class="snippet"><div class="block-label">examples/32-faq-versioning.js</div><pre class="code" data-lang="js"><code>'use strict';
 // No schema: a version field inside the value, upgraded on read.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

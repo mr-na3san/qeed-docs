@@ -48,7 +48,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-app-'));
 const db = new Qeed(path.join(dir, 'app.sqlite'), { namespace: 'app' });
@@ -107,7 +107,7 @@ cache hit rate: 0.3</code></pre></figure>
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-first-'));
 const file = path.join(dir, 'app.sqlite');
@@ -143,7 +143,7 @@ after reopen: {"name":"Ada","plan":"pro"}</code></pre></figure>
 <h3 id="2-store-an-object-then-change-part-of-it">2. Store an object, then change part of it</h3>
 <figure class="snippet"><div class="block-label">examples/05-update-merge-ensure.js</div><pre class="code" data-lang="js"><code>'use strict';
 // update, merge and ensure: the three ways to change or seed a key.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 
@@ -200,7 +200,7 @@ merge into an array value: QEED_INVALID_VALUE - merge requires the existing valu
 <h3 id="3-let-a-key-expire">3. Let a key expire</h3>
 <figure class="snippet"><div class="block-label">examples/04-ttl.js</div><pre class="code" data-lang="js"><code>'use strict';
 // Expiry: reads hide expired rows, the sweeper removes them later.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { autoSweep: false });
 const expiries = [];
@@ -247,7 +247,7 @@ set without ttl clears the expiry: true</code></pre></figure>
 <h3 id="4-list-what-is-in-a-namespace">4. List what is in a namespace</h3>
 <figure class="snippet"><div class="block-label">examples/api-scans.js</div><pre class="code" data-lang="js"><code>'use strict';
 // keys, values, entries and random: order, prefix, limit and offset.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 for (const key of ['user:1', 'user:2', 'user:10', 'admin:1']) db.set(key, { key });
@@ -284,7 +284,7 @@ uppercase sorts before lowercase: ["A","B","a","b"]</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-batch-'));
 const N = 5000;

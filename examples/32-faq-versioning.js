@@ -1,6 +1,6 @@
 'use strict';
 // No schema: a version field inside the value, upgraded on read.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

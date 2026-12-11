@@ -1,6 +1,6 @@
 'use strict';
 // The SQL every operator compiles to, and the parameters it binds.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { namespace: 'app', sweeperInterval: 0 });
 

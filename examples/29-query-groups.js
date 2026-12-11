@@ -1,6 +1,6 @@
 'use strict';
 // where() conditions AND together; each orWhere() starts a new OR group.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 db.set('a', { status: 'open', priority: 9, team: 'core' });

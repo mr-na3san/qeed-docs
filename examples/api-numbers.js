@@ -1,6 +1,6 @@
 'use strict';
 // update, merge, inc, dec, push and pull.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

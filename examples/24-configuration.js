@@ -1,6 +1,6 @@
 'use strict';
 // Every constructor option, its default, and the effect you can observe.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:');
 console.log('defaults:', JSON.stringify(db.options));

@@ -39,7 +39,7 @@
 <p>Each handle owns a cache of encoded rows. <code>get</code>, <code>has</code> and the write helpers that need the current row consult it first. Writes fill it. Deletes, clears, expiry, sweeps, rollbacks, imports and restores invalidate it. You can watch it with <code>db.cache.stats()</code> or <code>db.stats().cache</code>, and turn it off with two different options.</p>
 <figure class="snippet"><div class="block-label">examples/12-cache-basics.js</div><pre class="code" data-lang="js"><code>'use strict';
 // The read cache: hits, misses, invalidation and how to turn it off.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { cacheEntries: 3, sweeperInterval: 0 });
 
@@ -136,7 +136,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-handles-'));
 const file = path.join(dir, 'shared.sqlite');
@@ -166,7 +166,7 @@ writer.set('cross', 'before');
 console.log('cached read:', writer.get('cross'));
 
 execFileSync(process.execPath, ['-e', `
-  const Qeed = require('qeed');
+  const Qeed = require('@na3san/qeed');
   const db = new Qeed(${JSON.stringify(file)}, { sweeperInterval: 0 });
   db.set('cross', 'after');
   db.close();
@@ -222,7 +222,7 @@ after clearing this process cache: after</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-cachebench-'));
 const file = path.join(dir, 'bench.sqlite');

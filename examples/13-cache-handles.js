@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-handles-'));
 const file = path.join(dir, 'shared.sqlite');
@@ -34,7 +34,7 @@ writer.set('cross', 'before');
 console.log('cached read:', writer.get('cross'));
 
 execFileSync(process.execPath, ['-e', `
-  const Qeed = require('qeed');
+  const Qeed = require('@na3san/qeed');
   const db = new Qeed(${JSON.stringify(file)}, { sweeperInterval: 0 });
   db.set('cross', 'after');
   db.close();

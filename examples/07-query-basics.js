@@ -1,6 +1,6 @@
 'use strict';
 // Filtering, sorting and counting over stored values, in SQLite.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

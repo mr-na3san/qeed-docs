@@ -4,13 +4,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-mp-'));
 const file = path.join(dir, 'shared.sqlite');
 
 const child = (mode) => `
-  const Qeed = require('qeed');
+  const Qeed = require('@na3san/qeed');
   const db = new Qeed(${JSON.stringify(file)}, { sweeperInterval: 0, busyTimeout: 10000 });
   for (let i = 0; i < 200; i += 1) {
     if (${JSON.stringify(mode)} === 'loose') db.inc('counter');

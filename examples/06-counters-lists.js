@@ -1,6 +1,6 @@
 'use strict';
 // inc, dec, push and pull, and the numbers they return.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

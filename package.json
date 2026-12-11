@@ -14,6 +14,6 @@
   "devDependencies": {
     "better-sqlite3": "^11.10.0",
     "puppeteer-core": "^23.11.1",
-    "qeed": "file:../qeed/qeed"
+    "@na3san/qeed": "^0.1.0"
   }
 }

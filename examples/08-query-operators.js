@@ -1,6 +1,6 @@
 'use strict';
 // Every operator, including the two that surprise people: ne and isNull.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

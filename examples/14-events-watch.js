@@ -1,6 +1,6 @@
 'use strict';
 // Events and watchers: what fires, in what order, and what a broken listener cannot do.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 const log = [];

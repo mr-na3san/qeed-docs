@@ -1,6 +1,6 @@
 'use strict';
 // select, pluck, sort, limit, offset, count, exists and toSQL.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

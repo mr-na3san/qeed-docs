@@ -1,6 +1,6 @@
 'use strict';
 // update, merge and ensure: the three ways to change or seed a key.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

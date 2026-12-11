@@ -39,7 +39,7 @@
 <p><code>db.query()</code> returns a builder. You chain methods onto it and finish with one of <code>get</code>, <code>first</code>, <code>count</code>, <code>exists</code>, or <code>toSQL</code> if you want to see what will run. The builder is cheap and single-use: every terminal call builds its statement and runs it.</p>
 <figure class="snippet"><div class="block-label">examples/07-query-basics.js</div><pre class="code" data-lang="js"><code>'use strict';
 // Filtering, sorting and counting over stored values, in SQLite.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 
@@ -140,7 +140,7 @@ LIMIT ? OFFSET ?</code></pre></figure>
 <p>This is the output of <code>examples/27-query-sql.js</code>, which asks each operator for its SQL. The two leading parameters are always the namespace and the current time.</p>
 <figure class="snippet"><div class="block-label">examples/27-query-sql.js</div><pre class="code" data-lang="js"><code>'use strict';
 // The SQL every operator compiles to, and the parameters it binds.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { namespace: 'app', sweeperInterval: 0 });
 
@@ -292,7 +292,7 @@ limit and offset are bound too:
 </ol>
 <figure class="snippet"><div class="block-label">examples/09-query-projection.js</div><pre class="code" data-lang="js"><code>'use strict';
 // select, pluck, sort, limit, offset, count, exists and toSQL.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 
@@ -349,7 +349,7 @@ rows come back as copies: 25</code></pre></figure>
 <p>Conditions added with <code>where</code> are ANDed inside one group. Each <code>orWhere</code> starts a new group, and the groups are ORed. That makes <code>(a AND b) OR (c)</code> expressible without parentheses:</p>
 <figure class="snippet"><div class="block-label">examples/29-query-groups.js</div><pre class="code" data-lang="js"><code>'use strict';
 // where() conditions AND together; each orWhere() starts a new OR group.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 db.set('a', { status: 'open', priority: 9, team: 'core' });
@@ -384,7 +384,7 @@ a leading orWhere still starts one group: [ 'c', 'd' ]</code></pre></figure>
 <p>Dot paths address object keys, segment by segment, up to eight levels. Each segment must start with a letter or underscore and contain only letters, digits and underscores, which means array indexes are not addressable: <code>where('tags.0', ...)</code> throws <code>ValidationError</code>.</p>
 <figure class="snippet"><div class="block-label">examples/08-query-operators.js</div><pre class="code" data-lang="js"><code>'use strict';
 // Every operator, including the two that surprise people: ne and isNull.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

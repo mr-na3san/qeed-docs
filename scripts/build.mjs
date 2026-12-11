@@ -92,7 +92,8 @@ function shell(page, body) {
 <title>${page.slug === 'index' ? page.title : `${page.nav} · Qeed`}</title>
 <meta name="description" content="${esc(page.desc)}">
 <meta name="color-scheme" content="dark light">
-<link rel="icon" href="assets/logo.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="${page.slug}">

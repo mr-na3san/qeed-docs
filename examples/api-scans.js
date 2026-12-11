@@ -1,6 +1,6 @@
 'use strict';
 // keys, values, entries and random: order, prefix, limit and offset.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 for (const key of ['user:1', 'user:2', 'user:10', 'admin:1']) db.set(key, { key });

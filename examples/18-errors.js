@@ -1,6 +1,6 @@
 'use strict';
 // The error surface: one base class, stable codes, no SQL or file paths in messages.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 const { QeedError, InvalidKeyError, InvalidValueError, ValidationError } = Qeed.errors;
 
 const db = new Qeed(':memory:', { maxValueSize: 32, sweeperInterval: 0 });

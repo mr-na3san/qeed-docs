@@ -69,7 +69,7 @@
 </dl>
 <figure class="snippet"><div class="block-label">examples/18-errors.js</div><pre class="code" data-lang="js"><code>'use strict';
 // The error surface: one base class, stable codes, no SQL or file paths in messages.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 const { QeedError, InvalidKeyError, InvalidValueError, ValidationError } = Qeed.errors;
 
 const db = new Qeed(':memory:', { maxValueSize: 32, sweeperInterval: 0 });
@@ -141,7 +141,7 @@ version: 0.1.0</code></pre></figure>
 <h2 id="writing-and-reading-values">Writing and reading values</h2>
 <figure class="snippet"><div class="block-label">examples/api-strings.js</div><pre class="code" data-lang="js"><code>'use strict';
 // set, get, has, delete, clear and ensure, with the exact shape of each return value.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { namespace: 'app', sweeperInterval: 0 });
 
@@ -235,7 +235,7 @@ ensure with a bad key -&gt; QEED_INVALID_KEY</code></pre></figure>
 <h2 id="updating-in-place">Updating in place</h2>
 <figure class="snippet"><div class="block-label">examples/api-numbers.js</div><pre class="code" data-lang="js"><code>'use strict';
 // update, merge, inc, dec, push and pull.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 
@@ -324,7 +324,7 @@ merge an array -&gt; QEED_INVALID_VALUE</code></pre></figure>
 <h2 id="scanning">Scanning</h2>
 <figure class="snippet"><div class="block-label">examples/api-scans.js</div><pre class="code" data-lang="js"><code>'use strict';
 // keys, values, entries and random: order, prefix, limit and offset.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 for (const key of ['user:1', 'user:2', 'user:10', 'admin:1']) db.set(key, { key });
@@ -376,7 +376,7 @@ uppercase sorts before lowercase: ["A","B","a","b"]</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-stats-'));
 const db = new Qeed(path.join(dir, 'app.sqlite'), { sweeperInterval: 0 });
@@ -447,7 +447,7 @@ data survives both -&gt; {"hello":"world"}</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-backup-'));
 const file = path.join(dir, 'app.sqlite');
@@ -535,7 +535,7 @@ database still readable after a failed restore: 501</code></pre></figure>
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-dump-'));
 const dump = path.join(dir, 'dump.ndjson');
@@ -611,7 +611,7 @@ the good line did not land: true</code></pre></figure>
 <h2 id="transactions-queries-and-events">Transactions, queries and events</h2>
 <figure class="snippet"><div class="block-label">examples/10-transactions.js</div><pre class="code" data-lang="js"><code>'use strict';
 // All or nothing, savepoints, and the two callbacks Qeed refuses.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 db.set('account:a', 100);
@@ -706,7 +706,7 @@ still usable: 70</code></pre></figure>
 
 <figure class="snippet"><div class="block-label">examples/14-events-watch.js</div><pre class="code" data-lang="js"><code>'use strict';
 // Events and watchers: what fires, in what order, and what a broken listener cannot do.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 const log = [];
@@ -832,7 +832,7 @@ empty pattern: QEED_VALIDATION: Watch pattern must be a non-empty string
 </div>
 <figure class="snippet"><div class="block-label">examples/09-query-projection.js</div><pre class="code" data-lang="js"><code>'use strict';
 // select, pluck, sort, limit, offset, count, exists and toSQL.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { sweeperInterval: 0 });
 

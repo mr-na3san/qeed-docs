@@ -1,6 +1,6 @@
 'use strict';
 // The read cache: hits, misses, invalidation and how to turn it off.
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed(':memory:', { cacheEntries: 3, sweeperInterval: 0 });
 

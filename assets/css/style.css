@@ -220,9 +220,19 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
   padding: 2px 5px; border-radius: 5px;
   background: var(--surface-2); border: 1px solid var(--line);
   color: color-mix(in srgb, var(--violet-soft) 78%, var(--text));
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .prose a code { border-color: var(--line-strong); }
+
+/* pre blocks that are not inside a .snippet still get their own scroll box */
+.prose pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.prose pre:not(.code) {
+  margin: 0 0 20px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg);
+  font-family: var(--mono); font-size: 0.83rem; line-height: 1.62; tab-size: 2;
+}
+.prose pre code { white-space: pre; overflow-wrap: normal; }
 
 /* ---------- tables ---------- */
 .prose .table-wrap { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -246,7 +256,7 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
   color: color-mix(in srgb, var(--text) 88%, var(--text-dim));
   tab-size: 2; -webkit-overflow-scrolling: touch;
 }
-.snippet pre.code code { background: none; border: 0; padding: 0; font: inherit; color: inherit; white-space: pre; }
+.snippet pre.code code { background: none; border: 0; padding: 0; font: inherit; color: inherit; white-space: pre; overflow-wrap: normal; }
 .snippet.output { border-color: rgba(74, 222, 128, 0.16); background: color-mix(in srgb, var(--code-bg) 88%, #052e16); }
 .snippet.output .block-label { color: color-mix(in srgb, var(--ok) 65%, var(--text-faint)); }
 .snippet.output pre.code { color: color-mix(in srgb, var(--text) 74%, var(--text-dim)); }
@@ -287,7 +297,7 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 
 /* ---------- callouts ---------- */
 .callout {
-  display: grid; grid-template-columns: 22px 1fr; gap: 12px;
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px;
   margin: 0 0 20px; padding: 14px 16px;
   border: 1px solid var(--line); border-left: 2px solid var(--violet);
   border-radius: var(--radius-sm); background: var(--surface);
@@ -332,6 +342,9 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 .btn.primary:hover { box-shadow: 0 16px 38px -14px var(--violet-glow); }
 
 .grid { display: grid; gap: 14px; margin: 24px 0 8px; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); }
+/* grid and flex children default to min-width:auto, so a long unbreakable
+   child (inline code, a URL) widens the track and the whole page scrolls. */
+.grid > *, .pager > *, .callout > * { min-width: 0; }
 .card {
   padding: 18px; border-radius: var(--radius);
   border: 1px solid var(--line); background: var(--surface);
@@ -344,7 +357,7 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 
 /* ---------- pager + footer ---------- */
 .pager {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px;
   max-width: var(--content-w); margin: 56px auto 0;
 }
 .pager-link {
@@ -402,7 +415,8 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 .search-foot span { display: inline-flex; align-items: center; gap: 5px; }
 
 /* ---------- misc components ---------- */
-.kv { display: grid; grid-template-columns: minmax(140px, 210px) 1fr; gap: 6px 18px; margin: 0 0 20px; font-size: 0.9rem; }
+.kv { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 6px 18px; margin: 0 0 20px; font-size: 0.9rem; }
+.kv dt, .kv dd { min-width: 0; }
 .kv dt { color: var(--text-faint); }
 .kv dd { margin: 0; color: var(--text-dim); }
 
@@ -469,7 +483,7 @@ h2:hover .anchor-link, h3:hover .anchor-link { opacity: 1; }
   .prose h1 { font-size: 1.85rem; }
   .prose h2 { margin-top: 42px; }
   .pager { grid-template-columns: 1fr; }
-  .kv { grid-template-columns: 1fr; gap: 2px 0; }
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
   .kv dd { margin-bottom: 10px; }
   .site-footer { margin-top: 34px; }
 }

@@ -1,7 +1,7 @@
-qeed bench: 100,000 keys, node v22.23.5, sqlite 3.49.2
-get (sequential keys)          100000 ops     1275.9 ms       78373 ops/s
-query where + limit 1000         1000 ops        5.5 ms      180454 ops/s
-query count (2 filters)          5100 ops       54.8 ms       93096 ops/s
-query sort + project              100 ops       51.8 ms        1931 ops/s
-query prefix count               1111 ops        0.3 ms     4432051 ops/s
-keys (full scan)               100000 ops      348.5 ms      286955 ops/s
+qeed bench: 100,000 keys, node v22.23.5, sqlite 3.54.1
+get (sequential keys)          100000 ops     1777.7 ms       56252 ops/s
+query where + limit 1000         1000 ops        7.1 ms      141214 ops/s
+query count (2 filters)          5100 ops       72.0 ms       70824 ops/s
+query sort + project              100 ops       75.9 ms        1317 ops/s
+query prefix count               1111 ops        0.4 ms     2617135 ops/s
+keys (full scan)               100000 ops      329.2 ms      303794 ops/s

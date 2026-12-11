@@ -70,8 +70,8 @@
 <thead><tr><th>Lever</th><th>Effect</th><th>When</th></tr></thead>
 <tbody>
 <tr><td><code>transaction</code> around a batch</td><td>2-4x on writes</td><td>Always, for more than a handful of writes</td></tr>
-<tr><td><code>cacheEntries</code></td><td>Up to about 5x on hot reads</td><td>When reads repeat on a working set</td></tr>
-<tr><td><code>cacheEnabled: false</code></td><td>About 10% faster on a one-pass scan</td><td>Batch jobs and report generators</td></tr>
+<tr><td><code>cacheEntries</code></td><td>Up to about 3x on hot reads</td><td>When reads repeat on a working set</td></tr>
+<tr><td><code>cacheEnabled: false</code></td><td>About 16% faster on a one-pass scan</td><td>Batch jobs and report generators</td></tr>
 <tr><td><code>prefix()</code> before value filters</td><td>Turns a namespace scan into an index range</td><td>Whenever the key has a structure</td></tr>
 <tr><td><code>sqliteCacheSize</code></td><td>Fewer page reads on large scans</td><td>When the working set exceeds 2 MB</td></tr>
 <tr><td><code>optimize()</code> after a batch</td><td>Truncates the WAL, keeps reads fast</td><td>After bulk imports and large deletes</td></tr>

@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link is-current" href="cache.html" aria-current="page">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -263,23 +263,23 @@ run('cold keys, cache on (1000)', { cacheEntries: 1000 }, 50000, cold);
 run('cold keys, cache off', { cacheEnabled: false }, 50000, cold);
 
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>hot keys, cache on (1000)       200000 reads    241.7 ms    827499 reads/s  hitRate 0.9975  sum 49900000
-hot keys, cache off             200000 reads   1110.4 ms    180111 reads/s  hitRate      0  sum 49900000
-cold keys, cache on (1000)       50000 reads    298.3 ms    167610 reads/s  hitRate 0.0196  sum 1249975000
-cold keys, cache off             50000 reads    252.0 ms    198439 reads/s  hitRate      0  sum 1249975000</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>hot keys, cache on (1000)       200000 reads    484.0 ms    413262 reads/s  hitRate 0.9975  sum 49900000
+hot keys, cache off             200000 reads   1669.7 ms    119779 reads/s  hitRate      0  sum 49900000
+cold keys, cache on (1000)       50000 reads    475.6 ms    105124 reads/s  hitRate 0.0196  sum 1249975000
+cold keys, cache off             50000 reads    402.6 ms    124186 reads/s  hitRate      0  sum 1249975000</code></pre></figure>
 
 <div class="table-wrap">
 <table>
 <thead><tr><th>Pattern</th><th>Cache on</th><th>Cache off</th><th>What it means</th></tr></thead>
 <tbody>
-<tr><td>500 hot keys, 200,000 reads</td><td>about 838,000 reads/s, hit rate 0.9975</td><td>about 177,000 reads/s</td><td>The cache is worth about 4.7x when the working set fits</td></tr>
-<tr><td>50,000 cold keys, 50,000 reads</td><td>about 164,000 reads/s, hit rate 0.0196</td><td>about 183,000 reads/s</td><td>On a single-pass scan the cache costs about 10% and saves nothing</td></tr>
+<tr><td>500 hot keys, 200,000 reads</td><td>about 416,000 reads/s, hit rate 0.9975</td><td>about 125,000 reads/s</td><td>The cache is worth about 3.3x when the working set fits</td></tr>
+<tr><td>50,000 cold keys, 50,000 reads</td><td>about 108,000 reads/s, hit rate 0.0196</td><td>about 129,000 reads/s</td><td>On a single-pass scan the cache costs about 16% and saves nothing</td></tr>
 </tbody>
 </table>
 </div>
 
 <ul>
-  <li><strong>A hit is roughly 5x cheaper than a statement</strong> on a warm page cache, because it skips binding, the B-tree walk and the row copy. It still pays JSON decode.</li>
+  <li><strong>A hit is roughly 3x cheaper than a statement</strong> on a warm page cache, because it skips binding, the B-tree walk and the row copy. It still pays JSON decode.</li>
   <li><strong>Memory is the encoded size plus a Map entry per row.</strong> 10,000 entries of 1 KB is about 10 MB, plus overhead. The cache does not count toward <code>stats().bytes</code>, which reports the file.</li>
   <li><strong>Every write costs an invalidate plus an insert.</strong> A write-heavy workload with no repeated reads pays that for nothing.</li>
   <li><strong>Cache invalidation is O(1) per key</strong> and O(entries) for a namespace clear or a rollback, because the clear walks the Map.</li>
@@ -322,7 +322,7 @@ cold keys, cache off             50000 reads    252.0 ms    198439 reads/s  hitR
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="transactions.html"><span class="pager-dir">Previous</span><span class="pager-title">Transactions</span></a><a class="pager-link next" href="api.html"><span class="pager-dir">Next</span><span class="pager-title">API Reference</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

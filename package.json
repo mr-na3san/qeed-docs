@@ -12,8 +12,8 @@
     "overflow": "node scripts/check-overflow.mjs"
   },
   "devDependencies": {
-    "better-sqlite3": "^11.10.0",
+    "better-sqlite3": "^13.2.0",
     "puppeteer-core": "^23.11.1",
-    "@na3san/qeed": "^0.1.0"
+    "@na3san/qeed": "^0.1.1"
   }
 }

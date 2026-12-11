@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link is-current" href="api.html" aria-current="page">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -65,7 +65,7 @@
 <h3 id="statics">Statics</h3>
 <dl class="kv">
 <dt><code>Qeed.errors</code></dt><dd>An object holding the eight error classes: <code>QeedError</code>, <code>InvalidKeyError</code>, <code>InvalidValueError</code>, <code>ValidationError</code>, <code>TransactionError</code>, <code>QueryError</code>, <code>BackupError</code>, <code>CacheError</code>. The same classes are also exported individually.</dd>
-<dt><code>Qeed.version</code></dt><dd>The package version string, <code>'0.1.0'</code> for this release.</dd>
+<dt><code>Qeed.version</code></dt><dd>The package version string, <code>'0.1.1'</code> for this release.</dd>
 </dl>
 <figure class="snippet"><div class="block-label">examples/18-errors.js</div><pre class="code" data-lang="js"><code>'use strict';
 // The error surface: one base class, stable codes, no SQL or file paths in messages.
@@ -136,7 +136,7 @@ instanceof ValidationError: false
 as JSON for a log line: {"name":"InvalidKeyError","code":"QEED_INVALID_KEY","message":"Key must not be empty"}
 closed handle -&gt; QEED_CLOSED: Database is closed
 error classes exported: QeedError, InvalidKeyError, InvalidValueError, ValidationError, TransactionError, QueryError, BackupError, CacheError
-version: 0.1.0</code></pre></figure>
+version: 0.1.1</code></pre></figure>
 
 <h2 id="writing-and-reading-values">Writing and reading values</h2>
 <figure class="snippet"><div class="block-label">examples/api-strings.js</div><pre class="code" data-lang="js"><code>'use strict';
@@ -171,8 +171,8 @@ console.log('ensure with a bad key -&gt;', (() =&gt; {
 })());
 
 db.close();</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>set -&gt; {"key":"user:1","namespace":"app","created":true,"expiresAt":null,"updatedAt":1796989767958}
-set on an existing key -&gt; {"key":"user:1","namespace":"app","created":false,"expiresAt":null,"updatedAt":1796989767961}
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>set -&gt; {"key":"user:1","namespace":"app","created":true,"expiresAt":null,"updatedAt":1796996483849}
+set on an existing key -&gt; {"key":"user:1","namespace":"app","created":false,"expiresAt":null,"updatedAt":1796996483853}
 get -&gt; {"name":"Ada L"}
 get missing -&gt; undefined
 has -&gt; true false
@@ -580,11 +580,11 @@ target.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>export: {"count":4,"bytes":true}
 lines in the file: 4
-first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1796989764362,"updatedAt":1796989764362}
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1796996478508,"updatedAt":1796996478508}
 import: {"count":4,"skipped":0,"durationMs":1}
 imported binary survives: true binary payload
 imported other namespace: 1
-import again with overwrite false: {"count":0,"skipped":4,"durationMs":0}
+import again with overwrite false: {"count":0,"skipped":4,"durationMs":1}
 import into a forced namespace: {"count":4,"skipped":0,"durationMs":0}
 archive keys: 4
 prefix export count: 2
@@ -880,7 +880,7 @@ limit and offset: [3,4]
 count ignores limit: 6
 exists: true false
 SQL: SELECT key, value, type FROM qeed WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."status"') END) = ? AND (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."total"') END) &gt;= ?)) ORDER BY (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."total"') END) DESC, key ASC LIMIT ? OFFSET ?
-params: ["default",1796989763737,"paid",50,10,0]
+params: ["default",1796996477623,"paid",50,10,0]
 default limit is 100: 100
 rows come back as copies: 25</code></pre></figure>
 
@@ -904,7 +904,7 @@ rows come back as copies: 25</code></pre></figure>
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="cache.html"><span class="pager-dir">Previous</span><span class="pager-title">Cache System</span></a><a class="pager-link next" href="advanced.html"><span class="pager-dir">Next</span><span class="pager-title">Advanced Guide</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

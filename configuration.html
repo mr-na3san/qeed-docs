@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link is-current" href="configuration.html" aria-current="page">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -238,7 +238,7 @@ fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 busy_timeout pragma: 15000 ms
 journal_mode: wal
 sweeper running: false
-2000 writes in one transaction: 25 ms
+2000 writes in one transaction: 43 ms
 rows: 2000
 expired rows waiting (no sweeper): 0
 expired but still in the file: 1
@@ -310,7 +310,7 @@ manual sweep removed: 1</code></pre></figure>
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="quick-start.html"><span class="pager-dir">Previous</span><span class="pager-title">Quick Start</span></a><a class="pager-link next" href="query-builder.html"><span class="pager-dir">Next</span><span class="pager-title">Query Builder</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

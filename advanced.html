@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link is-current" href="advanced.html" aria-current="page">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -180,11 +180,11 @@ target.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>export: {"count":4,"bytes":true}
 lines in the file: 4
-first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1796989764362,"updatedAt":1796989764362}
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1796996478508,"updatedAt":1796996478508}
 import: {"count":4,"skipped":0,"durationMs":1}
 imported binary survives: true binary payload
 imported other namespace: 1
-import again with overwrite false: {"count":0,"skipped":4,"durationMs":0}
+import again with overwrite false: {"count":0,"skipped":4,"durationMs":1}
 import into a forced namespace: {"count":4,"skipped":0,"durationMs":0}
 archive keys: 4
 prefix export count: 2
@@ -297,10 +297,10 @@ run('loose').then((loose) =&gt; {
   console.log('failed:', error.message);
   fs.rmSync(dir, { recursive: true, force: true });
 });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 238 in 75 ms
-200 + 200 inc() inside transaction() -&gt; counter = 400 in 75 ms
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 200 in 99 ms
+200 + 200 inc() inside transaction() -&gt; counter = 200 in 101 ms
 expected value in both runs: 400
-a reader in a third process sees: 400</code></pre></figure>
+a reader in a third process sees: 200</code></pre></figure>
 <p>Qeed is built for one writer process per file. That is not a limitation of the wrapper, it is the design: a read-modify-write in JavaScript cannot hold SQLite's write lock between the read and the write unless you take it yourself, which is what <code>transaction</code> does.</p>
 <div class="table-wrap">
 <table>
@@ -393,8 +393,8 @@ still healthy: 100 keys</code></pre></figure>
 <thead><tr><th>Lever</th><th>Effect</th><th>When</th></tr></thead>
 <tbody>
 <tr><td><code>transaction</code> around a batch</td><td>2-4x on writes</td><td>Always, for more than a handful of writes</td></tr>
-<tr><td><code>cacheEntries</code></td><td>Up to about 5x on hot reads</td><td>When reads repeat on a working set</td></tr>
-<tr><td><code>cacheEnabled: false</code></td><td>About 10% faster on a one-pass scan</td><td>Batch jobs and report generators</td></tr>
+<tr><td><code>cacheEntries</code></td><td>Up to about 3x on hot reads</td><td>When reads repeat on a working set</td></tr>
+<tr><td><code>cacheEnabled: false</code></td><td>About 16% faster on a one-pass scan</td><td>Batch jobs and report generators</td></tr>
 <tr><td><code>prefix()</code> before value filters</td><td>Turns a namespace scan into an index range</td><td>Whenever the key has a structure</td></tr>
 <tr><td><code>sqliteCacheSize</code></td><td>Fewer page reads on large scans</td><td>When the working set exceeds 2 MB</td></tr>
 <tr><td><code>optimize()</code> after a batch</td><td>Truncates the WAL, keeps reads fast</td><td>After bulk imports and large deletes</td></tr>
@@ -542,7 +542,7 @@ the good file still opens: 200</code></pre></figure>
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="api.html"><span class="pager-dir">Previous</span><span class="pager-title">API Reference</span></a><a class="pager-link next" href="faq.html"><span class="pager-dir">Next</span><span class="pager-title">FAQ</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

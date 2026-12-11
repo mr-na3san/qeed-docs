@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link is-current" href="quick-start.html" aria-current="page">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -89,7 +89,7 @@ console.log('cache hit rate:', report.cache.hitRate);
 db.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>settings on first boot: {"theme":"dark","locale":"en","pageSize":20}
-session expires at: 2026-12-11T12:49:24.977Z
+session expires at: 2026-12-11T14:41:19.295Z
 after merge: {"theme":"light","locale":"en","pageSize":20}
 page views: 1 2
 sessions: session:43=user, session:42=admin
@@ -231,7 +231,7 @@ setTimeout(() =&gt; {
   db.close();
 }, 120);</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>otp now: 123456
-expires in ms: 57
+expires in ms: 56
 stats.expired now: 0
 otp after expiry: undefined
 has otp: false
@@ -319,11 +319,11 @@ console.log('read+write batch  :', (Number(process.hrtime.bigint() - t2) / 1e6).
 
 db.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 113.8 ms 43953 ops/s
-one transaction   : 31.4 ms 159048 ops/s
-speed-up          : 3.62x
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 183.5 ms 27245 ops/s
+one transaction   : 58.7 ms 85185 ops/s
+speed-up          : 3.13x
 rows after both   : 5000
-read+write batch  : 83.5 ms</code></pre></figure>
+read+write batch  : 125.9 ms</code></pre></figure>
 <p>The speed-up is not a micro-optimisation: outside a transaction every <code>set</code> is its own commit, and a commit is an fsync. The exact ratio depends on your disk; the direction never changes.</p>
 
 <h2 id="edge-cases-worth-knowing-on-day-one">Edge cases worth knowing on day one</h2>
@@ -370,7 +370,7 @@ read+write batch  : 83.5 ms</code></pre></figure>
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="installation.html"><span class="pager-dir">Previous</span><span class="pager-title">Installation</span></a><a class="pager-link next" href="configuration.html"><span class="pager-dir">Next</span><span class="pager-title">Configuration</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

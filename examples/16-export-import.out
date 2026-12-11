@@ -1,10 +1,10 @@
 export: {"count":4,"bytes":true}
 lines in the file: 4
-first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1796989764362,"updatedAt":1796989764362}
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1796996478508,"updatedAt":1796996478508}
 import: {"count":4,"skipped":0,"durationMs":1}
 imported binary survives: true binary payload
 imported other namespace: 1
-import again with overwrite false: {"count":0,"skipped":4,"durationMs":0}
+import again with overwrite false: {"count":0,"skipped":4,"durationMs":1}
 import into a forced namespace: {"count":4,"skipped":0,"durationMs":0}
 archive keys: 4
 prefix export count: 2

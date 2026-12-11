@@ -8,6 +8,6 @@ limit and offset: [3,4]
 count ignores limit: 6
 exists: true false
 SQL: SELECT key, value, type FROM qeed WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."status"') END) = ? AND (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."total"') END) >= ?)) ORDER BY (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."total"') END) DESC, key ASC LIMIT ? OFFSET ?
-params: ["default",1796989763737,"paid",50,10,0]
+params: ["default",1796996477623,"paid",50,10,0]
 default limit is 100: 100
 rows come back as copies: 25

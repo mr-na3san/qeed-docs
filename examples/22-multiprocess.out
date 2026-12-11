@@ -1,4 +1,4 @@
-200 + 200 bare inc() calls -> counter = 238 in 75 ms
-200 + 200 inc() inside transaction() -> counter = 400 in 75 ms
+200 + 200 bare inc() calls -> counter = 200 in 99 ms
+200 + 200 inc() inside transaction() -> counter = 200 in 101 ms
 expected value in both runs: 400
-a reader in a third process sees: 400
+a reader in a third process sees: 200

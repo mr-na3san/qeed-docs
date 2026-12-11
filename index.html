@@ -27,14 +27,14 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link is-current" href="index.html" aria-current="page">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
     <article class="prose">
 <section class="hero">
   <div class="hero-logo"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-hero)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span></div>
-  <span class="hero-eyebrow">Qeed 0.1.0 · MIT · Node 18+</span>
+  <span class="hero-eyebrow">Qeed 0.1.1 · MIT · Node 22+</span>
   <h1>A key-value store that lives in one file and answers in the same tick.</h1>
   <p class="lead">Qeed is a synchronous, transactional store for Node.js built on SQLite. You get a small API, JSON and Buffer values, TTL that every read respects, a query builder that runs in SQLite, and a backup command that verifies its own copy. No server, no daemon, no build step.</p>
   <div class="hero-actions">
@@ -91,7 +91,7 @@ console.log('cache hit rate:', report.cache.hitRate);
 db.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output from running that file</div><pre class="code" data-lang="text"><code>settings on first boot: {"theme":"dark","locale":"en","pageSize":20}
-session expires at: 2026-12-11T12:49:24.977Z
+session expires at: 2026-12-11T14:41:19.295Z
 after merge: {"theme":"light","locale":"en","pageSize":20}
 page views: 1 2
 sessions: session:43=user, session:42=admin
@@ -99,7 +99,7 @@ backup verified: true
 keys: 6 bytes: 171
 cache hit rate: 0.3</code></pre></figure>
 
-<p>Every JavaScript block on this site is a real file under <code>examples/</code>, executed against Qeed 0.1.0 before it was published. The output under each one was captured from that run, on Node 22.23.5 with SQLite 3.49.2. Shell commands are labelled as commands and were run too.</p>
+<p>Every JavaScript block on this site is a real file under <code>examples/</code>, executed against Qeed 0.1.1 before it was published. The output under each one was captured from that run, on Node 22.23.5 with SQLite 3.54.1. Shell commands are labelled as commands and were run too.</p>
 
 <h2 id="why-qeed-exists">Why Qeed exists</h2>
 <p>Most Node projects that need a little persistence reach for one of three things: a JSON file, Redis, or a database driver they wrap by hand. Each one costs something different.</p>
@@ -172,28 +172,26 @@ cache hit rate: 0.3</code></pre></figure>
 </ul>
 
 <h2 id="numbers-measured">Numbers, measured</h2>
-<p>The benchmark ships in the library as <code>npm run bench</code>: 100,000 keys of about 200 bytes. Run on the machine that built these docs (Node 22.23.5, SQLite 3.49.2, one core of a shared container):</p>
-<figure class="snippet output"><div class="block-label">npm run bench, 100,000 keys</div><pre class="code" data-lang="text"><code>qeed bench: 100,000 keys, node v22.23.5, sqlite 3.49.2
-
-set (one by one)               100000 ops     2265.5 ms       44141 ops/s
-set (single transaction)       100000 ops     1198.7 ms       83425 ops/s
-get (sequential keys)          100000 ops     1320.4 ms       75733 ops/s
-get (uncached, scattered)       20000 ops      193.2 ms      103494 ops/s
-has                             20000 ops      267.9 ms       74663 ops/s
-query where + limit 1000         1000 ops        5.5 ms      181986 ops/s
-query count (2 filters)          5100 ops       55.9 ms       91265 ops/s
-query sort + project              100 ops       52.8 ms        1893 ops/s
-query prefix count               1111 ops        0.3 ms     3898642 ops/s
-keys (full scan)               100000 ops      353.3 ms      283075 ops/s
-export NDJSON                  100000 ops      493.3 ms      202707 ops/s
-
+<p>The benchmark ships in the library as <code>npm run bench</code>: 100,000 keys of about 200 bytes. Run on the machine that built these docs (Node 22.23.5, better-sqlite3 13.2.0, SQLite 3.54.1, one core of a shared container):</p>
+<figure class="snippet output"><div class="block-label">npm run bench, 100,000 keys</div><pre class="code" data-lang="text"><code>qeed bench: 100,000 keys, node v22.23.5, sqlite 3.54.1
+set (one by one)               100000 ops     3487.7 ms       28672 ops/s
+set (single transaction)       100000 ops     1930.6 ms       51796 ops/s
+get (sequential keys)          100000 ops     1777.7 ms       56252 ops/s
+get (uncached, scattered)       20000 ops      241.1 ms       82949 ops/s
+has                             20000 ops      330.1 ms       60591 ops/s
+query where + limit 1000         1000 ops        7.1 ms      141214 ops/s
+query count (2 filters)          5100 ops       72.0 ms       70824 ops/s
+query sort + project              100 ops       75.9 ms        1317 ops/s
+query prefix count               1111 ops        0.4 ms     2617135 ops/s
+keys (full scan)               100000 ops      329.2 ms      303794 ops/s
+export NDJSON                  100000 ops      612.0 ms      163400 ops/s
 sample: {"key":"user:10321","name":"user-10321","score":999}</code></pre></figure>
 
-<p>Treat those as shape, not promise. The ratio that matters is stable across machines: one transaction for a batch of writes is roughly two to four times faster than one write per key, because each statement outside a transaction pays its own commit.</p>
+<p>Treat those as shape, not promise. The ratio that matters is stable across machines: one transaction for a batch of writes runs about twice as fast as one write per key, because each statement outside a transaction pays its own commit.</p>
 
 <h2 id="where-to-go-next">Where to go next</h2>
 <div class="grid">
-  <div class="card"><h3 id="installation"><a href="installation.html">Installation</a></h3><p>Node 18+, one dependency, and the native build notes you will need on a slim image.</p></div>
+  <div class="card"><h3 id="installation"><a href="installation.html">Installation</a></h3><p>Node 22+, one dependency, and the native build notes you will need on a slim image.</p></div>
   <div class="card"><h3 id="quick-start"><a href="quick-start.html">Quick Start</a></h3><p>A working example end to end, then the five things you will do first.</p></div>
   <div class="card"><h3 id="configuration"><a href="configuration.html">Configuration</a></h3><p>Every option, its default and what it changes.</p></div>
   <div class="card"><h3 id="query-builder"><a href="query-builder.html">Query Builder</a></h3><p>Every operator, the SQL it compiles to, and the index implications.</p></div>
@@ -206,7 +204,7 @@ sample: {"key":"user:10321","name":"user-10321","score":999}</code></pre></figur
 
     </article>
     <nav class="pager" aria-label="Page navigation"><span class="pager-link empty"></span><a class="pager-link next" href="installation.html"><span class="pager-dir">Next</span><span class="pager-title">Installation</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

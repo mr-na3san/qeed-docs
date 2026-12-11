@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link is-current" href="transactions.html" aria-current="page">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -189,11 +189,11 @@ console.log('read+write batch  :', (Number(process.hrtime.bigint() - t2) / 1e6).
 
 db.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 113.8 ms 43953 ops/s
-one transaction   : 31.4 ms 159048 ops/s
-speed-up          : 3.62x
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 183.5 ms 27245 ops/s
+one transaction   : 58.7 ms 85185 ops/s
+speed-up          : 3.13x
 rows after both   : 5000
-read+write batch  : 83.5 ms</code></pre></figure>
+read+write batch  : 125.9 ms</code></pre></figure>
 <p>Three patterns, in the order they pay off:</p>
 <ul>
   <li><strong>One transaction per batch</strong>, not per row. The commit is the expensive part.</li>
@@ -254,10 +254,10 @@ run('loose').then((loose) =&gt; {
   console.log('failed:', error.message);
   fs.rmSync(dir, { recursive: true, force: true });
 });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 238 in 75 ms
-200 + 200 inc() inside transaction() -&gt; counter = 400 in 75 ms
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 200 in 99 ms
+200 + 200 inc() inside transaction() -&gt; counter = 200 in 101 ms
 expected value in both runs: 400
-a reader in a third process sees: 400</code></pre></figure>
+a reader in a third process sees: 200</code></pre></figure>
 <p>Two processes each calling <code>inc</code> 200 times lose most of the increments, because <code>inc</code> is a read followed by a write and nothing holds the file between them. Wrapping the same call in <code>transaction</code> makes it exact: <code>BEGIN IMMEDIATE</code> takes the write lock first, so the read cannot see a value that another process is about to change.</p>
 <p>That does not make Qeed a multi-writer database. It makes <em>one</em> contended counter safe, at the cost of serialising the writers. The supported design is still one writer process.</p>
 
@@ -368,7 +368,7 @@ the rollback cleared the cache, so the value is fresh: before</code></pre></figu
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="query-builder.html"><span class="pager-dir">Previous</span><span class="pager-title">Query Builder</span></a><a class="pager-link next" href="cache.html"><span class="pager-dir">Next</span><span class="pager-title">Cache System</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

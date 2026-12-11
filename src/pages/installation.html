@@ -9,8 +9,8 @@
 <table>
 <thead><tr><th>Requirement</th><th>Detail</th></tr></thead>
 <tbody>
-<tr><td>Node.js</td><td>18 or newer. The package declares <code>"engines": { "node": "&gt;=18" }</code>. The docs were written and every example run on Node 22.</td></tr>
-<tr><td>Runtime dependency</td><td><code>better-sqlite3</code> ^11.10.0, installed for you. Prebuilt binaries exist for common platforms, so most installs never compile anything.</td></tr>
+<tr><td>Node.js</td><td>22 or newer. The package declares <code>"engines": { "node": "&gt;=22" }</code>. The docs were written and every example run on Node 22.</td></tr>
+<tr><td>Runtime dependency</td><td><code>better-sqlite3</code> ^13.2.0, installed for you. It is built on N-API, so one prebuilt binary works across Node versions and platforms, and most installs never compile anything.</td></tr>
 <tr><td>A writable directory</td><td>SQLite creates the file and its <code>-wal</code> and <code>-shm</code> siblings next to it, so the directory must be writable, not just the file.</td></tr>
 <tr><td>Disk</td><td>About 100 KB of code, plus whatever your data takes. WAL can grow the <code>-wal</code> file until a checkpoint.</td></tr>
 </tbody>
@@ -26,11 +26,11 @@
 <p>The cost of that choice is a native module. Understanding it once saves an hour on a slim container image.</p>
 
 <h2>better-sqlite3 native build notes</h2>
-<p><code>better-sqlite3</code> loads a compiled SQLite into the process. On a normal desktop or a standard Node image, npm downloads a prebuilt binary and the install takes a second. It compiles from source when a prebuilt binary is missing for your Node version, architecture or libc.</p>
+<p><code>better-sqlite3</code> loads a compiled SQLite into the process. On a normal desktop or a standard Node image, npm downloads a prebuilt binary and the install takes a second. It compiles from source when a prebuilt binary is missing for your platform, architecture or libc. A new Node major is not one of those cases any more: version 13 is built on N-API, so the same binary loads in Node 22, 24 and later.</p>
 
 <h3>When it compiles</h3>
 <ul>
-  <li>A brand new Node major before prebuilds are published.</li>
+  <li>A platform or architecture the release has no prebuild for yet.</li>
   <li><code>alpine</code> and other musl images, where the prebuilt binary does not match.</li>
   <li><code>arm64</code> on some hosts, Windows on ARM, or an unusual libc.</li>
   <li>Anywhere <code>npm_config_build_from_source=true</code> is set.</li>
@@ -46,12 +46,12 @@
 <h3>The two habits that avoid most pain</h3>
 <ul>
   <li><strong>Install on the same platform you run on.</strong> A <code>node_modules</code> copied from macOS to a Linux container has the wrong binary inside it. Run <code>npm ci</code> in the image build instead.</li>
-  <li><strong>Pin Node in the image.</strong> A prebuilt binary exists for a specific ABI. Moving from Node 20 to 22 means reinstalling the module, not just changing the version.</li>
+  <li><strong>Keep the platform consistent.</strong> The N-API binary covers Node versions, not operating systems or libc: a <code>node_modules</code> built for glibc still fails on musl, so install inside the image you deploy.</li>
 </ul>
 
 <div class="callout">
   <span class="callout-icon">i</span>
-  <div><p>In a multi-stage Docker build, do the <code>npm ci</code> in the final stage, or copy <code>node_modules</code> only between stages with the same base image and the same Node version. A prebuilt binary from a <code>node:22-bookworm</code> stage runs in a <code>node:22-bookworm</code> runtime, not in <code>node:22-alpine</code>.</p></div>
+  <div><p>In a multi-stage Docker build, do the <code>npm ci</code> in the final stage, or copy <code>node_modules</code> only between stages with the same base image. A binary from a <code>node:22-bookworm</code> stage runs on <code>node:24-bookworm</code> too, because better-sqlite3 13 is N-API, but not in a <code>node:22-alpine</code> runtime.</p></div>
 </div>
 
 <h2>How it works internally</h2>
@@ -131,7 +131,7 @@
 <tr><td>Copying <code>app.sqlite</code> while the app runs</td><td>A copy that is missing the newest commits, which are in the WAL</td><td><code>db.backup('copy.sqlite')</code></td></tr>
 <tr><td>Installing on a Mac, deploying the folder to Linux</td><td><code>better-sqlite3</code> fails to load: wrong binary for the platform</td><td><code>npm ci</code> inside the image</td></tr>
 <tr><td>Opening a second writer process</td><td>Read-modify-write races, lost increments</td><td>One writer process; other processes open <code>readonly</code></td></tr>
-<tr><td>Assuming <code>npm install</code> never compiles</td><td>A slow first install on Alpine or a new Node major</td><td>Add the toolchain to the image, or use a Debian-based image</td></tr>
+<tr><td>Assuming <code>npm install</code> never compiles</td><td>A slow first install on Alpine or another platform without a prebuild</td><td>Add the toolchain to the image, or use a Debian-based image</td></tr>
 </tbody>
 </table>
 </div>

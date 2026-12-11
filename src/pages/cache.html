@@ -71,14 +71,14 @@
 <table>
 <thead><tr><th>Pattern</th><th>Cache on</th><th>Cache off</th><th>What it means</th></tr></thead>
 <tbody>
-<tr><td>500 hot keys, 200,000 reads</td><td>about 838,000 reads/s, hit rate 0.9975</td><td>about 177,000 reads/s</td><td>The cache is worth about 4.7x when the working set fits</td></tr>
-<tr><td>50,000 cold keys, 50,000 reads</td><td>about 164,000 reads/s, hit rate 0.0196</td><td>about 183,000 reads/s</td><td>On a single-pass scan the cache costs about 10% and saves nothing</td></tr>
+<tr><td>500 hot keys, 200,000 reads</td><td>about 416,000 reads/s, hit rate 0.9975</td><td>about 125,000 reads/s</td><td>The cache is worth about 3.3x when the working set fits</td></tr>
+<tr><td>50,000 cold keys, 50,000 reads</td><td>about 108,000 reads/s, hit rate 0.0196</td><td>about 129,000 reads/s</td><td>On a single-pass scan the cache costs about 16% and saves nothing</td></tr>
 </tbody>
 </table>
 </div>
 
 <ul>
-  <li><strong>A hit is roughly 5x cheaper than a statement</strong> on a warm page cache, because it skips binding, the B-tree walk and the row copy. It still pays JSON decode.</li>
+  <li><strong>A hit is roughly 3x cheaper than a statement</strong> on a warm page cache, because it skips binding, the B-tree walk and the row copy. It still pays JSON decode.</li>
   <li><strong>Memory is the encoded size plus a Map entry per row.</strong> 10,000 entries of 1 KB is about 10 MB, plus overhead. The cache does not count toward <code>stats().bytes</code>, which reports the file.</li>
   <li><strong>Every write costs an invalidate plus an insert.</strong> A write-heavy workload with no repeated reads pays that for nothing.</li>
   <li><strong>Cache invalidation is O(1) per key</strong> and O(entries) for a namespace clear or a rollback, because the clear walks the Map.</li>

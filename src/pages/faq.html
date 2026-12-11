@@ -2,7 +2,7 @@
 <p class="lead">The questions that come up in the first week, answered with the same bluntness as the rest of this site. Where the answer is "no", it says no and gives the alternative.</p>
 
 <h2>What Qeed is, in one paragraph</h2>
-<p>A synchronous key-value store for Node.js. One SQLite file, JSON and Buffer values, TTL, a query builder, transactions, a read cache, verified backups, and NDJSON export and import. It is the layer you would otherwise write on top of <code>better-sqlite3</code>, finished and tested. Version 0.1.0, MIT, by Mr. Na3san.</p>
+<p>A synchronous key-value store for Node.js. One SQLite file, JSON and Buffer values, TTL, a query builder, transactions, a read cache, verified backups, and NDJSON export and import. It is the layer you would otherwise write on top of <code>better-sqlite3</code>, finished and tested. Version 0.1.1, MIT, by Mr. Na3san.</p>
 
 <h2>Is Qeed a Redis replacement?</h2>
 <p>For a single Node process that wants persistence without a server, often yes: the API covers the parts of Redis people actually use (get, set, delete, increment, TTL, scan by prefix). It is not a replacement for Redis as a shared cache between services, because the cache is per process and the file has one writer. If several services need to see the same hot data, you still want Redis.</p>
@@ -35,7 +35,7 @@
 <p>Keys are ordered by SQLite's default <code>BINARY</code> collation, which compares bytes: uppercase before lowercase, and <code>"user:10"</code> before <code>"user:2"</code>. Zero-pad numeric suffixes, or sort on a numeric field with <code>query().sort('id')</code>.</p>
 
 <h2>Can I use it in Bun, Deno, or the browser?</h2>
-<p>Not as tested. Qeed depends on <code>better-sqlite3</code>, a native Node addon, so it needs Node's addon ABI and a filesystem. Bun can load some Node native modules, but this project does not test it. The browser is out: there is no file to open.</p>
+<p>Not as tested. Qeed depends on <code>better-sqlite3</code>, a native Node addon, so it needs a filesystem and a Node runtime it was built for. Bun can load some Node native modules, but this project does not test it. The browser is out: there is no file to open.</p>
 
 <h2>How do I handle schema changes?</h2>
 <p>There is no schema. Each value is opaque JSON, so adding a field is just writing it. The usual pattern is a version field inside the value and a read path that upgrades old shapes:</p>

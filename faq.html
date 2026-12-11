@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link is-current" href="faq.html" aria-current="page">FAQ</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -36,7 +36,7 @@
 <p class="lead">The questions that come up in the first week, answered with the same bluntness as the rest of this site. Where the answer is "no", it says no and gives the alternative.</p>
 
 <h2 id="what-qeed-is-in-one-paragraph">What Qeed is, in one paragraph</h2>
-<p>A synchronous key-value store for Node.js. One SQLite file, JSON and Buffer values, TTL, a query builder, transactions, a read cache, verified backups, and NDJSON export and import. It is the layer you would otherwise write on top of <code>better-sqlite3</code>, finished and tested. Version 0.1.0, MIT, by Mr. Na3san.</p>
+<p>A synchronous key-value store for Node.js. One SQLite file, JSON and Buffer values, TTL, a query builder, transactions, a read cache, verified backups, and NDJSON export and import. It is the layer you would otherwise write on top of <code>better-sqlite3</code>, finished and tested. Version 0.1.1, MIT, by Mr. Na3san.</p>
 
 <h2 id="is-qeed-a-redis-replacement">Is Qeed a Redis replacement?</h2>
 <p>For a single Node process that wants persistence without a server, often yes: the API covers the parts of Redis people actually use (get, set, delete, increment, TTL, scan by prefix). It is not a replacement for Redis as a shared cache between services, because the cache is per process and the file has one writer. If several services need to see the same hot data, you still want Redis.</p>
@@ -69,7 +69,7 @@
 <p>Keys are ordered by SQLite's default <code>BINARY</code> collation, which compares bytes: uppercase before lowercase, and <code>"user:10"</code> before <code>"user:2"</code>. Zero-pad numeric suffixes, or sort on a numeric field with <code>query().sort('id')</code>.</p>
 
 <h2 id="can-i-use-it-in-bun-deno-or-the-browser">Can I use it in Bun, Deno, or the browser?</h2>
-<p>Not as tested. Qeed depends on <code>better-sqlite3</code>, a native Node addon, so it needs Node's addon ABI and a filesystem. Bun can load some Node native modules, but this project does not test it. The browser is out: there is no file to open.</p>
+<p>Not as tested. Qeed depends on <code>better-sqlite3</code>, a native Node addon, so it needs a filesystem and a Node runtime it was built for. Bun can load some Node native modules, but this project does not test it. The browser is out: there is no file to open.</p>
 
 <h2 id="how-do-i-handle-schema-changes">How do I handle schema changes?</h2>
 <p>There is no schema. Each value is opaque JSON, so adding a field is just writing it. The usual pattern is a version field inside the value and a read path that upgrades old shapes:</p>
@@ -146,7 +146,7 @@ missing keys stay missing: undefined</code></pre></figure>
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="advanced.html"><span class="pager-dir">Previous</span><span class="pager-title">Advanced Guide</span></a><span class="pager-link empty"></span></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

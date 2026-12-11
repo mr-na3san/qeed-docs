@@ -113,7 +113,7 @@ function shell(page, body) {
     <div class="sidebar-inner">
       <div class="sidebar-brand">${mark('sidebar')}<span>Qeed<em>docs</em></span></div>
       <nav>${sidebar(page.slug)}</nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.1</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -121,7 +121,7 @@ function shell(page, body) {
 ${body}
     </article>
     ${pager(page.slug)}
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.1, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

@@ -35,9 +35,9 @@ npm run build        # write the 10 pages and the search index
 npm run check        # build + HTML validation + rerun every example
 ```
 
-`package.json` points the `qeed` dev dependency at `file:../qeed/qeed`, which assumes the
-library repository sits next to this one. Once `qeed` is published, change it to `^0.1.0`.
-The published site itself needs neither: the shipped HTML is final.
+`package.json` pins the `qeed` dev dependency to the published `^0.1.1`, so the examples
+run against the same package users install. The published site itself needs neither: the
+shipped HTML is final.
 
 Placeholders used inside the fragments:
 

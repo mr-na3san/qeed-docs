@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Start · Qeed</title>
+<meta name="description" content="A working end-to-end example, then the five things a beginner does first.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="quick-start">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link is-current" href="quick-start.html" aria-current="page">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Quick Start</h1>
+<p class="lead">One file, seven steps, real output. If you read nothing else on this site, read this page and the API reference for the methods it uses.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The example below is a small application store: settings that are seeded once, sessions that expire, a counter, a query, one transaction, and a backup before deploy. It is the shape of most real Qeed usage, and it runs as written.</p>
+
+<h2 id="why-it-exists">Why it exists</h2>
+<p>Qeed is synchronous. That is the whole design decision, and everything pleasant about it follows: no <code>await</code> in a loop, no connection pool, no ordering bugs between two writes, and a transaction that is a plain function. The cost is that a slow query blocks the event loop, so the API keeps every operation small and bounded.</p>
+<p>This page shows the API in the order you will meet it, not the order the source file happens to define it in.</p>
+
+<h2 id="the-example-end-to-end">The example, end to end</h2>
+<figure class="snippet"><div class="block-label">examples/23-quick-start.js</div><pre class="code" data-lang="js"><code>'use strict';
+// The end-to-end example: a tiny settings store with expiring sessions.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-app-'));
+const db = new Qeed(path.join(dir, 'app.sqlite'), { namespace: 'app' });
+
+// 1. Seed the defaults once. ensure() never overwrites a value the user changed.
+const settings = db.ensure('settings', { theme: 'dark', locale: 'en', pageSize: 20 });
+console.log('settings on first boot:', JSON.stringify(settings));
+
+// 2. A session that expires on its own.
+const session = db.set('session:42', { userId: 42, role: 'admin' }, { ttl: 60 * 60 * 1000 });
+console.log('session expires at:', new Date(session.expiresAt).toISOString());
+
+// 3. Change one setting without rewriting the rest.
+db.merge('settings', { theme: 'light' });
+console.log('after merge:', JSON.stringify(db.get('settings')));
+
+// 4. Count something.
+console.log('page views:', db.inc('metrics:pageViews'), db.inc('metrics:pageViews'));
+
+// 5. Read back a list of sessions, newest first.
+db.set('session:43', { userId: 43, role: 'user' }, { ttl: 60 * 60 * 1000 });
+const sessions = db.query().prefix('session:').sort('key', 'desc').get();
+console.log('sessions:', sessions.map((row) =&gt; `${row.key}=${row.value.role}`).join(', '));
+
+// 6. Everything in one transaction, so a crash cannot leave half a batch.
+db.transaction(() =&gt; {
+  db.set('audit:1', { action: 'boot', at: '2026-12-11' });
+  db.set('audit:2', { action: 'seed', at: '2026-12-11' });
+});
+
+// 7. Take a copy before the next deploy.
+const copy = db.backup(path.join(dir, 'before-deploy.sqlite'));
+console.log('backup verified:', copy.verified);
+
+const report = db.stats();
+console.log('keys:', report.keys, 'bytes:', report.bytes);
+console.log('cache hit rate:', report.cache.hitRate);
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>settings on first boot: {"theme":"dark","locale":"en","pageSize":20}
+session expires at: 2026-12-11T12:49:24.977Z
+after merge: {"theme":"light","locale":"en","pageSize":20}
+page views: 1 2
+sessions: session:43=user, session:42=admin
+backup verified: true
+keys: 6 bytes: 171
+cache hit rate: 0.3</code></pre></figure>
+
+<p>Seven calls did the work: <code>ensure</code> seeded defaults without overwriting, <code>set</code> with a <code>ttl</code> created an expiring session, <code>merge</code> changed one field, <code>inc</code> counted, <code>query</code> read a prefix back in order, <code>transaction</code> made a batch atomic, and <code>backup</code> produced a verified copy.</p>
+
+<h2 id="a-beginner-path-the-five-things-you-will-do-first">A beginner path: the five things you will do first</h2>
+
+<h3 id="1-write-a-value-and-read-it-back">1. Write a value and read it back</h3>
+<figure class="snippet"><div class="block-label">examples/01-first-db.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Creates a database file, writes two keys, closes, and opens it again.
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-first-'));
+const file = path.join(dir, 'app.sqlite');
+
+const db = new Qeed(file);
+console.log('file exists as soon as the handle opens:', fs.existsSync(file));
+
+db.set('greeting', 'hello');
+db.set('user:1', { name: 'Ada', plan: 'pro' });
+
+console.log('greeting:', db.get('greeting'));
+console.log('user:1:', JSON.stringify(db.get('user:1')));
+console.log('keys:', db.keys());
+console.log('stats.keys:', db.stats().keys);
+
+db.close();
+console.log('file on disk:', fs.existsSync(file), fs.statSync(file).size, 'bytes');
+
+const again = new Qeed(file, { readonly: true });
+console.log('after reopen:', JSON.stringify(again.get('user:1')));
+again.close();
+
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>file exists as soon as the handle opens: true
+greeting: hello
+user:1: {"name":"Ada","plan":"pro"}
+keys: [ 'greeting', 'user:1' ]
+stats.keys: 2
+file on disk: true 16384 bytes
+after reopen: {"name":"Ada","plan":"pro"}</code></pre></figure>
+<p>The file exists as soon as the handle opens, before the first write: opening a SQLite database creates it. A read-only handle on the same file is the safe way for a second process to look at the data.</p>
+
+<h3 id="2-store-an-object-then-change-part-of-it">2. Store an object, then change part of it</h3>
+<figure class="snippet"><div class="block-label">examples/05-update-merge-ensure.js</div><pre class="code" data-lang="js"><code>'use strict';
+// update, merge and ensure: the three ways to change or seed a key.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+console.log('update on a missing key:', db.update('missing', 1));
+
+db.set('profile', { name: 'Ada', tags: ['math'] }, { ttl: 600000 });
+const before = db.query().where('key', 'profile').select('expiresAt').get()[0].expiresAt;
+console.log('update returns:', db.update('profile', { name: 'Ada Lovelace' }));
+const after = db.query().where('key', 'profile').select('expiresAt').get()[0].expiresAt;
+console.log('update keeps the expiry:', before === after);
+console.log('profile:', JSON.stringify(db.get('profile')));
+
+db.set('settings', { ui: { theme: 'dark', density: 'cozy' }, flags: ['a'], count: 1 });
+console.log('merge returns the new value:', JSON.stringify(db.merge('settings', { ui: { density: 'compact' } })));
+console.log('merge creates a missing key:', JSON.stringify(db.merge('fresh', { created: true })));
+console.log('arrays are replaced, not concatenated:', JSON.stringify(db.get('settings').flags));
+
+const input = { ui: { density: 'roomy' } };
+db.merge('settings', input);
+console.log('the object you pass in is not mutated:', JSON.stringify(input));
+
+console.log('ensure writes when missing:', JSON.stringify(db.ensure('counter', { hits: 0 }, { ttl: 60000 })));
+console.log('ensure keeps the existing value:', JSON.stringify(db.ensure('counter', { hits: 99 })));
+console.log('ensure ttl only applies to the write:', db.query().where('key', 'counter').select('expiresAt').get()[0].expiresAt !== null);
+
+try {
+  db.merge('settings', [1, 2]);
+} catch (error) {
+  console.log('merge with an array:', error.code, '-', error.message);
+}
+db.set('list', [1, 2]);
+try {
+  db.merge('list', { a: 1 });
+} catch (error) {
+  console.log('merge into an array value:', error.code, '-', error.message);
+}
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>update on a missing key: false
+update returns: true
+update keeps the expiry: true
+profile: {"name":"Ada Lovelace"}
+merge returns the new value: {"ui":{"theme":"dark","density":"compact"},"flags":["a"],"count":1}
+merge creates a missing key: {"created":true}
+arrays are replaced, not concatenated: ["a"]
+the object you pass in is not mutated: {"ui":{"density":"roomy"}}
+ensure writes when missing: {"hits":0}
+ensure keeps the existing value: {"hits":0}
+ensure ttl only applies to the write: true
+merge with an array: QEED_INVALID_VALUE - merge requires a plain object
+merge into an array value: QEED_INVALID_VALUE - merge requires the existing value to be an object</code></pre></figure>
+<p>Three methods, three meanings: <code>update</code> replaces and refuses to create, <code>merge</code> deep-merges and creates, <code>ensure</code> reads or seeds. All three keep the existing expiry unless you pass a new <code>ttl</code>.</p>
+
+<h3 id="3-let-a-key-expire">3. Let a key expire</h3>
+<figure class="snippet"><div class="block-label">examples/04-ttl.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Expiry: reads hide expired rows, the sweeper removes them later.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { autoSweep: false });
+const expiries = [];
+db.on('expire', (payload) =&gt; expiries.push(payload.keys.map((row) =&gt; row.key)));
+
+db.set('otp', '123456', { ttl: 60 });
+db.set('config', { theme: 'dark' });
+const written = db.set('session', { user: 7 }, { ttl: 60 });
+
+console.log('otp now:', db.get('otp'));
+console.log('expires in ms:', written.expiresAt - Date.now());
+console.log('stats.expired now:', db.stats().expired);
+
+setTimeout(() =&gt; {
+  console.log('otp after expiry:', db.get('otp'));
+  console.log('has otp:', db.has('otp'));
+  console.log('keys hide it:', db.keys());
+  console.log('query hides it:', db.query().get().map((row) =&gt; row.key));
+  console.log('but the row is still in the file:', db.stats().expired, 'expired rows');
+  console.log('sweep removed:', db.database.sweep(), 'rows');
+  console.log('expire events:', JSON.stringify(expiries));
+  console.log('expired rows after sweep:', db.stats().expired);
+
+  db.set('keep', 1, { ttl: 60 });
+  db.set('keep', 2);
+  const row = db.query().where('key', 'keep').select('expiresAt').get();
+  console.log('set without ttl clears the expiry:', row[0].expiresAt === null);
+  db.close();
+}, 120);</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>otp now: 123456
+expires in ms: 57
+stats.expired now: 0
+otp after expiry: undefined
+has otp: false
+keys hide it: [ 'config' ]
+query hides it: [ 'config' ]
+but the row is still in the file: 1 expired rows
+sweep removed: 1 rows
+expire events: [["otp"],["session"]]
+expired rows after sweep: 0
+set without ttl clears the expiry: true</code></pre></figure>
+<p>Reads hide an expired key immediately. The row stays in the file until something deletes it: the background sweeper, a <code>get</code> on that exact key, or your own call to <code>db.database.sweep()</code>. <code>stats().expired</code> is how many rows are in that state.</p>
+
+<h3 id="4-list-what-is-in-a-namespace">4. List what is in a namespace</h3>
+<figure class="snippet"><div class="block-label">examples/api-scans.js</div><pre class="code" data-lang="js"><code>'use strict';
+// keys, values, entries and random: order, prefix, limit and offset.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+for (const key of ['user:1', 'user:2', 'user:10', 'admin:1']) db.set(key, { key });
+
+console.log('keys are sorted byte-wise:', JSON.stringify(db.keys()));
+console.log('prefix is literal and case sensitive:', JSON.stringify(db.keys({ prefix: 'user:' })));
+console.log('limit and offset:', JSON.stringify(db.keys({ limit: 2, offset: 1 })));
+console.log('values follow key order:', JSON.stringify(db.values({ prefix: 'admin' })));
+console.log('entries:', JSON.stringify(db.entries({ limit: 2 })));
+console.log('random returns one entry:', Object.keys(db.random()).join(', '));
+console.log('random on an empty namespace:', db.random({ namespace: 'empty' }));
+console.log('uppercase sorts before lowercase:', JSON.stringify((() =&gt; {
+  const d = new Qeed(':memory:', { sweeperInterval: 0 });
+  for (const k of ['b', 'A', 'a', 'B']) d.set(k, 1);
+  const keys = d.keys();
+  d.close();
+  return keys;
+})()));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>keys are sorted byte-wise: ["admin:1","user:1","user:10","user:2"]
+prefix is literal and case sensitive: ["user:1","user:10","user:2"]
+limit and offset: ["user:1","user:10"]
+values follow key order: [{"key":"admin:1"}]
+entries: [["admin:1",{"key":"admin:1"}],["user:1",{"key":"user:1"}]]
+random returns one entry: key, value
+random on an empty namespace: undefined
+uppercase sorts before lowercase: ["A","B","a","b"]</code></pre></figure>
+<p>Keys are ordered byte-wise by SQLite's default collation, which means <code>"user:10"</code> comes before <code>"user:2"</code> and uppercase sorts before lowercase. If you need numeric order, store a zero-padded key or sort on a value field with <code>query().sort()</code>.</p>
+
+<h3 id="5-wrap-a-batch-in-one-transaction">5. Wrap a batch in one transaction</h3>
+<figure class="snippet"><div class="block-label">examples/11-batch-writes.js</div><pre class="code" data-lang="js"><code>'use strict';
+// The one performance decision every Qeed user makes: one write per key, or one transaction.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-batch-'));
+const N = 5000;
+const payload = (i) =&gt; ({ id: i, name: `user-${i}`, tags: ['a', 'b'], score: i % 100 });
+
+const db = new Qeed(path.join(dir, 'batch.sqlite'), { cacheEntries: 500 });
+
+const t0 = process.hrtime.bigint();
+for (let i = 0; i &lt; N; i += 1) db.set(`loose:${i}`, payload(i));
+const looseMs = Number(process.hrtime.bigint() - t0) / 1e6;
+
+db.clear();
+const t1 = process.hrtime.bigint();
+db.transaction(() =&gt; {
+  for (let i = 0; i &lt; N; i += 1) db.set(`batched:${i}`, payload(i));
+});
+const batchedMs = Number(process.hrtime.bigint() - t1) / 1e6;
+
+console.log('one write per key :', looseMs.toFixed(1), 'ms', Math.round(N / (looseMs / 1000)), 'ops/s');
+console.log('one transaction   :', batchedMs.toFixed(1), 'ms', Math.round(N / (batchedMs / 1000)), 'ops/s');
+console.log('speed-up          :', (looseMs / batchedMs).toFixed(2) + 'x');
+console.log('rows after both   :', db.stats().keys);
+
+const t2 = process.hrtime.bigint();
+db.transaction(() =&gt; {
+  for (let i = 0; i &lt; N; i += 1) {
+    const row = db.get(`batched:${i}`);
+    db.set(`batched:${i}`, { ...row, score: row.score + 1 });
+  }
+});
+console.log('read+write batch  :', (Number(process.hrtime.bigint() - t2) / 1e6).toFixed(1), 'ms');
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 113.8 ms 43953 ops/s
+one transaction   : 31.4 ms 159048 ops/s
+speed-up          : 3.62x
+rows after both   : 5000
+read+write batch  : 83.5 ms</code></pre></figure>
+<p>The speed-up is not a micro-optimisation: outside a transaction every <code>set</code> is its own commit, and a commit is an fsync. The exact ratio depends on your disk; the direction never changes.</p>
+
+<h2 id="edge-cases-worth-knowing-on-day-one">Edge cases worth knowing on day one</h2>
+<ul>
+  <li><strong>A read returns a copy.</strong> Mutating the object you got from <code>get</code> does not change the store. Buffers are copied too, on both cache hits and misses.</li>
+  <li><strong><code>undefined</code> is not storable.</strong> <code>db.set('k', undefined)</code> throws <code>InvalidValueError</code>; use <code>db.delete('k')</code>. In an object, an <code>undefined</code> property throws as well, because Qeed refuses values JSON would silently drop.</li>
+  <li><strong>Dates come back as strings.</strong> JSON has no date type, so a <code>Date</code> is stored as its ISO string. Convert on read if you need a <code>Date</code>.</li>
+  <li><strong><code>set</code> without a <code>ttl</code> removes an existing expiry.</strong> This is the one place where "not passing an option" changes a stored field.</li>
+  <li><strong>Keys are case sensitive and may contain anything except NUL</strong>, up to 1024 characters. Prefix filters are literal and case sensitive.</li>
+  <li><strong><code>db.transaction</code> is not async.</strong> Passing an <code>async</code> function throws <code>TransactionError</code> before anything runs.</li>
+</ul>
+
+<h2 id="security-considerations">Security considerations</h2>
+<ul>
+  <li>Keys, namespaces and query field names are validated and values are always bound as parameters, so user input cannot become SQL.</li>
+  <li>The file is not encrypted. If the data matters, the directory permissions matter more than the API.</li>
+  <li>Namespaces are not a security boundary. Any caller who can open the handle can read every namespace, so do not use them to separate tenants in a multi-tenant process.</li>
+  <li>Anything you store that a human later reads (logs, exports) is stored as-is: Qeed does not redact fields.</li>
+</ul>
+
+<h2 id="best-practices">Best practices</h2>
+<ul>
+  <li>Prefix your keys (<code>user:1</code>, <code>session:42</code>, <code>job:7</code>). Prefix scans are the fastest way to select a family of rows, and they are how you will debug at 2am.</li>
+  <li>Keep one handle per process and pass it around, rather than opening a handle per module.</li>
+  <li>Batch writes in <code>transaction</code> whenever you are writing more than a handful of keys.</li>
+  <li>Use <code>ensure</code> for defaults and <code>merge</code> for settings objects, so a new field does not erase the user's existing ones.</li>
+  <li>Call <code>stats()</code> in a health check: <code>keys</code>, <code>expired</code> and <code>cache.hitRate</code> tell you most of what goes wrong in production.</li>
+</ul>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Reading with <code>await db.get(...)</code></td><td>Works, but <code>get</code> already returned the value; the await adds a tick for nothing</td><td>Drop the <code>await</code></td></tr>
+<tr><td>Expecting <code>keys()</code> to be numeric</td><td><code>user:10</code> sorts before <code>user:2</code></td><td>Zero-pad, or <code>query().sort('id')</code></td></tr>
+<tr><td>Storing a whole collection in one key</td><td>Every read decodes the whole array, every write rewrites it</td><td>One key per item, plus a query</td></tr>
+<tr><td>Relying on <code>inc</code> across processes</td><td>Lost updates: two processes read the same old value</td><td>One writer process, or <code>inc</code> inside <code>transaction</code></td></tr>
+<tr><td>Treating a namespace as a tenant boundary</td><td>Every caller sees every namespace</td><td>Separate files, or an authorisation layer in front</td></tr>
+<tr><td>Forgetting <code>close()</code> in a script</td><td>The process can hang on an open handle, and the WAL is left behind</td><td><code>db.close()</code> at the end, or <code>try/finally</code></td></tr>
+</tbody>
+</table>
+</div>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="installation.html"><span class="pager-dir">Previous</span><span class="pager-title">Installation</span></a><a class="pager-link next" href="configuration.html"><span class="pager-dir">Next</span><span class="pager-title">Configuration</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

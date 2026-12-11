@@ -1,0 +1,17 @@
+journal_mode: wal
+synchronous: 1
+busy_timeout: 5000
+cache_size: -2000
+stats: {"keys":2000,"bytes":91780,"expired":0,"schemaVersion":1,"inMemory":false,"file":"app.sqlite"}
+namespaces: [{"namespace":"default","keys":2000}]
+cache: {"enabled":true,"entries":2000,"hitRate":0}
+metrics: {"cache.misses":2000,"set":2000}
+scoped stats: 2000
+wal before checkpoint: 4132392 bytes
+optimize: true
+wal after checkpoint: 0 bytes
+rows left: 100
+vacuum: true
+size right after vacuum: 233472 (the rebuild is in the WAL)
+size after the checkpoint: 36864 was 233472
+still healthy: 100 keys

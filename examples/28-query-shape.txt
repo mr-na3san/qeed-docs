@@ -1,0 +1,5 @@
+SELECT key, value, type, meta, created_at, updated_at, expires_at
+FROM qeed
+WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (<your conditions>)
+ORDER BY <your sorts>, key ASC
+LIMIT ? OFFSET ?

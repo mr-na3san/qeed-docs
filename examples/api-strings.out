@@ -1,0 +1,12 @@
+set -> {"key":"user:1","namespace":"app","created":true,"expiresAt":null,"updatedAt":1796989767958}
+set on an existing key -> {"key":"user:1","namespace":"app","created":false,"expiresAt":null,"updatedAt":1796989767961}
+get -> {"name":"Ada L"}
+get missing -> undefined
+has -> true false
+delete -> true then false
+clear -> 2
+clear another namespace -> 1
+clear all -> 2
+ensure writes -> {"a":1}
+ensure keeps -> {"a":1}
+ensure with a bad key -> QEED_INVALID_KEY

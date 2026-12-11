@@ -1,0 +1,143 @@
+<h1>Advanced Guide</h1>
+<p class="lead">Backups you can trust, exports you can move between machines, sweeps you can drive yourself, the truth about multiple processes, the knobs that matter, and what Qeed does when the file is not what it expects.</p>
+
+<h2>Overview</h2>
+<p>This page collects the operational work around the API: everything that happens before a deploy, after a crash, or when a job needs to move data between two files. Each section is a decision you make once and then stop thinking about, which is the point.</p>
+
+<h2>Why it exists</h2>
+<p>The API reference tells you what a method returns. It does not tell you that copying a <code>.sqlite</code> file while the app runs gives you a broken backup, that a VACUUM in WAL mode does not shrink the file until a checkpoint, or that a second process cannot safely increment a counter. Those are the facts that cost a night, so they get their own page.</p>
+
+<h2>How it works internally</h2>
+<p>Three mechanisms carry most of the weight:</p>
+<ul>
+  <li><strong><code>VACUUM INTO ?</code></strong> writes a consistent snapshot of the database to a new file without blocking readers. That is what <code>backup()</code> uses, and why it is safe on a live handle.</li>
+  <li><strong>Keyset pagination</strong> on <code>(namespace, key)</code> drives <code>export</code>, in batches of 500, so a dump of a million rows uses the same memory as a dump of a thousand.</li>
+  <li><strong>The sweeper</strong> lists expired keys, deletes exactly those rows in one transaction, and emits one <code>expire</code> event with the keys it removed, so listeners and caches stay in step with the file.</li>
+</ul>
+
+<h2>Backup and restore</h2>
+{{code:examples/15-backup-restore.js|examples/15-backup-restore.js}}
+{{out:examples/15-backup-restore.out|Real output}}
+<p>What the report proves: the copy exists, it opens as SQLite, <code>PRAGMA integrity_check</code> returned <code>ok</code>, and it contains a <code>qeed</code> table with a readable schema version. If any of that fails, the partial copy is deleted before the error is raised, so you never end up with a plausible-looking file that is not a database.</p>
+<div class="callout warn">
+  <span class="callout-icon">!</span>
+  <div><p><strong>Do not copy the <code>.sqlite</code> file with <code>cp</code> while the process is running.</strong> Recent commits may still be in the <code>-wal</code> file, so the copy is a database from an earlier moment, missing the tail. Use <code>backup()</code>, or stop the process first.</p></div>
+</div>
+<p><code>restore()</code> is the mirror: it verifies the source, closes the handle, copies the file over the live one, deletes stale <code>-wal</code> and <code>-shm</code> files, reopens, and clears the cache. The handle you already hold keeps working.</p>
+<p>Neither works on <code>':memory:'</code>, because there is no file to write or replace. Both throw <code>BackupError</code> with a message that says so.</p>
+
+<h2>Export and import</h2>
+{{code:examples/16-export-import.js|examples/16-export-import.js}}
+{{out:examples/16-export-import.out|Real output}}
+<p>One JSON object per line, with the fields you need to reconstruct a row: <code>namespace</code>, <code>key</code>, <code>type</code>, <code>value</code>, <code>meta</code>, <code>expiresAt</code>, <code>createdAt</code>, <code>updatedAt</code>. Buffers are base64 with <code>type: 'buffer'</code>, so a dump round-trips binary data without a second encoding scheme.</p>
+<p>Import applies the entire file in one transaction. A bad line at row 900,000 rolls back the first 899,999, which is the right default: a half-imported table is worse than a failed one. The <code>count</code> and <code>skipped</code> in the report tell you what landed and what was already there.</p>
+
+<h2>TTL sweeps</h2>
+{{code:examples/19-advanced-sweep.js|examples/19-advanced-sweep.js}}
+{{out:examples/19-advanced-sweep.out|Real output}}
+<p>Three facts from that output are worth remembering:</p>
+<ul>
+  <li><strong>A limited sweep removes exactly what it announces.</strong> <code>sweep(5)</code> deletes five rows and reports five keys, so an <code>expire</code> listener never hears about a row it cannot invalidate.</li>
+  <li><strong>Reading an expired key deletes it immediately</strong>, outside the sweeper, and emits its own <code>expire</code> event with <code>swept: 1</code>.</li>
+  <li><strong>Expired rows are invisible before they are deleted.</strong> <code>keys()</code> showed one key while seven expired rows were still in the file.</li>
+</ul>
+<p>The default sweeper runs every 60 seconds and removes up to 500 rows per pass, in one transaction. If you write many short-lived keys, either lower <code>sweeperInterval</code> or call <code>db.database.sweep()</code> yourself after a batch. If you never use TTL, set <code>sweeperInterval: 0</code> and skip the timer entirely.</p>
+
+<h2>Multi-process reality</h2>
+{{code:examples/22-multiprocess.js|examples/22-multiprocess.js}}
+{{out:examples/22-multiprocess.out|Real output}}
+<p>Qeed is built for one writer process per file. That is not a limitation of the wrapper, it is the design: a read-modify-write in JavaScript cannot hold SQLite's write lock between the read and the write unless you take it yourself, which is what <code>transaction</code> does.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Setup</th><th>Works</th><th>What to know</th></tr></thead>
+<tbody>
+<tr><td>One process, many handles</td><td>Yes</td><td>Caches invalidate across handles; writes from two handles interleave outside a transaction</td></tr>
+<tr><td>Several read-only processes</td><td>Yes</td><td>WAL lets readers run while the writer commits. Each process has its own cache</td></tr>
+<tr><td>Several writer processes, independent keys</td><td>Mostly</td><td>Writes serialise through the file lock. <code>busyTimeout</code> decides how long they wait before <code>QEED_BUSY</code></td></tr>
+<tr><td>Several writer processes, shared counters</td><td>No</td><td>Lost updates, as the output above shows: 210 instead of 400</td></tr>
+<tr><td>A shared cache across processes</td><td>No</td><td>Caches are per process. A read cached in one process will not see another process's write</td></tr>
+</tbody>
+</table>
+</div>
+<p>If you need concurrency, the honest options are: give each writer its own file, put a queue in front of the single writer, or use a real database server. Do not build a lock file around Qeed and call it a database.</p>
+
+<h2>Performance tuning</h2>
+{{code:examples/20-advanced-tuning.js|examples/20-advanced-tuning.js}}
+{{out:examples/20-advanced-tuning.out|Real output}}
+<p>Read that output twice. <code>optimize()</code> truncated a 4 MB WAL to zero. <code>vacuum()</code> reported success while the file stayed at 233,472 bytes, and only after the checkpoint did it fall to 36,864. That is WAL mode working as designed: the rebuild goes to the WAL, and the main file only shrinks when the WAL is folded back.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Lever</th><th>Effect</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>transaction</code> around a batch</td><td>2-4x on writes</td><td>Always, for more than a handful of writes</td></tr>
+<tr><td><code>cacheEntries</code></td><td>Up to about 5x on hot reads</td><td>When reads repeat on a working set</td></tr>
+<tr><td><code>cacheEnabled: false</code></td><td>About 10% faster on a one-pass scan</td><td>Batch jobs and report generators</td></tr>
+<tr><td><code>prefix()</code> before value filters</td><td>Turns a namespace scan into an index range</td><td>Whenever the key has a structure</td></tr>
+<tr><td><code>sqliteCacheSize</code></td><td>Fewer page reads on large scans</td><td>When the working set exceeds 2 MB</td></tr>
+<tr><td><code>optimize()</code> after a batch</td><td>Truncates the WAL, keeps reads fast</td><td>After bulk imports and large deletes</td></tr>
+<tr><td><code>vacuum()</code> + <code>optimize()</code></td><td>Reclaims disk</td><td>After deleting most of the data</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Corruption and foreign files</h2>
+{{code:examples/21-advanced-corruption.js|examples/21-advanced-corruption.js}}
+{{out:examples/21-advanced-corruption.out|Real output}}
+<p>Qeed never guesses about a file it did not write. It either opens it, or refuses with a code and a reason you can branch on:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Situation</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Random bytes</td><td><code>QEED_OPEN</code> with <code>{ reason: 'not-a-database' }</code></td></tr>
+<tr><td>Truncated database</td><td><code>QEED_OPEN</code> with <code>{ reason: 'corrupt' }</code></td></tr>
+<tr><td>A valid SQLite file with no <code>qeed</code> table</td><td>Opens, and Qeed creates its tables inside it</td></tr>
+<tr><td>A <code>qeed</code> table missing a column</td><td><code>QEED_SCHEMA</code> with <code>{ table: 'qeed', missing: 1 }</code></td></tr>
+<tr><td>A trigger on the <code>qeed</code> table</td><td><code>QEED_SCHEMA</code> with <code>{ triggers: 1 }</code></td></tr>
+<tr><td>A schema version newer than this release</td><td><code>QEED_SCHEMA</code></td></tr>
+<tr><td>A locked file</td><td><code>QEED_BUSY</code> after <code>busyTimeout</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The trigger refusal is the one that surprises people. It exists because a trigger rewrites rows behind the library, and a cached read would then return a value the file no longer holds. Qeed would rather refuse the file than serve a lie.</p>
+
+<h2>Edge cases</h2>
+<ul>
+  <li><strong><code>backup()</code> on a read-only handle works.</strong> It reads; it does not write the source.</li>
+  <li><strong><code>restore()</code> while another process holds the file</strong> is not coordinated: the other process keeps its old file descriptor. Stop writers first.</li>
+  <li><strong>A failed <code>restore()</code> leaves the handle reopened on whatever is on disk</strong>, so check the error and re-read before assuming the old data is still there.</li>
+  <li><strong><code>export</code> writes a file, not a snapshot transaction.</strong> Rows written during the export may or may not appear; the export is consistent per batch, not globally.</li>
+  <li><strong><code>import</code> with <code>overwrite: false</code> counts skipped rows</strong>, including rows skipped because they had already expired.</li>
+  <li><strong>A file moved between machines keeps working</strong> as long as you move the result of a clean close or a <code>backup()</code>, not a copy taken mid-write.</li>
+</ul>
+
+<h2>Security considerations</h2>
+<ul>
+  <li><strong>Backups are copies of your data in plain text.</strong> A backup directory needs the same permissions as the database directory, and often gets less attention.</li>
+  <li><strong>Import trusts the file's shape, not its origin.</strong> It validates types, base64, expiry and size, and sanitises values on read, but it does not authenticate the producer. Treat an imported dump as untrusted input.</li>
+  <li><strong>Refusing foreign schemas is a safety feature.</strong> Do not "fix" a file by removing Qeed's checks; a hand-edited row can carry a forbidden key that only the read path catches.</li>
+  <li><strong>The sweeper deletes data.</strong> A TTL is a deletion schedule. If a value matters, do not give it a TTL, and do not let one be set through an option a user controls.</li>
+</ul>
+
+<h2>Best practices</h2>
+<ul>
+  <li>Back up before every deploy and after every import, and log the report next to the version that produced it.</li>
+  <li>Verify a backup by opening it, not by checking its size. <code>backup()</code> already does that, so trust <code>verified</code> and store the flag.</li>
+  <li>Run <code>optimize()</code> on a schedule if you write continuously: it keeps the WAL from growing without bound.</li>
+  <li>Export with a prefix when you only need one family of keys; the file is dramatically smaller.</li>
+  <li>Keep one writer process. If you cannot, wrap every read-modify-write in <code>transaction</code> and expect lower throughput.</li>
+</ul>
+
+<h2>Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>cp app.sqlite backup.sqlite</code> on a live app</td><td>A backup missing the newest commits</td><td><code>db.backup()</code></td></tr>
+<tr><td>Adding a trigger to the <code>qeed</code> table</td><td>The file is refused at open, and a backup of it is refused at restore</td><td>Never add triggers to <code>qeed</code></td></tr>
+<tr><td>Expecting <code>vacuum()</code> alone to shrink the file</td><td>Size unchanged until a checkpoint</td><td><code>vacuum()</code> then <code>optimize()</code></td></tr>
+<tr><td>Importing without <code>overwrite: false</code> when merging</td><td>Existing keys are replaced</td><td>Pass <code>{ overwrite: false }</code></td></tr>
+<tr><td>Assuming an import is resumable</td><td>It is one transaction: all or nothing</td><td>Split the dump into chunks if it is huge</td></tr>
+<tr><td>Treating a lock timeout as a bug</td><td><code>QEED_BUSY</code> is the contract</td><td>Raise <code>busyTimeout</code>, or remove the second writer</td></tr>
+</tbody>
+</table>
+</div>

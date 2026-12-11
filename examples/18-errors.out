@@ -1,0 +1,19 @@
+empty key -> InvalidKeyError QEED_INVALID_KEY | Key must not be empty
+key that is not a string -> InvalidKeyError QEED_INVALID_KEY | Key must be a string, received number
+key longer than 1024 -> InvalidKeyError QEED_INVALID_KEY | Key exceeds the maximum length of 1024 characters
+NUL byte in a key -> InvalidKeyError QEED_INVALID_KEY | Key must not contain NUL characters
+value over maxValueSize -> InvalidValueError QEED_INVALID_VALUE | Value exceeds the maximum size of 32 bytes
+undefined value -> InvalidValueError QEED_INVALID_VALUE | Cannot store undefined at depth 0; use delete instead
+ttl of zero -> ValidationError QEED_VALIDATION | ttl must be a positive integer number of milliseconds
+unknown option -> ValidationError QEED_VALIDATION | Unknown option "nope"
+bad namespace -> ValidationError QEED_VALIDATION | Namespace must be 1-64 characters of letters, digits, dot, colon, underscore or hyphen, starting with a letter or digit
+bad operator -> QueryError QEED_QUERY | Unsupported operator "contains"
+null comparison -> QueryError QEED_QUERY | Use the isNull or notNull operator to compare with null
+limit over the maximum -> ValidationError QEED_VALIDATION | limit must be an integer between 1 and 10000
+instanceof QeedError: true
+instanceof InvalidKeyError: true
+instanceof ValidationError: false
+as JSON for a log line: {"name":"InvalidKeyError","code":"QEED_INVALID_KEY","message":"Key must not be empty"}
+closed handle -> QEED_CLOSED: Database is closed
+error classes exported: QeedError, InvalidKeyError, InvalidValueError, ValidationError, TransactionError, QueryError, BackupError, CacheError
+version: 0.1.0

@@ -1,0 +1,20 @@
+read works: {"theme":"dark"}
+keys work: [ 'config', 'session' ]
+query works: 1
+stats work: 2
+set -> QEED_READONLY
+delete -> QEED_READONLY
+clear -> QEED_READONLY
+ensure on a missing key -> QEED_READONLY
+update -> QEED_READONLY
+inc -> QEED_READONLY
+push -> QEED_READONLY
+import -> QEED_READONLY
+push onto a non-array value -> QEED_INVALID_VALUE
+optimize -> QEED_READONLY
+vacuum -> QEED_READONLY
+backup from a read-only handle: true
+an expired row reads as missing: undefined
+and is left in the file for the writer to sweep: 1
+readonly on a missing file: QEED_OPEN: Database file does not exist and readonly mode was requested
+fileMustExist: QEED_OPEN: {"reason":"unavailable"}

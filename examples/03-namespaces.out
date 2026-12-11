@@ -1,0 +1,14 @@
+default namespace: prod
+prod flag: true
+staging flag: false
+dev flag: dev
+prod keys: [ 'flag' ]
+staging keys: [ 'flag' ]
+stats per namespace: [{"namespace":"dev","keys":1},{"namespace":"prod","keys":1},{"namespace":"staging","keys":1}]
+cleared staging rows: 1
+staging now empty: true
+prod untouched: true
+"" -> QEED_VALIDATION
+"has space" -> QEED_VALIDATION
+"-leading" -> QEED_VALIDATION
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" -> QEED_VALIDATION

@@ -1,0 +1,4 @@
+namespace: app
+keys: [ 'session', 'theme' ]
+resolved options: {"namespace":"app","maxValueSize":1048576,"cacheEntries":1000,"cacheEnabled":true,"busyTimeout":5000,"sqliteCacheSize":-2000,"journalMode":"wal","synchronous":"normal","sweeperInterval":60000,"autoSweep":true,"readonly":false,"fileMustExist":false}
+everything else is a default: true

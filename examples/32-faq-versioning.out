@@ -1,0 +1,4 @@
+read once (upgrades): {"v":2,"name":"Ada","contact":{"email":"ada@example.com"}}
+stored now: {"v":2,"name":"Ada","contact":{"email":"ada@example.com"}}
+read again (already v2): {"v":2,"name":"Ada","contact":{"email":"ada@example.com"}}
+missing keys stay missing: undefined

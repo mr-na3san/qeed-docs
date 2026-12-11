@@ -1,0 +1,8 @@
+keys are sorted byte-wise: ["admin:1","user:1","user:10","user:2"]
+prefix is literal and case sensitive: ["user:1","user:10","user:2"]
+limit and offset: ["user:1","user:10"]
+values follow key order: [{"key":"admin:1"}]
+entries: [["admin:1",{"key":"admin:1"}],["user:1",{"key":"user:1"}]]
+random returns one entry: key, value
+random on an empty namespace: undefined
+uppercase sorts before lowercase: ["A","B","a","b"]

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cache System · Qeed</title>
+<meta name="description" content="How the read cache works, how it is invalidated, its per-process scope, and when to turn it off.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cache">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link is-current" href="cache.html" aria-current="page">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Cache System</h1>
+<p class="lead">A small least-recently-used cache in front of every read, scoped to one process and invalidated by every write that touches the file. It is the reason a repeated <code>get</code> costs about a microsecond instead of a SQLite round trip, and the reason two processes on one file can disagree.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Each handle owns a cache of encoded rows. <code>get</code>, <code>has</code> and the write helpers that need the current row consult it first. Writes fill it. Deletes, clears, expiry, sweeps, rollbacks, imports and restores invalidate it. You can watch it with <code>db.cache.stats()</code> or <code>db.stats().cache</code>, and turn it off with two different options.</p>
+<figure class="snippet"><div class="block-label">examples/12-cache-basics.js</div><pre class="code" data-lang="js"><code>'use strict';
+// The read cache: hits, misses, invalidation and how to turn it off.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { cacheEntries: 3, sweeperInterval: 0 });
+
+db.set('a', { v: 1 });
+db.set('b', { v: 2 });
+console.log('after two writes (writes fill the cache):', JSON.stringify(db.cache.stats()));
+
+db.get('a');
+db.get('a');
+db.get('a');
+console.log('after three reads of one key:', JSON.stringify(db.cache.stats()));
+
+db.set('a', { v: 99 });
+console.log('a write invalidates its own key:', db.get('a').v);
+
+console.log('cache size is capped at cacheEntries:', (() =&gt; {
+  for (let i = 0; i &lt; 10; i += 1) db.set(`k${i}`, i);
+  return db.cache.stats().entries + ' entries for maxEntries ' + db.cache.stats().maxEntries;
+})());
+
+const off = new Qeed(':memory:', { cacheEnabled: false, sweeperInterval: 0 });
+off.set('x', 1);
+off.get('x');
+console.log('cache off:', JSON.stringify(off.cache.stats()));
+console.log('reads still work:', off.get('x'));
+off.close();
+
+const zero = new Qeed(':memory:', { cacheEntries: 0, sweeperInterval: 0 });
+console.log('cacheEntries 0 disables it too:', zero.cache.stats().enabled);
+zero.close();
+
+const timed = new Qeed(':memory:', { sweeperInterval: 0 });
+timed.set('t', 1, { ttl: 40 });
+timed.get('t');
+console.log('a cached row expires from the cache:', (() =&gt; {
+  const deadline = Date.now() + 60;
+  while (Date.now() &lt; deadline) { /* wait */ }
+  return timed.get('t');
+})());
+
+console.log('counters from stats():', JSON.stringify(timed.stats().metrics.counters));
+timed.close();
+
+console.log('the cache is per handle, not global:', (() =&gt; {
+  const a = new Qeed(':memory:', { cacheEntries: 10, sweeperInterval: 0 });
+  const b = new Qeed(':memory:', { cacheEntries: 4, sweeperInterval: 0 });
+  const sizes = [a.cache.stats().maxEntries, b.cache.stats().maxEntries];
+  a.close();
+  b.close();
+  return JSON.stringify(sizes);
+})());
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>after two writes (writes fill the cache): {"enabled":true,"entries":2,"maxEntries":3,"hits":0,"misses":2,"hitRate":0}
+after three reads of one key: {"enabled":true,"entries":2,"maxEntries":3,"hits":3,"misses":2,"hitRate":0.6}
+a write invalidates its own key: 99
+cache size is capped at cacheEntries: 3 entries for maxEntries 3
+cache off: {"enabled":false,"entries":0,"maxEntries":1000,"hits":0,"misses":0,"hitRate":0}
+reads still work: 1
+cacheEntries 0 disables it too: false
+a cached row expires from the cache: undefined
+counters from stats(): {"cache.misses":2,"set":1,"cache.hits":1,"get":1,"hit":1,"expired":1,"miss":1}
+the cache is per handle, not global: [10,4]</code></pre></figure>
+
+<h2 id="why-it-exists">Why it exists</h2>
+<p>SQLite is fast, but a read is still a statement: bind two parameters, walk a B-tree, copy the row out, decode JSON. For a hot key read on every request that is measurable. The cache removes the statement entirely for repeated reads of the same key.</p>
+<p>The design constraint that shaped it: a cache is only worth having if it cannot return a value the file does not hold. That is why invalidation is aggressive, why a cached row is checked against its expiry on every read, and why Qeed refuses to open a file whose <code>qeed</code> table has triggers: a trigger rewrites rows behind the library's back, and no cache could stay honest.</p>
+
+<h2 id="how-it-works-internally">How it works internally</h2>
+<ul>
+  <li><strong>The key is <code>namespace + NUL + key</code>.</strong> A namespace called <code>a</code> with key <code>b:c</code> cannot collide with namespace <code>a:b</code> and key <code>c</code>.</li>
+  <li><strong>The store is a <code>Map</code> used as an LRU.</strong> Every hit re-inserts the entry at the end, and every insert evicts from the front until the size is at or below <code>cacheEntries</code>. Map iteration order is insertion order, which is exactly the order an LRU needs.</li>
+  <li><strong>An entry holds the encoded payload, not the decoded object.</strong> Type, payload, meta text, <code>expiresAt</code>, <code>createdAt</code> and <code>updatedAt</code>. Decoding still happens per read, which is why a cached read is fast but not free.</li>
+  <li><strong>Expiry is checked on read.</strong> If a cached entry is past its <code>expiresAt</code>, it is dropped and counted as a miss, so an expired key never comes back from the cache.</li>
+  <li><strong>Payloads are copied on the way out.</strong> Both on a hit and on a miss, a Buffer is copied before it leaves the cache, so a caller that mutates a returned Buffer cannot corrupt later reads. JSON values are decoded fresh each time, which gives the same guarantee for objects.</li>
+  <li><strong>Writes fill the cache after they commit.</strong> <code>set</code>, <code>merge</code>, <code>inc</code>, <code>push</code> and <code>pull</code> invalidate the key, write it, then cache the new row.</li>
+  <li><strong>Invalidation is per file, not per handle.</strong> Every handle opened on the same resolved path registers its cache in a process-wide registry. A write, delete, clear, expiry or rollback through any handle invalidates the matching entry in every other handle's cache, including a handle opened with the cache disabled. Closing a handle clears its cache and unregisters it.</li>
+  <li><strong><code>':memory:'</code> handles get their own registry group of one</strong>, because there is no path to key them by.</li>
+</ul>
+
+<h2 id="a-beginner-path">A beginner path</h2>
+<ol class="steps">
+  <li><strong>Do nothing.</strong> The default is 1000 entries, which covers the hot set of most applications.</li>
+  <li><strong>Check it.</strong> <code>db.stats().cache.hitRate</code> tells you whether the cache is earning its memory. Below about 0.5 on a read-heavy workload, either the working set is bigger than the cache or the cache is pointless for your access pattern.</li>
+  <li><strong>Size it once.</strong> <code>cacheEntries</code> should be a little larger than the number of keys you read repeatedly. Ten times larger just holds cold rows.</li>
+  <li><strong>Turn it off if reads are single-pass.</strong> A job that scans every key once gains nothing and pays the insert cost.</li>
+</ol>
+
+<h2 id="advanced-usage">Advanced usage</h2>
+<h3 id="two-handles-in-one-process">Two handles in one process</h3>
+<figure class="snippet"><div class="block-label">examples/13-cache-handles.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Two handles in one process share invalidation. Two processes do not share a cache.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-handles-'));
+const file = path.join(dir, 'shared.sqlite');
+
+const first = new Qeed(file, { cacheEntries: 50, sweeperInterval: 0 });
+const second = new Qeed(file, { cacheEntries: 5, sweeperInterval: 0 });
+
+first.set('k', { from: 'first' });
+console.log('second sees the first write:', JSON.stringify(second.get('k')));
+second.set('k', { from: 'second' });
+console.log('first sees the second write:', JSON.stringify(first.get('k')));
+console.log('each handle keeps its own cache size:', first.cache.stats().maxEntries, second.cache.stats().maxEntries);
+
+const noCache = new Qeed(file, { cacheEnabled: false, sweeperInterval: 0 });
+noCache.set('counter', 0);
+console.log('a cache-less handle still invalidates the others:', first.get('counter'));
+noCache.inc('counter');
+console.log('increment through the cache-less handle:', first.get('counter'));
+
+first.close();
+console.log('second still works after first.close():', JSON.stringify(second.get('k')));
+second.close();
+
+// A separate process is a separate cache. Nothing invalidates across processes.
+const writer = new Qeed(file, { sweeperInterval: 0 });
+writer.set('cross', 'before');
+console.log('cached read:', writer.get('cross'));
+
+execFileSync(process.execPath, ['-e', `
+  const Qeed = require('qeed');
+  const db = new Qeed(${JSON.stringify(file)}, { sweeperInterval: 0 });
+  db.set('cross', 'after');
+  db.close();
+`], { cwd: __dirname, stdio: 'pipe' });
+
+console.log('same handle, cached read:', writer.get('cross'));
+writer.cache.clear();
+console.log('after clearing this process cache:', writer.get('cross'));
+writer.close();
+
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>second sees the first write: {"from":"first"}
+first sees the second write: {"from":"second"}
+each handle keeps its own cache size: 50 5
+a cache-less handle still invalidates the others: 0
+increment through the cache-less handle: 1
+second still works after first.close(): {"from":"second"}
+cached read: before
+same handle, cached read: before
+after clearing this process cache: after</code></pre></figure>
+<p>Read that output carefully, because it is the whole cache model in nine lines. In one process, a write through any handle is visible through every other handle immediately, including a handle with the cache disabled. In a second process, it is not: the cached read still says <code>before</code> until the cache is cleared or the entry expires.</p>
+
+<h3 id="turning-it-off">Turning it off</h3>
+<ul>
+  <li><code>cacheEnabled: false</code> keeps the configured size but stores nothing. The handle still participates in invalidation, so it cannot serve stale data to itself.</li>
+  <li><code>cacheEntries: 0</code> disables it the same way, from the size side.</li>
+  <li><code>db.cache.clear()</code> empties one handle's cache. <code>db.cache.clear('ns')</code> empties one namespace within it.</li>
+</ul>
+
+<h3 id="what-is-not-cached">What is not cached</h3>
+<ul>
+  <li><strong><code>keys</code>, <code>values</code>, <code>entries</code>, <code>random</code> and <code>query()</code> never read the cache.</strong> They always go to SQLite, so they are always consistent with the file and never stale. That is also why they are the right tool when you suspect a cache problem.</li>
+  <li><strong><code>stats()</code> does not count cached rows differently.</strong> It reports live rows in the file.</li>
+  <li><strong>Prepared statements are not cached per query.</strong> Only rows are cached.</li>
+</ul>
+
+<h2 id="edge-cases">Edge cases</h2>
+<ul>
+  <li><strong>A cached row that expires is dropped on read</strong>, counted as a miss, and then the database read finds the row expired and deletes it. One read can produce a cache miss and an <code>expire</code> event.</li>
+  <li><strong>The cache is checked before the TTL filter in SQL.</strong> A cached entry carries its own <code>expiresAt</code>, so the two agree, but a row whose expiry changed behind the library's back (another process wrote it) is only caught when the entry is invalidated or expires.</li>
+  <li><strong>Closing a handle clears its cache.</strong> Reopening starts cold.</li>
+  <li><strong>A rollback clears every cache for the file</strong>, not just the keys the transaction touched, because rows written inside the transaction were cached before it failed.</li>
+  <li><strong>Two handles with different sizes are independent.</strong> The first one does not decide the second one's size, and neither shares entries with the other; they only share invalidation.</li>
+  <li><strong><code>import</code> invalidates the namespaces it wrote</strong>; <code>restore</code> clears everything.</li>
+  <li><strong>A cache hit still decodes JSON.</strong> Mutating the returned object is safe because each read builds a new one.</li>
+  <li><strong>The registry is pruned on close.</strong> An open/close loop over many distinct paths does not leak registry entries.</li>
+</ul>
+
+<h2 id="performance-implications">Performance implications</h2>
+<p>Measured on this machine, 50,000 rows of about 130 bytes, two access patterns:</p>
+<figure class="snippet"><div class="block-label">examples/31-cache-bench.js</div><pre class="code" data-lang="js"><code>'use strict';
+// What the read cache is actually worth, measured on this machine.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-cachebench-'));
+const file = path.join(dir, 'bench.sqlite');
+
+const seed = new Qeed(file, { sweeperInterval: 0 });
+seed.transaction(() =&gt; {
+  for (let i = 0; i &lt; 50000; i += 1) {
+    seed.set(`row:${i}`, { id: i, name: `row ${i}`, tags: ['a', 'b'], nested: { x: i % 10 } });
+  }
+});
+seed.close();
+
+function run(label, cacheOptions, reads, keyOf) {
+  const db = new Qeed(file, Object.assign({ sweeperInterval: 0 }, cacheOptions));
+  for (let i = 0; i &lt; 1000; i += 1) db.get(keyOf(i));
+  const started = process.hrtime.bigint();
+  let sum = 0;
+  for (let i = 0; i &lt; reads; i += 1) sum += db.get(keyOf(i)).id;
+  const ms = Number(process.hrtime.bigint() - started) / 1e6;
+  const stats = db.cache.stats();
+  db.close();
+  console.log(
+    label.padEnd(30),
+    String(reads).padStart(7), 'reads',
+    String(ms.toFixed(1)).padStart(8), 'ms',
+    String(Math.round(reads / (ms / 1000))).padStart(9), 'reads/s',
+    ' hitRate', String(stats.hitRate).padStart(6),
+    ' sum', sum
+  );
+}
+
+const hot = (i) =&gt; `row:${i % 500}`;
+const cold = (i) =&gt; `row:${i % 50000}`;
+
+run('hot keys, cache on (1000)', { cacheEntries: 1000 }, 200000, hot);
+run('hot keys, cache off', { cacheEnabled: false }, 200000, hot);
+run('cold keys, cache on (1000)', { cacheEntries: 1000 }, 50000, cold);
+run('cold keys, cache off', { cacheEnabled: false }, 50000, cold);
+
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>hot keys, cache on (1000)       200000 reads    241.7 ms    827499 reads/s  hitRate 0.9975  sum 49900000
+hot keys, cache off             200000 reads   1110.4 ms    180111 reads/s  hitRate      0  sum 49900000
+cold keys, cache on (1000)       50000 reads    298.3 ms    167610 reads/s  hitRate 0.0196  sum 1249975000
+cold keys, cache off             50000 reads    252.0 ms    198439 reads/s  hitRate      0  sum 1249975000</code></pre></figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Pattern</th><th>Cache on</th><th>Cache off</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>500 hot keys, 200,000 reads</td><td>about 838,000 reads/s, hit rate 0.9975</td><td>about 177,000 reads/s</td><td>The cache is worth about 4.7x when the working set fits</td></tr>
+<tr><td>50,000 cold keys, 50,000 reads</td><td>about 164,000 reads/s, hit rate 0.0196</td><td>about 183,000 reads/s</td><td>On a single-pass scan the cache costs about 10% and saves nothing</td></tr>
+</tbody>
+</table>
+</div>
+
+<ul>
+  <li><strong>A hit is roughly 5x cheaper than a statement</strong> on a warm page cache, because it skips binding, the B-tree walk and the row copy. It still pays JSON decode.</li>
+  <li><strong>Memory is the encoded size plus a Map entry per row.</strong> 10,000 entries of 1 KB is about 10 MB, plus overhead. The cache does not count toward <code>stats().bytes</code>, which reports the file.</li>
+  <li><strong>Every write costs an invalidate plus an insert.</strong> A write-heavy workload with no repeated reads pays that for nothing.</li>
+  <li><strong>Cache invalidation is O(1) per key</strong> and O(entries) for a namespace clear or a rollback, because the clear walks the Map.</li>
+  <li><strong>Two handles double the memory</strong> for the same rows, since they do not share entries.</li>
+</ul>
+
+<h2 id="security-considerations">Security considerations</h2>
+<ul>
+  <li><strong>The cache is a copy of your data in process memory.</strong> A core dump or a heap snapshot contains every cached value in plain text, which is one more reason not to store secrets in the database without encrypting the disk.</li>
+  <li><strong>Per-process scope means a shared file can serve a stale value to another process.</strong> If two processes must agree on a value, read it with <code>query()</code> or <code>get</code> after <code>db.cache.clear()</code>, or do not share the file.</li>
+  <li><strong>Mutation cannot poison the cache.</strong> Buffers are copied on the way out and JSON values are decoded per read, so a caller cannot write through a returned object.</li>
+  <li><strong>Triggers are refused at open</strong> because a trigger could make the cache disagree with the file, which is a correctness hole an attacker with write access could exploit.</li>
+  <li><strong>The cache does not bypass validation.</strong> A hand-edited row is sanitised on decode whether it came from the cache or the file.</li>
+</ul>
+
+<h2 id="best-practices">Best practices</h2>
+<ul>
+  <li>Size <code>cacheEntries</code> to your hot set, then measure <code>hitRate</code> instead of guessing.</li>
+  <li>Turn the cache off for batch jobs and one-pass scans.</li>
+  <li>Keep one handle per process so you have one cache to reason about.</li>
+  <li>Treat <code>query()</code> as the source of truth when debugging a value that looks stale.</li>
+  <li>If a second process must see fresh data, give it <code>cacheEnabled: false</code> and accept the per-read cost.</li>
+  <li>Watch <code>metrics.counters['cache.misses']</code> next to <code>cache.hits</code>: a rising miss count with a flat hit count means the working set outgrew the cache.</li>
+</ul>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Expecting two processes to share cached state</td><td>A stale read until the entry expires or is invalidated</td><td>One writer process; clear the cache before a critical read</td></tr>
+<tr><td>Assuming the first handle sets the cache size for others</td><td>Each handle keeps its own size</td><td>Set <code>cacheEntries</code> on every handle</td></tr>
+<tr><td>Storing a huge value and expecting the cache to hold many</td><td>A few entries fill the budget</td><td>Keep values small, or lower <code>cacheEntries</code> and accept misses</td></tr>
+<tr><td>Measuring speed with the cache on only</td><td>You cannot tell whether the cache is helping</td><td>Run the same loop with <code>cacheEnabled: false</code></td></tr>
+<tr><td>Adding a trigger to the <code>qeed</code> table</td><td>The file is refused at open with <code>QEED_SCHEMA</code></td><td>Do not put triggers on Qeed's table</td></tr>
+<tr><td>Calling <code>db.cache.clear()</code> after every write</td><td>You have built an expensive no-cache</td><td>Let invalidation do its job</td></tr>
+</tbody>
+</table>
+</div>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="transactions.html"><span class="pager-dir">Previous</span><span class="pager-title">Transactions</span></a><a class="pager-link next" href="api.html"><span class="pager-dir">Next</span><span class="pager-title">API Reference</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

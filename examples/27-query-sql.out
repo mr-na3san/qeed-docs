@@ -1,0 +1,72 @@
+eq:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) = ?))
+  params: [30,100,0]
+= (alias):
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) = ?))
+  params: [30,100,0]
+== (alias):
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) = ?))
+  params: [30,100,0]
+ne:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) IS NOT ?))
+  params: [30,100,0]
+!= (alias):
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) IS NOT ?))
+  params: [30,100,0]
+<> (alias):
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) IS NOT ?))
+  params: [30,100,0]
+gt:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) > ?))
+  params: [30,100,0]
+gte:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) >= ?))
+  params: [30,100,0]
+lt:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) < ?))
+  params: [30,100,0]
+lte:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) <= ?))
+  params: [30,100,0]
+in:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."role"') END) IN (?, ?)))
+  params: ["admin","user",100,0]
+between:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."score"') END) BETWEEN ? AND ?))
+  params: [10,20,100,0]
+like:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."name"') END) LIKE ? ESCAPE '\'))
+  params: ["Ada%",100,0]
+isNull:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."deletedAt"') END) IS NULL))
+  params: [100,0]
+notNull:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."deletedAt"') END) IS NOT NULL))
+  params: [100,0]
+shorthand equality:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) = ?))
+  params: [30,100,0]
+column field:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND ((created_at > ?))
+  params: [0,100,0]
+dot path:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."profile"."city"') END) = ?))
+  params: ["Cairo",100,0]
+or group:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."a"') END) = ? AND (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."b"') END) = ?) OR ((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."c"') END) = ?))
+  params: [1,2,3,100,0]
+prefix:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND key GLOB ?
+  params: ["user:*",100,0]
+sort on a value field:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+  params: [100,0]
+sort on a column:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+  params: [100,0]
+two sorts:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+  params: [100,0]
+limit and offset are bound too:
+  ) END) > ?)) ORDER BY key ASC LIMIT ? OFFSET ?
+  [5,10]

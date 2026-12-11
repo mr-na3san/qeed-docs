@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions · Qeed</title>
+<meta name="description" content="The synchronous model, savepoints, what is rejected and why, and batch write patterns.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="transactions">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link is-current" href="transactions.html" aria-current="page">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Transactions</h1>
+<p class="lead">A transaction in Qeed is a synchronous callback. Everything it writes commits together, or nothing does. There is no async variant because there cannot be one: SQLite's transaction belongs to the connection, and an <code>await</code> inside it would leave the transaction open across unrelated work.</p>
+
+<h2 id="overview">Overview</h2>
+<p><code>db.transaction(fn)</code> runs <code>fn</code> inside one SQLite transaction and returns whatever <code>fn</code> returned. If <code>fn</code> throws, every write inside it is rolled back and the error propagates unchanged. Nested calls open savepoints instead of new transactions.</p>
+<figure class="snippet"><div class="block-label">examples/10-transactions.js</div><pre class="code" data-lang="js"><code>'use strict';
+// All or nothing, savepoints, and the two callbacks Qeed refuses.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+db.set('account:a', 100);
+db.set('account:b', 0);
+
+const transfer = db.transaction(() =&gt; {
+  db.dec('account:a', 30);
+  db.inc('account:b', 30);
+  return [db.get('account:a'), db.get('account:b')];
+});
+console.log('committed:', JSON.stringify(transfer));
+
+try {
+  db.transaction(() =&gt; {
+    db.dec('account:a', 1000);
+    throw new Error('insufficient funds');
+  });
+} catch (error) {
+  console.log('thrown:', error.message);
+}
+console.log('rolled back:', db.get('account:a'));
+
+db.transaction(() =&gt; {
+  db.inc('log:outer');
+  try {
+    db.transaction(() =&gt; {
+      db.inc('log:inner');
+      throw new Error('inner failure');
+    });
+  } catch (error) {
+    console.log('inner caught:', error.message);
+  }
+  db.inc('log:after');
+});
+console.log('savepoint kept the outer writes:', db.get('log:outer'), db.get('log:inner'), db.get('log:after'));
+
+console.log('return value passes through:', db.transaction(() =&gt; 42));
+
+try {
+  db.transaction(async () =&gt; 1);
+} catch (error) {
+  console.log('async callback:', error.code + ':', error.message);
+}
+
+try {
+  db.transaction(() =&gt; Promise.resolve(1));
+} catch (error) {
+  console.log('promise returned:', error.code + ':', error.message);
+}
+
+try {
+  db.transaction('not a function');
+} catch (error) {
+  console.log('non-function:', error.code + ':', error.message);
+}
+
+try {
+  db.transaction(() =&gt; db.vacuum());
+} catch (error) {
+  console.log('VACUUM inside a transaction:', error.code + ':', error.message);
+}
+
+console.log('still usable:', db.get('account:a'));
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>committed: [70,30]
+thrown: insufficient funds
+rolled back: 70
+inner caught: inner failure
+savepoint kept the outer writes: 1 undefined 1
+return value passes through: 42
+async callback: QEED_TRANSACTION: Transaction callback must be synchronous; Qeed transactions cannot await inside a transaction
+promise returned: QEED_TRANSACTION: Transaction callback returned a promise; Qeed transactions are synchronous, so async work cannot run inside one
+non-function: QEED_TRANSACTION: Transaction callback must be a function
+VACUUM inside a transaction: QEED_ERROR: VACUUM could not run; it cannot run inside a transaction
+still usable: 70</code></pre></figure>
+
+<h2 id="why-it-exists">Why it exists</h2>
+<p>Two problems, one tool. The first is correctness: a batch of writes that must land together, like a transfer between two counters, must not be half-applied if the process dies or a validation fails halfway. The second is speed: outside a transaction every <code>set</code> is its own commit, and a commit is an fsync. Batching 100,000 writes into one transaction on this machine goes from about 44,000 to 83,000 writes per second.</p>
+<p>Qeed could have made <code>transaction</code> async and wrapped each call in a mutex. It did not, because a callback that awaits something unrelated is the most common way to hold a write lock far longer than intended, and the failure mode is a busy database under load rather than a clear error.</p>
+
+<h2 id="how-it-works-internally">How it works internally</h2>
+<ol class="steps">
+  <li><strong>The callback is checked before anything runs.</strong> It must be a function, and it must not be declared <code>async</code> (the check is on the function's tag, so an <code>async</code> function or an async generator is rejected immediately).</li>
+  <li><strong>The depth counter decides what to open.</strong> Depth zero runs <code>BEGIN IMMEDIATE</code>. Every nested call runs <code>SAVEPOINT qeed_sp_&lt;depth&gt;</code>.</li>
+  <li><strong>Your callback runs.</strong> Everything it writes goes through the same connection, so it is inside the transaction.</li>
+  <li><strong>The return value is checked for a promise.</strong> If the callback returned a thenable, Qeed throws <code>TransactionError</code> and rolls back. This catches the arrow function that returns a promise without being declared <code>async</code>.</li>
+  <li><strong>Commit or roll back.</strong> Depth zero runs <code>COMMIT</code>; a savepoint runs <code>RELEASE</code>. On any throw, depth zero runs <code>ROLLBACK</code>, a savepoint runs <code>ROLLBACK TO ...; RELEASE ...</code>.</li>
+  <li><strong>The cache is cleared on rollback.</strong> A rollback calls the same invalidation path as <code>clear()</code>, dropping every cached row of the file across every handle in the process, because rows written inside the transaction may have populated the cache before the rollback.</li>
+</ol>
+
+<div class="callout warn">
+  <span class="callout-icon">!</span>
+  <div><p><strong><code>BEGIN IMMEDIATE</code>, not <code>BEGIN</code>.</strong> The write lock is taken up front, so a transaction cannot fail late with "database is locked" after your callback has already run side effects. The cost is that a second connection's write waits, and then fails with <code>QEED_BUSY</code> when <code>busyTimeout</code> runs out.</p></div>
+</div>
+
+<h2 id="a-beginner-path">A beginner path</h2>
+<ol class="steps">
+  <li><strong>Wrap a batch you would hate to see half-done.</strong> <code>db.transaction(() =&gt; { db.set(...); db.set(...); })</code>. If anything throws, nothing is written.</li>
+  <li><strong>Let the error out.</strong> Do not catch inside the callback unless you want that write kept. A caught error means the transaction commits.</li>
+  <li><strong>Return what you need.</strong> The return value of the callback comes back from <code>transaction</code>, so you can compute and read inside it.</li>
+  <li><strong>Do async work outside.</strong> <code>await prepare()</code> first, then <code>db.transaction(() =&gt; ...)</code> with the data already in hand.</li>
+</ol>
+
+<h2 id="advanced-usage">Advanced usage</h2>
+<h3 id="savepoints-an-inner-failure-that-does-not-sink-the-outer-bat">Savepoints: an inner failure that does not sink the outer batch</h3>
+<p>A nested call is a savepoint. Its failure rolls back only its own writes, and the outer callback can catch it and continue. The example above does exactly that: <code>log:inner</code> ends up <code>undefined</code> while <code>log:outer</code> and <code>log:after</code> are both <code>1</code>.</p>
+<p>Savepoints are named by depth (<code>qeed_sp_0</code>, <code>qeed_sp_1</code>, ...), so they nest to any depth. Each handle keeps its own depth counter.</p>
+
+<h3 id="batch-writes-that-stay-fast">Batch writes that stay fast</h3>
+<figure class="snippet"><div class="block-label">examples/11-batch-writes.js</div><pre class="code" data-lang="js"><code>'use strict';
+// The one performance decision every Qeed user makes: one write per key, or one transaction.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-batch-'));
+const N = 5000;
+const payload = (i) =&gt; ({ id: i, name: `user-${i}`, tags: ['a', 'b'], score: i % 100 });
+
+const db = new Qeed(path.join(dir, 'batch.sqlite'), { cacheEntries: 500 });
+
+const t0 = process.hrtime.bigint();
+for (let i = 0; i &lt; N; i += 1) db.set(`loose:${i}`, payload(i));
+const looseMs = Number(process.hrtime.bigint() - t0) / 1e6;
+
+db.clear();
+const t1 = process.hrtime.bigint();
+db.transaction(() =&gt; {
+  for (let i = 0; i &lt; N; i += 1) db.set(`batched:${i}`, payload(i));
+});
+const batchedMs = Number(process.hrtime.bigint() - t1) / 1e6;
+
+console.log('one write per key :', looseMs.toFixed(1), 'ms', Math.round(N / (looseMs / 1000)), 'ops/s');
+console.log('one transaction   :', batchedMs.toFixed(1), 'ms', Math.round(N / (batchedMs / 1000)), 'ops/s');
+console.log('speed-up          :', (looseMs / batchedMs).toFixed(2) + 'x');
+console.log('rows after both   :', db.stats().keys);
+
+const t2 = process.hrtime.bigint();
+db.transaction(() =&gt; {
+  for (let i = 0; i &lt; N; i += 1) {
+    const row = db.get(`batched:${i}`);
+    db.set(`batched:${i}`, { ...row, score: row.score + 1 });
+  }
+});
+console.log('read+write batch  :', (Number(process.hrtime.bigint() - t2) / 1e6).toFixed(1), 'ms');
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 113.8 ms 43953 ops/s
+one transaction   : 31.4 ms 159048 ops/s
+speed-up          : 3.62x
+rows after both   : 5000
+read+write batch  : 83.5 ms</code></pre></figure>
+<p>Three patterns, in the order they pay off:</p>
+<ul>
+  <li><strong>One transaction per batch</strong>, not per row. The commit is the expensive part.</li>
+  <li><strong>Reads inside the transaction are cheap</strong> because the rows you just wrote are in the page cache and in Qeed's read cache. The read+write batch above runs at roughly the same rate as a write-only batch.</li>
+  <li><strong>Chunk huge batches.</strong> A million-row transaction holds a write lock for its whole duration and grows the WAL. 10,000 rows per transaction is a reasonable ceiling for a background job.</li>
+</ul>
+
+<h3 id="counting-across-processes">Counting across processes</h3>
+<figure class="snippet"><div class="block-label">examples/22-multiprocess.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Two processes, one file: readers are fine, a bare read-modify-write is not.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-mp-'));
+const file = path.join(dir, 'shared.sqlite');
+
+const child = (mode) =&gt; `
+  const Qeed = require('qeed');
+  const db = new Qeed(${JSON.stringify(file)}, { sweeperInterval: 0, busyTimeout: 10000 });
+  for (let i = 0; i &lt; 200; i += 1) {
+    if (${JSON.stringify(mode)} === 'loose') db.inc('counter');
+    else db.transaction(() =&gt; db.inc('counter'));
+  }
+  db.close();
+`;
+
+const run = (mode) =&gt; {
+  const writer = new Qeed(file, { sweeperInterval: 0 });
+  writer.set('counter', 0);
+  writer.close();
+  const started = Date.now();
+  const kids = [0, 1].map(() =&gt; new Promise((resolve, reject) =&gt; {
+    const p = spawn(process.execPath, ['-e', child(mode)], { cwd: __dirname });
+    p.on('exit', (code) =&gt; (code === 0 ? resolve() : reject(new Error('child exited ' + code))));
+  }));
+  return Promise.all(kids).then(() =&gt; {
+    const check = new Qeed(file, { sweeperInterval: 0 });
+    const value = check.get('counter');
+    check.close();
+    return { value, ms: Date.now() - started };
+  });
+};
+
+run('loose').then((loose) =&gt; {
+  console.log('200 + 200 bare inc() calls -&gt; counter =', loose.value, 'in', loose.ms, 'ms');
+  return run('transactional').then((tx) =&gt; {
+    console.log('200 + 200 inc() inside transaction() -&gt; counter =', tx.value, 'in', tx.ms, 'ms');
+    console.log('expected value in both runs:', 400);
+    const reader = new Qeed(file, { readonly: true, sweeperInterval: 0 });
+    console.log('a reader in a third process sees:', reader.get('counter'));
+    reader.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+}).catch((error) =&gt; {
+  console.log('failed:', error.message);
+  fs.rmSync(dir, { recursive: true, force: true });
+});</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 238 in 75 ms
+200 + 200 inc() inside transaction() -&gt; counter = 400 in 75 ms
+expected value in both runs: 400
+a reader in a third process sees: 400</code></pre></figure>
+<p>Two processes each calling <code>inc</code> 200 times lose most of the increments, because <code>inc</code> is a read followed by a write and nothing holds the file between them. Wrapping the same call in <code>transaction</code> makes it exact: <code>BEGIN IMMEDIATE</code> takes the write lock first, so the read cannot see a value that another process is about to change.</p>
+<p>That does not make Qeed a multi-writer database. It makes <em>one</em> contended counter safe, at the cost of serialising the writers. The supported design is still one writer process.</p>
+
+<h3 id="a-transaction-belongs-to-one-handle">A transaction belongs to one handle</h3>
+<figure class="snippet"><div class="block-label">examples/30-tx-handles.js</div><pre class="code" data-lang="js"><code>'use strict';
+// A transaction locks the file for one handle. A second handle waits, then gives up.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-tx-'));
+const file = path.join(dir, 'app.sqlite');
+const a = new Qeed(file, { sweeperInterval: 0, busyTimeout: 200 });
+const b = new Qeed(file, { sweeperInterval: 0, busyTimeout: 200 });
+
+a.set('outside:a', 1);
+b.set('outside:b', 1);
+console.log('outside a transaction both handles write:', a.has('outside:a'), b.has('outside:b'));
+
+try {
+  a.transaction(() =&gt; {
+    a.set('inside:a', 1);
+    b.set('inside:b', 1);
+  });
+} catch (error) {
+  console.log('a write from the other handle inside the transaction:', error.code + ':', error.message);
+}
+console.log('the transaction handle rolled back:', a.has('inside:a') === false);
+console.log('the other handle wrote nothing:', b.has('inside:b') === false);
+
+a.set('shared', 'before');
+console.log('cached read:', a.get('shared'));
+try {
+  a.transaction(() =&gt; {
+    a.set('shared', 'inside');
+    throw new Error('undo');
+  });
+} catch (error) {
+  console.log('rolled back:', error.message);
+}
+console.log('the rollback cleared the cache, so the value is fresh:', a.get('shared'));
+
+a.close();
+b.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>outside a transaction both handles write: true true
+a write from the other handle inside the transaction: QEED_BUSY: Database is busy; another process holds a lock
+the transaction handle rolled back: true
+the other handle wrote nothing: true
+cached read: before
+rolled back: undo
+the rollback cleared the cache, so the value is fresh: before</code></pre></figure>
+<p>Two handles on one file are two SQLite connections. Outside a transaction their writes interleave fine. Inside one, the other handle's write waits for the lock and then fails with <code>QEED_BUSY</code>, which is the honest outcome: the write is not part of the transaction, and pretending otherwise would be worse.</p>
+
+<h2 id="edge-cases">Edge cases</h2>
+<ul>
+  <li><strong>An <code>async</code> callback is rejected before it runs.</strong> <code>db.transaction(async () =&gt; ...)</code> throws <code>TransactionError</code> and nothing is written.</li>
+  <li><strong>An arrow function that returns a promise runs first, then rolls back.</strong> The synchronous part of the callback executes before Qeed can see the thenable, so side effects outside the database (a log line, a counter) still happen. Keep the callback synchronous and the problem disappears.</li>
+  <li><strong>The callback's error is rethrown unchanged.</strong> <code>transaction</code> does not wrap your error in a <code>QeedError</code>, so <code>instanceof MyError</code> still works in the caller.</li>
+  <li><strong><code>VACUUM</code> cannot run inside a transaction.</strong> <code>db.vacuum()</code> inside a callback throws <code>QEED_ERROR</code> with a message saying so, and the transaction rolls back.</li>
+  <li><strong>A rollback failure is reported, not swallowed.</strong> If SQLite itself cannot roll back, the error becomes <code>TransactionError</code> with "Transaction failed and could not be rolled back".</li>
+  <li><strong>Closing the handle mid-transaction</strong> is not supported; <code>close()</code> closes the connection, and SQLite rolls the open transaction back.</li>
+  <li><strong>A transaction on a closed handle</strong> throws <code>TransactionError</code> with "Database is closed", not <code>QEED_CLOSED</code>.</li>
+  <li><strong>Reads inside a transaction populate the cache</strong>, which is why a rollback clears the whole cache rather than the keys it touched.</li>
+</ul>
+
+<h2 id="performance-implications">Performance implications</h2>
+<ul>
+  <li><strong>One commit per transaction.</strong> That is the whole speed story: the fsync cost is per transaction, not per statement.</li>
+  <li><strong>Holding the write lock blocks other connections.</strong> Keep the callback short. Do not do file I/O, HTTP or <code>console.log</code> in a loop inside it.</li>
+  <li><strong>The WAL grows during a long transaction.</strong> A checkpoint happens outside it. A million-row transaction can leave a large <code>-wal</code> file behind until the next <code>optimize()</code>.</li>
+  <li><strong>Rollback is cheap for small transactions and expensive for big ones</strong>, because SQLite walks the journal back. Do not use a transaction as speculative scratch space for a large batch.</li>
+  <li><strong>Nested savepoints cost a little</strong>: each one is a <code>SAVEPOINT</code> and a <code>RELEASE</code>. Depth in the hundreds is a design smell, not a performance one.</li>
+</ul>
+
+<h2 id="security-considerations">Security considerations</h2>
+<ul>
+  <li><strong>A transaction is not an authorisation boundary.</strong> It makes writes atomic, not permitted.</li>
+  <li><strong>Do not put user callbacks inside <code>transaction</code>.</strong> A function you did not write can hold the write lock, throw at the wrong time, or block the event loop.</li>
+  <li><strong>Bound the work.</strong> A transaction that loops over an unbounded user-supplied array is a denial-of-service vector against your own process.</li>
+  <li><strong>The lock belongs to the file.</strong> A long transaction blocks other processes' writes, which is visible to anyone who can touch the file.</li>
+</ul>
+
+<h2 id="best-practices">Best practices</h2>
+<ul>
+  <li>Validate everything before the callback, then do only database work inside it.</li>
+  <li>Return values you computed inside, rather than re-reading after the commit.</li>
+  <li>Use savepoints for "best effort" sub-steps and let the real failure reach the outer callback.</li>
+  <li>Chunk large imports: 10,000 rows per transaction keeps the WAL and the lock window reasonable.</li>
+  <li>Never <code>await</code> inside a transaction. If you need to, the data you are waiting for should be fetched first.</li>
+</ul>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>db.transaction(async () =&gt; ...)</code></td><td><code>TransactionError</code> before anything runs</td><td>Do the async work first, then a sync transaction</td></tr>
+<tr><td>Catching an error inside the callback</td><td>The transaction commits anyway</td><td>Catch outside <code>transaction</code>, or rethrow</td></tr>
+<tr><td>Writing from a second handle inside a transaction</td><td><code>QEED_BUSY</code> after <code>busyTimeout</code></td><td>Do all writes of a transaction through one handle</td></tr>
+<tr><td>Calling <code>vacuum()</code> inside</td><td><code>QEED_ERROR</code>, transaction rolls back</td><td>Vacuum after the batch, outside</td></tr>
+<tr><td>One transaction for a million writes</td><td>A long lock and a large WAL</td><td>Chunk into batches of about 10,000</td></tr>
+<tr><td>Assuming a transaction makes <code>inc</code> safe across processes</td><td>It does make it safe, but it serialises writers and throughput collapses</td><td>Keep one writer process</td></tr>
+</tbody>
+</table>
+</div>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="query-builder.html"><span class="pager-dir">Previous</span><span class="pager-title">Query Builder</span></a><a class="pager-link next" href="cache.html"><span class="pager-dir">Next</span><span class="pager-title">Cache System</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

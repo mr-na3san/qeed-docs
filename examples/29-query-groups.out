@@ -1,0 +1,5 @@
+(open AND priority >= 5) OR team = web: [ 'a', 'c', 'd' ]
+the condition group as SQL:
+  ((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."status"') END) = ? AND (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."priority"') END) >= ?) OR ((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."team"') END) = ?)) ORDER BY key ASC LIMIT ? OFFSET ?
+open AND priority >= 5: [ 'a' ]
+a leading orWhere still starts one group: [ 'c', 'd' ]

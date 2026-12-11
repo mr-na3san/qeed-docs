@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Reference · Qeed</title>
+<meta name="description" content="Every public method: signature, parameters, return value, throws, example.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="api">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link is-current" href="api.html" aria-current="page">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>API Reference</h1>
+<p class="lead">Every public method on a handle, every method on the query builder, the properties you can read, and the errors each one throws. Signatures match <code>types/index.d.ts</code>; behaviour matches the source in <code>src/</code>.</p>
+
+<h2 id="how-to-read-this-page">How to read this page</h2>
+<p>Each entry gives the signature, what it returns, what it throws, and the executed example that covers it. There are no methods on this page that do not exist, and no options that the constructor does not accept. If you find a gap between this page and the code, the code is right and the page is a bug.</p>
+<p>Two conventions throughout: every method that takes <code>options</code> accepts <code>{ namespace }</code> to override the handle's namespace for that call, and every method that touches the database throws <code>QeedError</code> with code <code>QEED_CLOSED</code> if the handle is closed.</p>
+
+<h2 id="constructor">Constructor</h2>
+<h3 id="new-qeed-file-options"><code>new Qeed(file?, options?)</code></h3>
+<p>Opens or creates a database. <code>file</code> defaults to <code>':memory:'</code>; if the first argument is an object it is treated as the options and the file becomes <code>':memory:'</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>A handle.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad file argument or an unknown or invalid option. <code>QeedError</code> <code>QEED_OPEN</code> when the file cannot be opened, with <code>details.reason</code> one of <code>not-a-database</code>, <code>unavailable</code>, <code>readonly</code>, <code>corrupt</code>, <code>io-error</code>, <code>unknown</code>. <code>QEED_SCHEMA</code> when the file is not a compatible Qeed database.</dd>
+<dt>Example</dt><dd><a href="configuration.html">Configuration</a>, and <code>examples/24-configuration.js</code></dd>
+</dl>
+
+<h3 id="instance-properties">Instance properties</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Property</th><th>Type</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>namespace</code></td><td>string</td><td>The default namespace for calls that do not override it</td></tr>
+<tr><td><code>options</code></td><td>object</td><td>Every option with defaults filled in</td></tr>
+<tr><td><code>database</code></td><td>object</td><td>The internal database object: <code>database.db</code> is the better-sqlite3 handle, <code>database.sweep(limit?)</code> runs a sweep, <code>database.schemaVersion</code> is the schema version</td></tr>
+<tr><td><code>cache</code></td><td>object</td><td>This handle's cache: <code>stats()</code>, <code>clear(namespace?)</code>, <code>size</code></td></tr>
+<tr><td><code>events</code>, <code>metrics</code>, <code>transactions</code>, <code>backups</code></td><td>object</td><td>The internal managers. Read them for debugging; the public methods are the supported surface</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="statics">Statics</h3>
+<dl class="kv">
+<dt><code>Qeed.errors</code></dt><dd>An object holding the eight error classes: <code>QeedError</code>, <code>InvalidKeyError</code>, <code>InvalidValueError</code>, <code>ValidationError</code>, <code>TransactionError</code>, <code>QueryError</code>, <code>BackupError</code>, <code>CacheError</code>. The same classes are also exported individually.</dd>
+<dt><code>Qeed.version</code></dt><dd>The package version string, <code>'0.1.0'</code> for this release.</dd>
+</dl>
+<figure class="snippet"><div class="block-label">examples/18-errors.js</div><pre class="code" data-lang="js"><code>'use strict';
+// The error surface: one base class, stable codes, no SQL or file paths in messages.
+const Qeed = require('qeed');
+const { QeedError, InvalidKeyError, InvalidValueError, ValidationError } = Qeed.errors;
+
+const db = new Qeed(':memory:', { maxValueSize: 32, sweeperInterval: 0 });
+
+const cases = [
+  ['empty key', () =&gt; db.set('', 1)],
+  ['key that is not a string', () =&gt; db.get(42)],
+  ['key longer than 1024', () =&gt; db.set('k'.repeat(1025), 1)],
+  ['NUL byte in a key', () =&gt; db.set('a\u0000b', 1)],
+  ['value over maxValueSize', () =&gt; db.set('big', 'x'.repeat(64))],
+  ['undefined value', () =&gt; db.set('u', undefined)],
+  ['ttl of zero', () =&gt; db.set('t', 1, { ttl: 0 })],
+  ['unknown option', () =&gt; new Qeed(':memory:', { nope: true })],
+  ['bad namespace', () =&gt; db.set('k', 1, { namespace: 'not valid' })],
+  ['bad operator', () =&gt; db.query().where('n', 'contains', 1).get()],
+  ['null comparison', () =&gt; db.query().where('n', 'eq', null).get()],
+  ['limit over the maximum', () =&gt; db.query().limit(20000).get()]
+];
+
+for (const [label, fn] of cases) {
+  try {
+    fn();
+    console.log(label, '-&gt; no error');
+  } catch (error) {
+    console.log(`${label} -&gt; ${error.name} ${error.code} | ${error.message}`);
+  }
+}
+
+try {
+  db.set('', 1);
+} catch (error) {
+  console.log('instanceof QeedError:', error instanceof QeedError);
+  console.log('instanceof InvalidKeyError:', error instanceof InvalidKeyError);
+  console.log('instanceof ValidationError:', error instanceof ValidationError);
+  console.log('as JSON for a log line:', JSON.stringify(error));
+}
+
+const db2 = new Qeed(':memory:');
+db2.close();
+try {
+  db2.get('k');
+} catch (error) {
+  console.log('closed handle -&gt;', error.code + ':', error.message);
+}
+console.log('error classes exported:', Object.keys(Qeed.errors).join(', '));
+console.log('version:', Qeed.version);
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>empty key -&gt; InvalidKeyError QEED_INVALID_KEY | Key must not be empty
+key that is not a string -&gt; InvalidKeyError QEED_INVALID_KEY | Key must be a string, received number
+key longer than 1024 -&gt; InvalidKeyError QEED_INVALID_KEY | Key exceeds the maximum length of 1024 characters
+NUL byte in a key -&gt; InvalidKeyError QEED_INVALID_KEY | Key must not contain NUL characters
+value over maxValueSize -&gt; InvalidValueError QEED_INVALID_VALUE | Value exceeds the maximum size of 32 bytes
+undefined value -&gt; InvalidValueError QEED_INVALID_VALUE | Cannot store undefined at depth 0; use delete instead
+ttl of zero -&gt; ValidationError QEED_VALIDATION | ttl must be a positive integer number of milliseconds
+unknown option -&gt; ValidationError QEED_VALIDATION | Unknown option "nope"
+bad namespace -&gt; ValidationError QEED_VALIDATION | Namespace must be 1-64 characters of letters, digits, dot, colon, underscore or hyphen, starting with a letter or digit
+bad operator -&gt; QueryError QEED_QUERY | Unsupported operator "contains"
+null comparison -&gt; QueryError QEED_QUERY | Use the isNull or notNull operator to compare with null
+limit over the maximum -&gt; ValidationError QEED_VALIDATION | limit must be an integer between 1 and 10000
+instanceof QeedError: true
+instanceof InvalidKeyError: true
+instanceof ValidationError: false
+as JSON for a log line: {"name":"InvalidKeyError","code":"QEED_INVALID_KEY","message":"Key must not be empty"}
+closed handle -&gt; QEED_CLOSED: Database is closed
+error classes exported: QeedError, InvalidKeyError, InvalidValueError, ValidationError, TransactionError, QueryError, BackupError, CacheError
+version: 0.1.0</code></pre></figure>
+
+<h2 id="writing-and-reading-values">Writing and reading values</h2>
+<figure class="snippet"><div class="block-label">examples/api-strings.js</div><pre class="code" data-lang="js"><code>'use strict';
+// set, get, has, delete, clear and ensure, with the exact shape of each return value.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { namespace: 'app', sweeperInterval: 0 });
+
+const written = db.set('user:1', { name: 'Ada' });
+console.log('set -&gt;', JSON.stringify(written));
+console.log('set on an existing key -&gt;', JSON.stringify(db.set('user:1', { name: 'Ada L' })));
+
+console.log('get -&gt;', JSON.stringify(db.get('user:1')));
+console.log('get missing -&gt;', db.get('nobody'));
+console.log('has -&gt;', db.has('user:1'), db.has('nobody'));
+
+console.log('delete -&gt;', db.delete('user:1'), 'then', db.delete('user:1'));
+
+db.set('a', 1);
+db.set('b', 2);
+db.set('c', 3, { namespace: 'other' });
+console.log('clear -&gt;', db.clear());
+console.log('clear another namespace -&gt;', db.clear({ namespace: 'other' }));
+db.set('a', 1);
+db.set('b', 2);
+console.log('clear all -&gt;', db.clear({ all: true }));
+
+console.log('ensure writes -&gt;', JSON.stringify(db.ensure('cfg', { a: 1 }, { ttl: 60000 })));
+console.log('ensure keeps -&gt;', JSON.stringify(db.ensure('cfg', { a: 9 })));
+console.log('ensure with a bad key -&gt;', (() =&gt; {
+  try { db.ensure('', 1); } catch (error) { return error.code; }
+})());
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>set -&gt; {"key":"user:1","namespace":"app","created":true,"expiresAt":null,"updatedAt":1796989767958}
+set on an existing key -&gt; {"key":"user:1","namespace":"app","created":false,"expiresAt":null,"updatedAt":1796989767961}
+get -&gt; {"name":"Ada L"}
+get missing -&gt; undefined
+has -&gt; true false
+delete -&gt; true then false
+clear -&gt; 2
+clear another namespace -&gt; 1
+clear all -&gt; 2
+ensure writes -&gt; {"a":1}
+ensure keeps -&gt; {"a":1}
+ensure with a bad key -&gt; QEED_INVALID_KEY</code></pre></figure>
+
+<h3 id="set-key-value-options"><code>set(key, value, options?)</code></h3>
+<p>Stores a value, replacing any existing one. <code>options.ttl</code> sets an expiry in milliseconds and, when omitted, clears an existing expiry. <code>options.meta</code> stores a small JSON object alongside the value, readable through <code>query().select('meta')</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ key, namespace, created, expiresAt, updatedAt }</code>. <code>created</code> is <code>true</code> when no live row existed.</dd>
+<dt>Throws</dt><dd><code>InvalidKeyError</code> for an empty, non-string, over-1024-character or NUL-containing key. <code>InvalidValueError</code> for a value JSON cannot hold, an invalid <code>Date</code>, nesting past 64 levels, a forbidden key at any depth, or a value larger than <code>maxValueSize</code>. <code>ValidationError</code> for a bad <code>ttl</code> or namespace. <code>QEED_READONLY</code> on a read-only handle.</dd>
+<dt>Example</dt><dd><code>examples/api-strings.js</code></dd>
+</dl>
+
+<h3 id="get-key-options"><code>get(key, options?)</code></h3>
+<p>Returns the stored value, or <code>undefined</code> when the key is missing or expired. An expired row is deleted on read (unless the handle is read-only) and an <code>expire</code> event fires.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The value: a plain object, array, string, number, boolean, <code>null</code>, or a <code>Buffer</code>. Dates come back as ISO strings.</dd>
+<dt>Throws</dt><dd><code>InvalidKeyError</code> for a bad key. <code>InvalidValueError</code> if the stored row cannot be decoded (a corrupt or hand-edited file).</dd>
+<dt>Example</dt><dd><code>examples/02-values.js</code></dd>
+</dl>
+
+<h3 id="has-key-options"><code>has(key, options?)</code></h3>
+<p>Checks existence without decoding the value. It goes through the same TTL filter as <code>get</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code> or <code>false</code>.</dd>
+<dt>Throws</dt><dd><code>InvalidKeyError</code> for a bad key.</dd>
+<dt>Example</dt><dd><code>examples/api-strings.js</code></dd>
+</dl>
+
+<h3 id="delete-key-options"><code>delete(key, options?)</code></h3>
+<p>Removes a key and invalidates it everywhere in the process. Fires a <code>delete</code> event only when a row was actually removed.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code> when a row was deleted, <code>false</code> when there was nothing to delete. A row that has expired but not been swept can still return <code>true</code>.</dd>
+<dt>Throws</dt><dd><code>InvalidKeyError</code>, <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/api-strings.js</code></dd>
+</dl>
+
+<h3 id="clear-options"><code>clear(options?)</code></h3>
+<p>Removes every key in a namespace. <code>{ namespace }</code> targets another namespace; <code>{ all: true }</code> empties the whole database. Fires a <code>clear</code> event with the count.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The number of rows removed.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad namespace, <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/api-strings.js</code></dd>
+</dl>
+
+<h3 id="ensure-key-defaultvalue-options"><code>ensure(key, defaultValue, options?)</code></h3>
+<p>Returns the existing value, or writes and returns the default when the key is missing. <code>ttl</code> applies only to the write.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The stored value after the call.</dd>
+<dt>Throws</dt><dd>Everything <code>set</code> throws, plus <code>QEED_READONLY</code> when the key is missing and the handle is read-only. A read-only handle with the key present returns the value.</dd>
+<dt>Example</dt><dd><code>examples/05-update-merge-ensure.js</code></dd>
+</dl>
+
+<h2 id="updating-in-place">Updating in place</h2>
+<figure class="snippet"><div class="block-label">examples/api-numbers.js</div><pre class="code" data-lang="js"><code>'use strict';
+// update, merge, inc, dec, push and pull.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+console.log('update missing -&gt;', db.update('k', 1));
+db.set('k', { a: 1 });
+console.log('update existing -&gt;', db.update('k', { a: 2 }), JSON.stringify(db.get('k')));
+
+console.log('merge -&gt;', JSON.stringify(db.merge('k', { b: 2 })));
+console.log('merge into a missing key -&gt;', JSON.stringify(db.merge('new', { ok: true })));
+
+console.log('inc -&gt;', db.inc('n'), db.inc('n', 10));
+console.log('dec -&gt;', db.dec('n', 3));
+console.log('inc with a ttl on a new key -&gt;', db.inc('window', 1, { ttl: 60000 }));
+
+console.log('push -&gt;', db.push('list', 'a'), db.push('list', ['b', 'c']));
+console.log('pull value -&gt;', db.pull('list', 'b'));
+console.log('pull predicate -&gt;', db.pull('list', (item) =&gt; item === 'c'));
+console.log('pull on a missing key -&gt;', db.pull('missing', 1));
+console.log('list -&gt;', JSON.stringify(db.get('list')));
+
+for (const [label, fn] of [
+  ['inc on text', () =&gt; { db.set('text', 'x'); db.inc('text'); }],
+  ['push on an object', () =&gt; { db.set('obj', {}); db.push('obj', 1); }],
+  ['merge an array', () =&gt; db.merge('list', [1])]
+]) {
+  try { fn(); } catch (error) { console.log(label, '-&gt;', error.code); }
+}
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>update missing -&gt; false
+update existing -&gt; true {"a":2}
+merge -&gt; {"a":2,"b":2}
+merge into a missing key -&gt; {"ok":true}
+inc -&gt; 1 11
+dec -&gt; 8
+inc with a ttl on a new key -&gt; 1
+push -&gt; 1 3
+pull value -&gt; 2
+pull predicate -&gt; 1
+pull on a missing key -&gt; 0
+list -&gt; ["a"]
+inc on text -&gt; QEED_INVALID_VALUE
+push on an object -&gt; QEED_INVALID_VALUE
+merge an array -&gt; QEED_INVALID_VALUE</code></pre></figure>
+
+<h3 id="update-key-value-options"><code>update(key, value, options?)</code></h3>
+<p>Replaces the value of an existing key and keeps the current expiry unless <code>ttl</code> is passed. It never creates a key.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code> when the key existed and was updated, <code>false</code> when it did not.</dd>
+<dt>Throws</dt><dd>The same value and key errors as <code>set</code>, plus <code>QEED_READONLY</code> when it does update.</dd>
+<dt>Example</dt><dd><code>examples/api-numbers.js</code></dd>
+</dl>
+
+<h3 id="merge-key-partial-options"><code>merge(key, partial, options?)</code></h3>
+<p>Deep-merges a plain object over the stored value and returns the result. Objects merge recursively, arrays are replaced, and the merge always builds fresh objects, so the object you pass in is never mutated. Creates the key when it is missing.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The merged value.</dd>
+<dt>Throws</dt><dd><code>InvalidValueError</code> when <code>partial</code> is not a plain object, or when the existing value is not an object. <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/05-update-merge-ensure.js</code></dd>
+</dl>
+
+<h3 id="inc-key-amount-1-options-dec-key-amount-1-options"><code>inc(key, amount = 1, options?)</code> / <code>dec(key, amount = 1, options?)</code></h3>
+<p>Adds to or subtracts from a number, creating the key at zero when missing. <code>dec</code> is <code>inc</code> with a negated amount. The read and the write are two statements inside this process, not one atomic SQL update, so the value is exact only when one process writes.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The new number.</dd>
+<dt>Throws</dt><dd><code>InvalidValueError</code> when the stored value is not a finite number, when <code>amount</code> is not finite, or when the result leaves the safe integer range. <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/06-counters-lists.js</code>, and <a href="transactions.html">Transactions</a> for the cross-process case</dd>
+</dl>
+
+<h3 id="push-key-values-options"><code>push(key, values, options?)</code></h3>
+<p>Appends one value, or the items of an array, to the array stored at the key. Creates the key as an empty array when missing.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The new array length.</dd>
+<dt>Throws</dt><dd><code>InvalidValueError</code> when the stored value is not an array, or the value fails validation. <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/06-counters-lists.js</code></dd>
+</dl>
+
+<h3 id="pull-key-target-options"><code>pull(key, target, options?)</code></h3>
+<p>Removes items from the stored array, by deep equality or by a predicate that returns exactly <code>true</code>. <code>options</code> accepts only <code>namespace</code>; <code>ttl</code> is ignored, and the existing expiry is always kept.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The new array length, or <code>0</code> when the key is missing.</dd>
+<dt>Throws</dt><dd><code>InvalidValueError</code> when the stored value is not an array.</dd>
+<dt>Example</dt><dd><code>examples/06-counters-lists.js</code></dd>
+</dl>
+
+<h2 id="scanning">Scanning</h2>
+<figure class="snippet"><div class="block-label">examples/api-scans.js</div><pre class="code" data-lang="js"><code>'use strict';
+// keys, values, entries and random: order, prefix, limit and offset.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+for (const key of ['user:1', 'user:2', 'user:10', 'admin:1']) db.set(key, { key });
+
+console.log('keys are sorted byte-wise:', JSON.stringify(db.keys()));
+console.log('prefix is literal and case sensitive:', JSON.stringify(db.keys({ prefix: 'user:' })));
+console.log('limit and offset:', JSON.stringify(db.keys({ limit: 2, offset: 1 })));
+console.log('values follow key order:', JSON.stringify(db.values({ prefix: 'admin' })));
+console.log('entries:', JSON.stringify(db.entries({ limit: 2 })));
+console.log('random returns one entry:', Object.keys(db.random()).join(', '));
+console.log('random on an empty namespace:', db.random({ namespace: 'empty' }));
+console.log('uppercase sorts before lowercase:', JSON.stringify((() =&gt; {
+  const d = new Qeed(':memory:', { sweeperInterval: 0 });
+  for (const k of ['b', 'A', 'a', 'B']) d.set(k, 1);
+  const keys = d.keys();
+  d.close();
+  return keys;
+})()));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>keys are sorted byte-wise: ["admin:1","user:1","user:10","user:2"]
+prefix is literal and case sensitive: ["user:1","user:10","user:2"]
+limit and offset: ["user:1","user:10"]
+values follow key order: [{"key":"admin:1"}]
+entries: [["admin:1",{"key":"admin:1"}],["user:1",{"key":"user:1"}]]
+random returns one entry: key, value
+random on an empty namespace: undefined
+uppercase sorts before lowercase: ["A","B","a","b"]</code></pre></figure>
+
+<h3 id="keys-options-values-options-entries-options"><code>keys(options?)</code> / <code>values(options?)</code> / <code>entries(options?)</code></h3>
+<p>List keys, values, or <code>[key, value]</code> pairs in one namespace, ordered by key with SQLite's byte-wise collation. Options: <code>namespace</code>, <code>prefix</code>, <code>limit</code>, <code>offset</code>. Expired rows are excluded and are not deleted by a scan.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>string[]</code>, <code>any[]</code>, or <code>Array&lt;[string, any]&gt;</code>.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad prefix, <code>limit</code> below 1, or a negative <code>offset</code>.</dd>
+<dt>Example</dt><dd><code>examples/api-scans.js</code></dd>
+</dl>
+
+<h3 id="random-options"><code>random(options?)</code></h3>
+<p>Returns one live entry chosen by SQLite's <code>ORDER BY RANDOM()</code>. It is a full scan with a random sort, so it is fine for a small namespace and wrong for a hot path on a big one.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ key, value }</code>, or <code>undefined</code> when the namespace has no live rows.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad namespace.</dd>
+<dt>Example</dt><dd><code>examples/api-scans.js</code></dd>
+</dl>
+
+<h2 id="statistics-and-maintenance">Statistics and maintenance</h2>
+<figure class="snippet"><div class="block-label">examples/api-stats.js</div><pre class="code" data-lang="js"><code>'use strict';
+// stats, optimize and vacuum.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-stats-'));
+const db = new Qeed(path.join(dir, 'app.sqlite'), { sweeperInterval: 0 });
+
+db.set('a', { hello: 'world' });
+db.set('b', 2, { namespace: 'other' });
+db.get('a');
+db.get('a');
+db.get('missing');
+
+const stats = db.stats();
+console.log('whole database:', JSON.stringify({
+  keys: stats.keys, bytes: stats.bytes, expired: stats.expired,
+  oldestAt: typeof stats.oldestAt, newestAt: typeof stats.newestAt,
+  schemaVersion: stats.schemaVersion, inMemory: stats.inMemory
+}));
+console.log('namespaces:', JSON.stringify(stats.namespaces));
+console.log('scoped:', JSON.stringify(db.stats({ namespace: 'other' }).keys), 'key in "other"');
+console.log('cache:', JSON.stringify(stats.cache));
+console.log('counters:', JSON.stringify(stats.metrics.counters));
+console.log('timings present:', typeof stats.metrics.timings === 'object');
+console.log('uptime is a number:', typeof stats.metrics.uptimeMs === 'number');
+
+console.log('optimize -&gt;', db.optimize());
+console.log('vacuum -&gt;', db.vacuum());
+console.log('data survives both -&gt;', JSON.stringify(db.get('a')));
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>whole database: {"keys":2,"bytes":18,"expired":0,"oldestAt":"object","newestAt":"object","schemaVersion":1,"inMemory":false}
+namespaces: [{"namespace":"default","keys":1},{"namespace":"other","keys":1}]
+scoped: 1 key in "other"
+cache: {"enabled":true,"entries":2,"maxEntries":1000,"hits":2,"misses":3,"hitRate":0.4}
+counters: {"cache.misses":3,"set":2,"cache.hits":2,"get":2,"hit":2,"miss":1}
+timings present: true
+uptime is a number: true
+optimize -&gt; true
+vacuum -&gt; true
+data survives both -&gt; {"hello":"world"}</code></pre></figure>
+
+<h3 id="stats-options"><code>stats(options?)</code></h3>
+<p>Returns a snapshot of storage and runtime counters. <code>{ namespace }</code> scopes <code>keys</code>, <code>bytes</code>, <code>oldestAt</code> and <code>newestAt</code> to one namespace; <code>expired</code> and <code>namespaces</code> are always database-wide.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ namespace, keys, bytes, expired, oldestAt, newestAt, namespaces, schemaVersion, file, inMemory, cache, metrics }</code>. <code>oldestAt</code> and <code>newestAt</code> are <code>null</code> unless a namespace is given.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad namespace, <code>QEED_CLOSED</code>.</dd>
+<dt>Example</dt><dd><code>examples/api-stats.js</code></dd>
+</dl>
+
+<h3 id="optimize"><code>optimize()</code></h3>
+<p>Runs <code>PRAGMA optimize</code> and then <code>wal_checkpoint(TRUNCATE)</code>, which folds the WAL back into the main file and truncates it. Cheap enough to call after a large batch or on a timer.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code>.</dd>
+<dt>Throws</dt><dd><code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/20-advanced-tuning.js</code></dd>
+</dl>
+
+<h3 id="vacuum"><code>vacuum()</code></h3>
+<p>Rebuilds the file, reclaiming free pages. In WAL mode the rebuild lands in the WAL, so the main file only shrinks after a checkpoint: call <code>vacuum()</code> then <code>optimize()</code> to actually reduce the size on disk.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code>.</dd>
+<dt>Throws</dt><dd><code>QEED_READONLY</code>, and <code>QEED_ERROR</code> with "VACUUM could not run; it cannot run inside a transaction" when called inside <code>transaction</code>.</dd>
+<dt>Example</dt><dd><code>examples/20-advanced-tuning.js</code></dd>
+</dl>
+
+<h2 id="files-backup-restore-export-import">Files: backup, restore, export, import</h2>
+<figure class="snippet"><div class="block-label">examples/15-backup-restore.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Backup is a verified copy; restore swaps the file back in.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-backup-'));
+const file = path.join(dir, 'app.sqlite');
+const db = new Qeed(file, { sweeperInterval: 0 });
+
+for (let i = 0; i &lt; 500; i += 1) db.set(`row:${i}`, { i });
+console.log('rows before backup:', db.stats().keys);
+
+const report = db.backup(path.join(dir, 'backups', 'app-01.sqlite'));
+console.log('backup report:', JSON.stringify({
+  verified: report.verified, schemaVersion: report.schemaVersion, bytes: report.size
+}));
+
+try {
+  db.backup(report.path);
+} catch (error) {
+  console.log('backup over an existing file:', error.code + ':', error.message);
+}
+console.log('overwrite works:', db.backup(report.path, { overwrite: true }).verified);
+
+db.clear();
+console.log('rows after clear:', db.stats().keys);
+
+const restored = db.restore(report.path);
+console.log('restore report:', JSON.stringify({ verified: restored.verified, bytes: restored.size }));
+console.log('rows after restore:', db.stats().keys);
+console.log('sample row after restore:', JSON.stringify(db.get('row:250')));
+console.log('handle is still open and writable:', db.set('after', 'restore').created);
+
+const memory = new Qeed(':memory:');
+for (const [label, fn] of [
+  ['backup of :memory:', () =&gt; memory.backup(path.join(dir, 'x.sqlite'))],
+  ['restore of :memory:', () =&gt; memory.restore(report.path)]
+]) {
+  try {
+    fn();
+  } catch (error) {
+    console.log(label, '-&gt;', error.code + ':', error.message);
+  }
+}
+memory.close();
+
+fs.writeFileSync(path.join(dir, 'garbage.sqlite'), 'this is not sqlite');
+try {
+  db.restore(path.join(dir, 'garbage.sqlite'));
+} catch (error) {
+  console.log('restore from a non-database:', error.code + ':', error.message);
+}
+console.log('database still readable after a failed restore:', db.stats().keys);
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>rows before backup: 500
+backup report: {"verified":true,"schemaVersion":1,"bytes":45056}
+backup over an existing file: QEED_BACKUP: Backup destination already exists
+overwrite works: true
+rows after clear: 0
+restore report: {"verified":true,"bytes":45056}
+rows after restore: 500
+sample row after restore: {"i":250}
+handle is still open and writable: true
+backup of :memory: -&gt; QEED_BACKUP: In-memory databases cannot be backed up to a file
+restore of :memory: -&gt; QEED_BACKUP: In-memory databases cannot be restored from a file
+restore from a non-database: QEED_BACKUP: Backup could not be opened or verified
+database still readable after a failed restore: 501</code></pre></figure>
+
+<h3 id="backup-destination-options"><code>backup(destination, options?)</code></h3>
+<p>Writes a consistent copy with <code>VACUUM INTO</code>, then opens the copy, runs <code>PRAGMA integrity_check</code> and confirms the <code>qeed</code> table exists. A copy that fails verification is deleted and the call throws. Creates missing directories. <code>options.overwrite</code> defaults to <code>false</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ path, size, schemaVersion, durationMs, verified }</code> with <code>verified: true</code>.</dd>
+<dt>Throws</dt><dd><code>BackupError</code> for an in-memory handle, an existing destination without <code>overwrite</code>, a destination that is a directory, a failed write, or a copy that fails verification.</dd>
+<dt>Example</dt><dd><code>examples/15-backup-restore.js</code></dd>
+</dl>
+
+<h3 id="restore-source"><code>restore(source)</code></h3>
+<p>Verifies the source the same way, closes the handle, swaps the file in, removes stale <code>-wal</code> and <code>-shm</code> files, and reopens. The cache is cleared and a <code>restore</code> event fires. The handle stays usable afterwards.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ path, size, verified }</code>.</dd>
+<dt>Throws</dt><dd><code>BackupError</code> for an in-memory handle, a missing or unreadable source, a source that fails verification, or a failed swap. After a failed swap the handle is reopened on whatever is on disk.</dd>
+<dt>Example</dt><dd><code>examples/15-backup-restore.js</code></dd>
+</dl>
+
+<figure class="snippet"><div class="block-label">examples/16-export-import.js</div><pre class="code" data-lang="js"><code>'use strict';
+// NDJSON export and import, with namespaces, prefixes and a rollback on bad input.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-dump-'));
+const dump = path.join(dir, 'dump.ndjson');
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+db.set('user:1', { name: 'Ada' });
+db.set('user:2', { name: 'Grace' });
+db.set('blob', Buffer.from('binary payload'));
+db.set('other', 1, { namespace: 'reports' });
+
+const exported = db.export(dump);
+console.log('export:', JSON.stringify({ count: exported.count, bytes: exported.bytes &gt; 0 }));
+console.log('lines in the file:', fs.readFileSync(dump, 'utf8').trim().split('\n').length);
+console.log('first line:', fs.readFileSync(dump, 'utf8').split('\n')[0]);
+
+const target = new Qeed(':memory:', { sweeperInterval: 0 });
+console.log('import:', JSON.stringify(target.import(dump)));
+console.log('imported binary survives:', Buffer.isBuffer(target.get('blob')), target.get('blob').toString());
+console.log('imported other namespace:', target.get('other', { namespace: 'reports' }));
+
+console.log('import again with overwrite false:', JSON.stringify(target.import(dump, { overwrite: false })));
+console.log('import into a forced namespace:', JSON.stringify(target.import(dump, { namespace: 'archive' })));
+console.log('archive keys:', target.keys({ namespace: 'archive' }).length);
+
+const filtered = path.join(dir, 'users.ndjson');
+const onlyUsers = db.export(filtered, { namespace: 'default', prefix: 'user:' });
+console.log('prefix export count:', onlyUsers.count);
+
+const broken = path.join(dir, 'broken.ndjson');
+fs.writeFileSync(broken, '{"namespace":"default","key":"ok","type":"json","value":1}\n{"namespace":"default","key":\n');
+const before = target.stats().keys;
+try {
+  target.import(broken);
+} catch (error) {
+  console.log('bad line:', error.code + ':', error.message);
+}
+console.log('whole import rolled back:', target.stats().keys === before);
+console.log('the good line did not land:', target.has('ok') === false);
+
+db.close();
+target.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>export: {"count":4,"bytes":true}
+lines in the file: 4
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1796989764362,"updatedAt":1796989764362}
+import: {"count":4,"skipped":0,"durationMs":1}
+imported binary survives: true binary payload
+imported other namespace: 1
+import again with overwrite false: {"count":0,"skipped":4,"durationMs":0}
+import into a forced namespace: {"count":4,"skipped":0,"durationMs":0}
+archive keys: 4
+prefix export count: 2
+bad line: QEED_VALIDATION: Import line 2 is not valid JSON
+whole import rolled back: true
+the good line did not land: true</code></pre></figure>
+
+<h3 id="export-destination-options"><code>export(destination, options?)</code></h3>
+<p>Streams rows to a newline-delimited JSON file, one object per row, with keyset pagination in batches of 500 so memory stays flat. Options: <code>namespace</code>, <code>prefix</code>, <code>overwrite</code> (default <code>false</code>). Buffers are written as base64 with <code>type: 'buffer'</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ path, count, bytes, durationMs }</code>.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad destination, an existing file without <code>overwrite</code>, a directory, an unwritable path, or stored meta that is not valid JSON.</dd>
+<dt>Example</dt><dd><code>examples/16-export-import.js</code></dd>
+</dl>
+
+<h3 id="import-source-options"><code>import(source, options?)</code></h3>
+<p>Reads an NDJSON file and applies every row in one transaction. A malformed line rolls the whole file back. Rows whose <code>expiresAt</code> is in the past are skipped. <code>options.overwrite</code> defaults to <code>true</code>; with <code>false</code>, existing keys are kept and counted as skipped. <code>options.namespace</code> forces every row into one namespace.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ count, skipped, durationMs }</code>.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> naming the offending line for bad JSON, a non-object line, an unknown type, an invalid <code>expiresAt</code>, invalid base64, or a value over <code>maxValueSize</code>. <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/16-export-import.js</code></dd>
+</dl>
+
+<h2 id="transactions-queries-and-events">Transactions, queries and events</h2>
+<figure class="snippet"><div class="block-label">examples/10-transactions.js</div><pre class="code" data-lang="js"><code>'use strict';
+// All or nothing, savepoints, and the two callbacks Qeed refuses.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+db.set('account:a', 100);
+db.set('account:b', 0);
+
+const transfer = db.transaction(() =&gt; {
+  db.dec('account:a', 30);
+  db.inc('account:b', 30);
+  return [db.get('account:a'), db.get('account:b')];
+});
+console.log('committed:', JSON.stringify(transfer));
+
+try {
+  db.transaction(() =&gt; {
+    db.dec('account:a', 1000);
+    throw new Error('insufficient funds');
+  });
+} catch (error) {
+  console.log('thrown:', error.message);
+}
+console.log('rolled back:', db.get('account:a'));
+
+db.transaction(() =&gt; {
+  db.inc('log:outer');
+  try {
+    db.transaction(() =&gt; {
+      db.inc('log:inner');
+      throw new Error('inner failure');
+    });
+  } catch (error) {
+    console.log('inner caught:', error.message);
+  }
+  db.inc('log:after');
+});
+console.log('savepoint kept the outer writes:', db.get('log:outer'), db.get('log:inner'), db.get('log:after'));
+
+console.log('return value passes through:', db.transaction(() =&gt; 42));
+
+try {
+  db.transaction(async () =&gt; 1);
+} catch (error) {
+  console.log('async callback:', error.code + ':', error.message);
+}
+
+try {
+  db.transaction(() =&gt; Promise.resolve(1));
+} catch (error) {
+  console.log('promise returned:', error.code + ':', error.message);
+}
+
+try {
+  db.transaction('not a function');
+} catch (error) {
+  console.log('non-function:', error.code + ':', error.message);
+}
+
+try {
+  db.transaction(() =&gt; db.vacuum());
+} catch (error) {
+  console.log('VACUUM inside a transaction:', error.code + ':', error.message);
+}
+
+console.log('still usable:', db.get('account:a'));
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>committed: [70,30]
+thrown: insufficient funds
+rolled back: 70
+inner caught: inner failure
+savepoint kept the outer writes: 1 undefined 1
+return value passes through: 42
+async callback: QEED_TRANSACTION: Transaction callback must be synchronous; Qeed transactions cannot await inside a transaction
+promise returned: QEED_TRANSACTION: Transaction callback returned a promise; Qeed transactions are synchronous, so async work cannot run inside one
+non-function: QEED_TRANSACTION: Transaction callback must be a function
+VACUUM inside a transaction: QEED_ERROR: VACUUM could not run; it cannot run inside a transaction
+still usable: 70</code></pre></figure>
+
+<h3 id="transaction-callback"><code>transaction(callback)</code></h3>
+<p>Runs a synchronous callback inside one SQLite transaction and returns its return value. Nested calls become savepoints. A throw rolls back and rethrows unchanged.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>Whatever the callback returned.</dd>
+<dt>Throws</dt><dd><code>TransactionError</code> for a non-function, an <code>async</code> function, a callback that returned a promise, a closed handle, a failure to begin, or a failure to roll back. Anything the callback throws propagates as-is.</dd>
+<dt>Example</dt><dd><code>examples/10-transactions.js</code></dd>
+</dl>
+
+<h3 id="query-options"><code>query(options?)</code></h3>
+<p>Starts a query builder for the current namespace. <code>options.namespace</code> changes the namespace and <code>options.limit</code> changes the default row limit (100).</p>
+<dl class="kv">
+<dt>Returns</dt><dd>A <code>QueryBuilder</code>, described in the next section and in <a href="query-builder.html">Query Builder</a>.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad namespace, <code>QEED_CLOSED</code>.</dd>
+<dt>Example</dt><dd><code>examples/07-query-basics.js</code></dd>
+</dl>
+
+<figure class="snippet"><div class="block-label">examples/14-events-watch.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Events and watchers: what fires, in what order, and what a broken listener cannot do.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+const log = [];
+
+db.on('set', (payload) =&gt; log.push(`set ${payload.key} created=${payload.created} type=${payload.type}`));
+db.on('delete', (payload) =&gt; log.push(`delete ${payload.key}`));
+db.on('clear', (payload) =&gt; log.push(`clear ${payload.namespace} count=${payload.count}`));
+
+db.set('a', 1);
+db.set('a', 2);
+db.delete('a');
+db.delete('a');
+db.set('b', 3);
+db.clear();
+console.log(log.join('\n'));
+
+let once = 0;
+db.once('set', () =&gt; { once += 1; });
+db.set('x', 1);
+db.set('x', 2);
+console.log('once fired', once, 'time(s)');
+
+const hits = [];
+const stop = db.watch('user:*', (payload) =&gt; hits.push(payload.key));
+db.set('user:1', 1);
+db.set('users', 1);
+db.set('user:2', 1);
+stop();
+db.set('user:3', 1);
+console.log('watched keys:', JSON.stringify(hits));
+
+const scoped = [];
+db.watch('*', (payload) =&gt; scoped.push(`${payload.namespace}/${payload.key}`), { namespace: 'billing' });
+db.set('invoice', 1, { namespace: 'billing' });
+db.set('invoice', 1, { namespace: 'shipping' });
+console.log('namespace-scoped watch:', JSON.stringify(scoped));
+
+const errors = [];
+db.on('error', (error) =&gt; errors.push(error.message));
+db.on('set', () =&gt; { throw new Error('listener blew up'); });
+db.set('still-written', 'yes');
+console.log('a throwing listener cannot break a write:', db.get('still-written'), JSON.stringify(errors));
+
+const expiries = [];
+db.on('expire', (payload) =&gt; expiries.push(payload.count));
+db.set('short', 1, { ttl: 20 });
+setTimeout(() =&gt; {
+  db.get('short');
+  console.log('expire payloads:', JSON.stringify(expiries));
+
+  try {
+    db.watch('', () =&gt; {});
+  } catch (error) {
+    console.log('empty pattern:', error.code + ':', error.message);
+  }
+  try {
+    db.watch('*'.repeat(1025), () =&gt; {});
+  } catch (error) {
+    console.log('1025-char pattern:', error.code + ':', error.message);
+  }
+  db.close();
+}, 40);</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>set a created=true type=json
+set a created=false type=json
+delete a
+set b created=true type=json
+clear default count=1
+once fired 1 time(s)
+watched keys: ["user:1","user:2"]
+namespace-scoped watch: ["billing/invoice"]
+a throwing listener cannot break a write: yes ["listener blew up"]
+expire payloads: [1]
+empty pattern: QEED_VALIDATION: Watch pattern must be a non-empty string
+1025-char pattern: QEED_VALIDATION: Watch pattern exceeds the maximum length of 1024 characters</code></pre></figure>
+
+<h3 id="on-event-listener-once-event-listener-off-event-listener"><code>on(event, listener)</code> / <code>once(event, listener)</code> / <code>off(event, listener?)</code></h3>
+<p>Subscribe to <code>set</code>, <code>delete</code>, <code>clear</code>, <code>expire</code>, <code>backup</code>, <code>restore</code>, <code>export</code>, <code>import</code> and <code>error</code>. <code>off</code> with no listener removes every listener for that event. All three return the handle, so they chain.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The handle.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for an empty event name or a non-function listener.</dd>
+<dt>Payloads</dt><dd><code>set</code>: <code>{ namespace, key, value, type, created, expiresAt }</code>. <code>delete</code>: <code>{ namespace, key }</code>. <code>clear</code>: <code>{ namespace, all, count }</code>. <code>expire</code>: <code>{ keys: [{ namespace, key }], count, swept }</code>. <code>backup</code>, <code>restore</code>, <code>export</code>, <code>import</code>: the report object.</dd>
+<dt>Example</dt><dd><code>examples/14-events-watch.js</code></dd>
+</dl>
+
+<h3 id="watch-pattern-listener-options"><code>watch(pattern, listener, options?)</code></h3>
+<p>Sugar over <code>set</code> and <code>delete</code>, filtered by a glob on the key: <code>*</code> matches any run of characters, <code>?</code> matches one. Matching is linear, so a pattern full of wildcards cannot stall a write, and patterns are capped at 1024 characters. <code>options.namespace</code> restricts the watch to one namespace.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>A function that stops the watch.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for an empty or over-1024-character pattern, or a non-function listener.</dd>
+<dt>Example</dt><dd><code>examples/14-events-watch.js</code></dd>
+</dl>
+
+<h3 id="close"><code>close()</code></h3>
+<p>Closes the connection, stops the sweeper, clears and unregisters the cache, resets the transaction depth and removes every listener. After that, every method throws <code>QEED_CLOSED</code> (and <code>transaction</code> throws <code>TransactionError</code>).</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code>.</dd>
+<dt>Throws</dt><dd>Nothing in normal use; calling it twice is harmless.</dd>
+<dt>Example</dt><dd>Every example ends with <code>db.close()</code></dd>
+</dl>
+
+<h2 id="querybuilder">QueryBuilder</h2>
+<p>Returned by <code>db.query()</code>. Every method returns the builder except the terminal ones. The full behaviour, SQL and index notes are on <a href="query-builder.html">Query Builder</a>.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Throws</th></tr></thead>
+<tbody>
+<tr><td><code>where(field, value)</code></td><td>builder</td><td><code>ValidationError</code> for a bad field, <code>QueryError</code> for a bad value</td></tr>
+<tr><td><code>where(field, operator, value)</code></td><td>builder</td><td><code>QueryError</code> for an unknown operator, a <code>null</code> comparison, an empty <code>in</code>, or a non-string <code>like</code></td></tr>
+<tr><td><code>orWhere(field, [operator,] value)</code></td><td>builder</td><td>same as <code>where</code></td></tr>
+<tr><td><code>prefix(value)</code></td><td>builder</td><td><code>ValidationError</code> for a non-string or empty prefix</td></tr>
+<tr><td><code>sort(field, direction = 'asc')</code></td><td>builder</td><td><code>QueryError</code> for a direction other than <code>asc</code>/<code>desc</code>, <code>ValidationError</code> for a bad field</td></tr>
+<tr><td><code>limit(n)</code></td><td>builder</td><td><code>ValidationError</code> outside 1..10000</td></tr>
+<tr><td><code>offset(n)</code></td><td>builder</td><td><code>ValidationError</code> below 0</td></tr>
+<tr><td><code>select(...fields)</code></td><td>builder</td><td><code>QueryError</code> with no fields, <code>ValidationError</code> for a bad field</td></tr>
+<tr><td><code>pluck(field)</code></td><td>builder</td><td><code>ValidationError</code> for a bad field</td></tr>
+<tr><td><code>get()</code></td><td><code>Array&lt;{ key, value }&gt;</code>, or the projection</td><td><code>QEED_CLOSED</code>, <code>InvalidValueError</code> for an undecodable row</td></tr>
+<tr><td><code>first()</code></td><td>one row or <code>undefined</code></td><td>same as <code>get</code></td></tr>
+<tr><td><code>count()</code></td><td>number</td><td>same as <code>get</code></td></tr>
+<tr><td><code>exists()</code></td><td>boolean</td><td>same as <code>get</code></td></tr>
+<tr><td><code>toSQL()</code></td><td><code>{ sql, params }</code></td><td>the same validation as the methods that built it</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="snippet"><div class="block-label">examples/09-query-projection.js</div><pre class="code" data-lang="js"><code>'use strict';
+// select, pluck, sort, limit, offset, count, exists and toSQL.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+for (let i = 1; i &lt;= 6; i += 1) {
+  db.set(`order:${i}`, { id: i, total: i * 25, status: i % 2 === 0 ? 'paid' : 'open' },
+    { meta: { source: 'import' } });
+}
+
+console.log('default row shape:', JSON.stringify(db.query().where('key', 'order:1').first()));
+console.log('select projects:', JSON.stringify(db.query().where('key', 'order:1').select('id', 'total').first()));
+console.log('select meta:', JSON.stringify(db.query().where('key', 'order:1').select('meta').first()));
+console.log('pluck returns bare values:', JSON.stringify(db.query().where('status', 'paid').pluck('total').get()));
+console.log('sort by a value field:', JSON.stringify(db.query().sort('total', 'desc').pluck('id').get()));
+console.log('sort by key:', JSON.stringify(db.query().sort('key', 'desc').limit(3).pluck('key').get()));
+console.log('limit and offset:', JSON.stringify(db.query().sort('id').limit(2).offset(2).pluck('id').get()));
+console.log('count ignores limit:', db.query().limit(1).count());
+console.log('exists:', db.query().where('status', 'open').exists(), db.query().where('status', 'void').exists());
+
+const compiled = db.query().where('status', 'paid').where('total', 'gte', 50).sort('total', 'desc').limit(10).offset(0);
+console.log('SQL:', compiled.toSQL().sql);
+console.log('params:', JSON.stringify(compiled.toSQL().params));
+
+console.log('default limit is 100:', (() =&gt; {
+  const big = new Qeed(':memory:', { sweeperInterval: 0 });
+  for (let i = 0; i &lt; 130; i += 1) big.set(`k:${i}`, i);
+  const rows = big.query().get().length;
+  big.close();
+  return rows;
+})());
+
+console.log('rows come back as copies:', (() =&gt; {
+  const row = db.query().where('key', 'order:1').first();
+  row.value.total = 999999;
+  return db.query().where('key', 'order:1').pluck('total').get()[0];
+})());
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>default row shape: {"key":"order:1","value":{"id":1,"total":25,"status":"open"}}
+select projects: {"key":"order:1","id":1,"total":25}
+select meta: {"key":"order:1","meta":{"source":"import"}}
+pluck returns bare values: [50,100,150]
+sort by a value field: [6,5,4,3,2,1]
+sort by key: ["order:6","order:5","order:4"]
+limit and offset: [3,4]
+count ignores limit: 6
+exists: true false
+SQL: SELECT key, value, type FROM qeed WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."status"') END) = ? AND (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."total"') END) &gt;= ?)) ORDER BY (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."total"') END) DESC, key ASC LIMIT ? OFFSET ?
+params: ["default",1796989763737,"paid",50,10,0]
+default limit is 100: 100
+rows come back as copies: 25</code></pre></figure>
+
+<h2 id="errors">Errors</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Class</th><th>Codes</th><th>Raised when</th></tr></thead>
+<tbody>
+<tr><td><code>QeedError</code></td><td><code>QEED_ERROR</code>, <code>QEED_CLOSED</code>, <code>QEED_READONLY</code>, <code>QEED_SCHEMA</code>, <code>QEED_OPEN</code>, <code>QEED_BUSY</code>, <code>QEED_WRITE</code>, <code>QEED_CORRUPT</code></td><td>The base class, and the code used for a closed handle, a read-only write, a schema mismatch, an open failure, a lock, a driver write failure and a corrupt file</td></tr>
+<tr><td><code>InvalidKeyError</code></td><td><code>QEED_INVALID_KEY</code></td><td>Empty, non-string, over 1024 characters, or containing NUL</td></tr>
+<tr><td><code>InvalidValueError</code></td><td><code>QEED_INVALID_VALUE</code></td><td>A value that cannot be stored or decoded, or an operation that does not fit the stored type</td></tr>
+<tr><td><code>ValidationError</code></td><td><code>QEED_VALIDATION</code></td><td>Bad options, namespaces, ttl, fields, limits, patterns or file arguments</td></tr>
+<tr><td><code>TransactionError</code></td><td><code>QEED_TRANSACTION</code></td><td>Async callbacks, promise returns, closed handles, begin or rollback failures</td></tr>
+<tr><td><code>QueryError</code></td><td><code>QEED_QUERY</code></td><td>Bad operators, values or sort directions in a query</td></tr>
+<tr><td><code>BackupError</code></td><td><code>QEED_BACKUP</code></td><td>Backup or restore problems, including verification failures</td></tr>
+<tr><td><code>CacheError</code></td><td><code>QEED_CACHE</code></td><td>An invalid cache size passed to the cache constructor</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every error has <code>name</code>, <code>code</code>, <code>message</code>, an optional <code>details</code> object and <code>toJSON()</code> for structured logging. Messages describe the call you made; they never include file paths, SQL text or driver internals.</p>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="cache.html"><span class="pager-dir">Previous</span><span class="pager-title">Cache System</span></a><a class="pager-link next" href="advanced.html"><span class="pager-dir">Next</span><span class="pager-title">Advanced Guide</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<section class="hero">
+  <div class="hero-logo">{{mark:hero}}</div>
+  <span class="hero-eyebrow">Qeed 0.1.0 · MIT · Node 18+</span>
+  <h1>A key-value store that lives in one file and answers in the same tick.</h1>
+  <p class="lead">Qeed is a synchronous, transactional store for Node.js built on SQLite. You get a small API, JSON and Buffer values, TTL that every read respects, a query builder that runs in SQLite, and a backup command that verifies its own copy. No server, no daemon, no build step.</p>
+  <div class="hero-actions">
+    <a class="btn primary" href="quick-start.html">Start in five minutes</a>
+    <a class="btn" href="installation.html">Install</a>
+    <a class="btn" href="api.html">API reference</a>
+  </div>
+</section>
+
+<h2>What it looks like</h2>
+{{code:examples/23-quick-start.js|examples/23-quick-start.js}}
+{{out:examples/23-quick-start.out|Real output from running that file}}
+
+<p>Every JavaScript block on this site is a real file under <code>examples/</code>, executed against Qeed 0.1.0 before it was published. The output under each one was captured from that run, on Node 22.23.5 with SQLite 3.49.2. Shell commands are labelled as commands and were run too.</p>
+
+<h2>Why Qeed exists</h2>
+<p>Most Node projects that need a little persistence reach for one of three things: a JSON file, Redis, or a database driver they wrap by hand. Each one costs something different.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>A JSON file costs correctness</h3>
+    <p>Write it whole, hope the process does not die mid-write, and reload everything to read one key. No TTL, no transactions, no partial updates.</p>
+  </div>
+  <div class="card">
+    <h3>Redis costs a second process</h3>
+    <p>An extra service to deploy, monitor and secure, and your data lives in RAM with its own persistence story.</p>
+  </div>
+  <div class="card">
+    <h3>A driver costs a week</h3>
+    <p>Prepared statements, schema, migrations, TTL filtering, cache invalidation, error translation, backups. Qeed is that week, already spent and tested.</p>
+  </div>
+</div>
+
+<p>Qeed is the middle: SQLite's durability and SQL, behind an API small enough to read in an afternoon. It is built for the places where a real database server is overkill but a JSON file is not enough: CLI tools, local-first apps, small services, test fixtures, job queues, caches with expiry, Electron and Tauri back ends.</p>
+
+<h2>What you get</h2>
+<div class="grid">
+  <div class="card">
+    <h3>Values that survive a round trip</h3>
+    <p>Objects, arrays, numbers, strings, booleans, null and Buffers. Dates come back as the ISO strings JSON makes of them. Values JSON cannot hold are refused on write instead of being stored as <code>null</code>.</p>
+  </div>
+  <div class="card">
+    <h3>TTL that reads respect</h3>
+    <p>An expired key is invisible to <code>get</code>, <code>has</code>, <code>keys</code> and <code>query()</code> the moment it expires. A background sweeper deletes the rows later, in batches.</p>
+  </div>
+  <div class="card">
+    <h3>Queries in SQLite, not in memory</h3>
+    <p><code>db.query().where('age', 'gte', 18).sort('score', 'desc')</code> compiles to SQL over <code>json_extract</code>, so filtering a hundred thousand rows does not mean loading them into an array.</p>
+  </div>
+  <div class="card">
+    <h3>Transactions with savepoints</h3>
+    <p>One callback, one SQLite transaction. Nested calls use savepoints, so an inner failure rolls back only the inner writes. Async callbacks are rejected instead of silently misbehaving.</p>
+  </div>
+  <div class="card">
+    <h3>A read cache that cannot go stale inside a process</h3>
+    <p>Writes, deletes, clears, expiry and rollbacks invalidate every handle on the same file in the same process, including handles opened with the cache off.</p>
+  </div>
+  <div class="card">
+    <h3>Backups that check themselves</h3>
+    <p><code>backup()</code> writes a copy with <code>VACUUM INTO</code>, opens it, runs <code>PRAGMA integrity_check</code> and confirms the Qeed table is there. A copy that fails is deleted and reported.</p>
+  </div>
+  <div class="card">
+    <h3>Errors you can branch on</h3>
+    <p>Eight error classes, one code each. Driver failures are translated, so a locked file is <code>QEED_BUSY</code> and a corrupt one is <code>QEED_CORRUPT</code>. Messages carry no paths and no SQL.</p>
+  </div>
+  <div class="card">
+    <h3>Events and watchers</h3>
+    <p><code>on</code>, <code>once</code>, <code>off</code> and <code>watch</code> over a glob. A listener that throws is reported to <code>error</code> listeners and never breaks the write.</p>
+  </div>
+  <div class="card">
+    <h3>Types and no surprises</h3>
+    <p>TypeScript definitions ship with the package and cover every method, option object and event payload. Unknown constructor options are rejected, not ignored.</p>
+  </div>
+</div>
+
+<h2>What Qeed does not do</h2>
+<p>These are limits, not bugs to be fixed later. Read them before you design around Qeed.</p>
+<ul>
+  <li><strong>One writer process per file.</strong> WAL lets several processes read, but a read-modify-write across processes loses updates. A counter incremented by three processes does not add up.</li>
+  <li><strong>The cache is per process.</strong> Two processes on one file each cache independently. A read cached in one will not see a write made by the other until it expires or is invalidated.</li>
+  <li><strong>No encryption.</strong> The file is plain SQLite. If you need data at rest protected, use full-disk encryption or SQLCipher.</li>
+  <li><strong>No authentication.</strong> Anyone who can call the API can read and write every namespace.</li>
+  <li><strong>The disk-full path is untested.</strong> There is no simulation of a full volume in the test suite. Treat a write that fails with <code>QEED_WRITE</code> as the end of that operation, not as something to retry blindly.</li>
+</ul>
+
+<h2>Numbers, measured</h2>
+<p>The benchmark ships in the library as <code>npm run bench</code>: 100,000 keys of about 200 bytes. Run on the machine that built these docs (Node 22.23.5, SQLite 3.49.2, one core of a shared container):</p>
+{{out:examples/bench.out|npm run bench, 100,000 keys}}
+
+<p>Treat those as shape, not promise. The ratio that matters is stable across machines: one transaction for a batch of writes is roughly two to four times faster than one write per key, because each statement outside a transaction pays its own commit.</p>
+
+<h2>Where to go next</h2>
+<div class="grid">
+  <div class="card"><h3><a href="installation.html">Installation</a></h3><p>Node 18+, one dependency, and the native build notes you will need on a slim image.</p></div>
+  <div class="card"><h3><a href="quick-start.html">Quick Start</a></h3><p>A working example end to end, then the five things you will do first.</p></div>
+  <div class="card"><h3><a href="configuration.html">Configuration</a></h3><p>Every option, its default and what it changes.</p></div>
+  <div class="card"><h3><a href="query-builder.html">Query Builder</a></h3><p>Every operator, the SQL it compiles to, and the index implications.</p></div>
+  <div class="card"><h3><a href="transactions.html">Transactions</a></h3><p>Savepoints, the async rejection, and batch write patterns.</p></div>
+  <div class="card"><h3><a href="cache.html">Cache System</a></h3><p>Invalidation, per-process scope, and when to switch it off.</p></div>
+  <div class="card"><h3><a href="api.html">API Reference</a></h3><p>Every method: signature, parameters, return value, throws.</p></div>
+  <div class="card"><h3><a href="advanced.html">Advanced Guide</a></h3><p>Backups, NDJSON, sweeps, tuning, and what a corrupt file looks like.</p></div>
+  <div class="card"><h3><a href="faq.html">FAQ</a></h3><p>The questions that come up, including the ones with "no" for an answer.</p></div>
+</div>

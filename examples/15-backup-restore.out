@@ -1,0 +1,13 @@
+rows before backup: 500
+backup report: {"verified":true,"schemaVersion":1,"bytes":45056}
+backup over an existing file: QEED_BACKUP: Backup destination already exists
+overwrite works: true
+rows after clear: 0
+restore report: {"verified":true,"bytes":45056}
+rows after restore: 500
+sample row after restore: {"i":250}
+handle is still open and writable: true
+backup of :memory: -> QEED_BACKUP: In-memory databases cannot be backed up to a file
+restore of :memory: -> QEED_BACKUP: In-memory databases cannot be restored from a file
+restore from a non-database: QEED_BACKUP: Backup could not be opened or verified
+database still readable after a failed restore: 501

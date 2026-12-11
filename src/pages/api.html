@@ -1,0 +1,312 @@
+<h1>API Reference</h1>
+<p class="lead">Every public method on a handle, every method on the query builder, the properties you can read, and the errors each one throws. Signatures match <code>types/index.d.ts</code>; behaviour matches the source in <code>src/</code>.</p>
+
+<h2>How to read this page</h2>
+<p>Each entry gives the signature, what it returns, what it throws, and the executed example that covers it. There are no methods on this page that do not exist, and no options that the constructor does not accept. If you find a gap between this page and the code, the code is right and the page is a bug.</p>
+<p>Two conventions throughout: every method that takes <code>options</code> accepts <code>{ namespace }</code> to override the handle's namespace for that call, and every method that touches the database throws <code>QeedError</code> with code <code>QEED_CLOSED</code> if the handle is closed.</p>
+
+<h2>Constructor</h2>
+<h3><code>new Qeed(file?, options?)</code></h3>
+<p>Opens or creates a database. <code>file</code> defaults to <code>':memory:'</code>; if the first argument is an object it is treated as the options and the file becomes <code>':memory:'</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>A handle.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad file argument or an unknown or invalid option. <code>QeedError</code> <code>QEED_OPEN</code> when the file cannot be opened, with <code>details.reason</code> one of <code>not-a-database</code>, <code>unavailable</code>, <code>readonly</code>, <code>corrupt</code>, <code>io-error</code>, <code>unknown</code>. <code>QEED_SCHEMA</code> when the file is not a compatible Qeed database.</dd>
+<dt>Example</dt><dd><a href="configuration.html">Configuration</a>, and <code>examples/24-configuration.js</code></dd>
+</dl>
+
+<h3>Instance properties</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Property</th><th>Type</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>namespace</code></td><td>string</td><td>The default namespace for calls that do not override it</td></tr>
+<tr><td><code>options</code></td><td>object</td><td>Every option with defaults filled in</td></tr>
+<tr><td><code>database</code></td><td>object</td><td>The internal database object: <code>database.db</code> is the better-sqlite3 handle, <code>database.sweep(limit?)</code> runs a sweep, <code>database.schemaVersion</code> is the schema version</td></tr>
+<tr><td><code>cache</code></td><td>object</td><td>This handle's cache: <code>stats()</code>, <code>clear(namespace?)</code>, <code>size</code></td></tr>
+<tr><td><code>events</code>, <code>metrics</code>, <code>transactions</code>, <code>backups</code></td><td>object</td><td>The internal managers. Read them for debugging; the public methods are the supported surface</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Statics</h3>
+<dl class="kv">
+<dt><code>Qeed.errors</code></dt><dd>An object holding the eight error classes: <code>QeedError</code>, <code>InvalidKeyError</code>, <code>InvalidValueError</code>, <code>ValidationError</code>, <code>TransactionError</code>, <code>QueryError</code>, <code>BackupError</code>, <code>CacheError</code>. The same classes are also exported individually.</dd>
+<dt><code>Qeed.version</code></dt><dd>The package version string, <code>'0.1.0'</code> for this release.</dd>
+</dl>
+{{code:examples/18-errors.js|examples/18-errors.js}}
+{{out:examples/18-errors.out|Real output}}
+
+<h2>Writing and reading values</h2>
+{{code:examples/api-strings.js|examples/api-strings.js}}
+{{out:examples/api-strings.out|Real output}}
+
+<h3><code>set(key, value, options?)</code></h3>
+<p>Stores a value, replacing any existing one. <code>options.ttl</code> sets an expiry in milliseconds and, when omitted, clears an existing expiry. <code>options.meta</code> stores a small JSON object alongside the value, readable through <code>query().select('meta')</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ key, namespace, created, expiresAt, updatedAt }</code>. <code>created</code> is <code>true</code> when no live row existed.</dd>
+<dt>Throws</dt><dd><code>InvalidKeyError</code> for an empty, non-string, over-1024-character or NUL-containing key. <code>InvalidValueError</code> for a value JSON cannot hold, an invalid <code>Date</code>, nesting past 64 levels, a forbidden key at any depth, or a value larger than <code>maxValueSize</code>. <code>ValidationError</code> for a bad <code>ttl</code> or namespace. <code>QEED_READONLY</code> on a read-only handle.</dd>
+<dt>Example</dt><dd><code>examples/api-strings.js</code></dd>
+</dl>
+
+<h3><code>get(key, options?)</code></h3>
+<p>Returns the stored value, or <code>undefined</code> when the key is missing or expired. An expired row is deleted on read (unless the handle is read-only) and an <code>expire</code> event fires.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The value: a plain object, array, string, number, boolean, <code>null</code>, or a <code>Buffer</code>. Dates come back as ISO strings.</dd>
+<dt>Throws</dt><dd><code>InvalidKeyError</code> for a bad key. <code>InvalidValueError</code> if the stored row cannot be decoded (a corrupt or hand-edited file).</dd>
+<dt>Example</dt><dd><code>examples/02-values.js</code></dd>
+</dl>
+
+<h3><code>has(key, options?)</code></h3>
+<p>Checks existence without decoding the value. It goes through the same TTL filter as <code>get</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code> or <code>false</code>.</dd>
+<dt>Throws</dt><dd><code>InvalidKeyError</code> for a bad key.</dd>
+<dt>Example</dt><dd><code>examples/api-strings.js</code></dd>
+</dl>
+
+<h3><code>delete(key, options?)</code></h3>
+<p>Removes a key and invalidates it everywhere in the process. Fires a <code>delete</code> event only when a row was actually removed.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code> when a row was deleted, <code>false</code> when there was nothing to delete. A row that has expired but not been swept can still return <code>true</code>.</dd>
+<dt>Throws</dt><dd><code>InvalidKeyError</code>, <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/api-strings.js</code></dd>
+</dl>
+
+<h3><code>clear(options?)</code></h3>
+<p>Removes every key in a namespace. <code>{ namespace }</code> targets another namespace; <code>{ all: true }</code> empties the whole database. Fires a <code>clear</code> event with the count.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The number of rows removed.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad namespace, <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/api-strings.js</code></dd>
+</dl>
+
+<h3><code>ensure(key, defaultValue, options?)</code></h3>
+<p>Returns the existing value, or writes and returns the default when the key is missing. <code>ttl</code> applies only to the write.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The stored value after the call.</dd>
+<dt>Throws</dt><dd>Everything <code>set</code> throws, plus <code>QEED_READONLY</code> when the key is missing and the handle is read-only. A read-only handle with the key present returns the value.</dd>
+<dt>Example</dt><dd><code>examples/05-update-merge-ensure.js</code></dd>
+</dl>
+
+<h2>Updating in place</h2>
+{{code:examples/api-numbers.js|examples/api-numbers.js}}
+{{out:examples/api-numbers.out|Real output}}
+
+<h3><code>update(key, value, options?)</code></h3>
+<p>Replaces the value of an existing key and keeps the current expiry unless <code>ttl</code> is passed. It never creates a key.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code> when the key existed and was updated, <code>false</code> when it did not.</dd>
+<dt>Throws</dt><dd>The same value and key errors as <code>set</code>, plus <code>QEED_READONLY</code> when it does update.</dd>
+<dt>Example</dt><dd><code>examples/api-numbers.js</code></dd>
+</dl>
+
+<h3><code>merge(key, partial, options?)</code></h3>
+<p>Deep-merges a plain object over the stored value and returns the result. Objects merge recursively, arrays are replaced, and the merge always builds fresh objects, so the object you pass in is never mutated. Creates the key when it is missing.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The merged value.</dd>
+<dt>Throws</dt><dd><code>InvalidValueError</code> when <code>partial</code> is not a plain object, or when the existing value is not an object. <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/05-update-merge-ensure.js</code></dd>
+</dl>
+
+<h3><code>inc(key, amount = 1, options?)</code> / <code>dec(key, amount = 1, options?)</code></h3>
+<p>Adds to or subtracts from a number, creating the key at zero when missing. <code>dec</code> is <code>inc</code> with a negated amount. The read and the write are two statements inside this process, not one atomic SQL update, so the value is exact only when one process writes.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The new number.</dd>
+<dt>Throws</dt><dd><code>InvalidValueError</code> when the stored value is not a finite number, when <code>amount</code> is not finite, or when the result leaves the safe integer range. <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/06-counters-lists.js</code>, and <a href="transactions.html">Transactions</a> for the cross-process case</dd>
+</dl>
+
+<h3><code>push(key, values, options?)</code></h3>
+<p>Appends one value, or the items of an array, to the array stored at the key. Creates the key as an empty array when missing.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The new array length.</dd>
+<dt>Throws</dt><dd><code>InvalidValueError</code> when the stored value is not an array, or the value fails validation. <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/06-counters-lists.js</code></dd>
+</dl>
+
+<h3><code>pull(key, target, options?)</code></h3>
+<p>Removes items from the stored array, by deep equality or by a predicate that returns exactly <code>true</code>. <code>options</code> accepts only <code>namespace</code>; <code>ttl</code> is ignored, and the existing expiry is always kept.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The new array length, or <code>0</code> when the key is missing.</dd>
+<dt>Throws</dt><dd><code>InvalidValueError</code> when the stored value is not an array.</dd>
+<dt>Example</dt><dd><code>examples/06-counters-lists.js</code></dd>
+</dl>
+
+<h2>Scanning</h2>
+{{code:examples/api-scans.js|examples/api-scans.js}}
+{{out:examples/api-scans.out|Real output}}
+
+<h3><code>keys(options?)</code> / <code>values(options?)</code> / <code>entries(options?)</code></h3>
+<p>List keys, values, or <code>[key, value]</code> pairs in one namespace, ordered by key with SQLite's byte-wise collation. Options: <code>namespace</code>, <code>prefix</code>, <code>limit</code>, <code>offset</code>. Expired rows are excluded and are not deleted by a scan.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>string[]</code>, <code>any[]</code>, or <code>Array&lt;[string, any]&gt;</code>.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad prefix, <code>limit</code> below 1, or a negative <code>offset</code>.</dd>
+<dt>Example</dt><dd><code>examples/api-scans.js</code></dd>
+</dl>
+
+<h3><code>random(options?)</code></h3>
+<p>Returns one live entry chosen by SQLite's <code>ORDER BY RANDOM()</code>. It is a full scan with a random sort, so it is fine for a small namespace and wrong for a hot path on a big one.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ key, value }</code>, or <code>undefined</code> when the namespace has no live rows.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad namespace.</dd>
+<dt>Example</dt><dd><code>examples/api-scans.js</code></dd>
+</dl>
+
+<h2>Statistics and maintenance</h2>
+{{code:examples/api-stats.js|examples/api-stats.js}}
+{{out:examples/api-stats.out|Real output}}
+
+<h3><code>stats(options?)</code></h3>
+<p>Returns a snapshot of storage and runtime counters. <code>{ namespace }</code> scopes <code>keys</code>, <code>bytes</code>, <code>oldestAt</code> and <code>newestAt</code> to one namespace; <code>expired</code> and <code>namespaces</code> are always database-wide.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ namespace, keys, bytes, expired, oldestAt, newestAt, namespaces, schemaVersion, file, inMemory, cache, metrics }</code>. <code>oldestAt</code> and <code>newestAt</code> are <code>null</code> unless a namespace is given.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad namespace, <code>QEED_CLOSED</code>.</dd>
+<dt>Example</dt><dd><code>examples/api-stats.js</code></dd>
+</dl>
+
+<h3><code>optimize()</code></h3>
+<p>Runs <code>PRAGMA optimize</code> and then <code>wal_checkpoint(TRUNCATE)</code>, which folds the WAL back into the main file and truncates it. Cheap enough to call after a large batch or on a timer.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code>.</dd>
+<dt>Throws</dt><dd><code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/20-advanced-tuning.js</code></dd>
+</dl>
+
+<h3><code>vacuum()</code></h3>
+<p>Rebuilds the file, reclaiming free pages. In WAL mode the rebuild lands in the WAL, so the main file only shrinks after a checkpoint: call <code>vacuum()</code> then <code>optimize()</code> to actually reduce the size on disk.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code>.</dd>
+<dt>Throws</dt><dd><code>QEED_READONLY</code>, and <code>QEED_ERROR</code> with "VACUUM could not run; it cannot run inside a transaction" when called inside <code>transaction</code>.</dd>
+<dt>Example</dt><dd><code>examples/20-advanced-tuning.js</code></dd>
+</dl>
+
+<h2>Files: backup, restore, export, import</h2>
+{{code:examples/15-backup-restore.js|examples/15-backup-restore.js}}
+{{out:examples/15-backup-restore.out|Real output}}
+
+<h3><code>backup(destination, options?)</code></h3>
+<p>Writes a consistent copy with <code>VACUUM INTO</code>, then opens the copy, runs <code>PRAGMA integrity_check</code> and confirms the <code>qeed</code> table exists. A copy that fails verification is deleted and the call throws. Creates missing directories. <code>options.overwrite</code> defaults to <code>false</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ path, size, schemaVersion, durationMs, verified }</code> with <code>verified: true</code>.</dd>
+<dt>Throws</dt><dd><code>BackupError</code> for an in-memory handle, an existing destination without <code>overwrite</code>, a destination that is a directory, a failed write, or a copy that fails verification.</dd>
+<dt>Example</dt><dd><code>examples/15-backup-restore.js</code></dd>
+</dl>
+
+<h3><code>restore(source)</code></h3>
+<p>Verifies the source the same way, closes the handle, swaps the file in, removes stale <code>-wal</code> and <code>-shm</code> files, and reopens. The cache is cleared and a <code>restore</code> event fires. The handle stays usable afterwards.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ path, size, verified }</code>.</dd>
+<dt>Throws</dt><dd><code>BackupError</code> for an in-memory handle, a missing or unreadable source, a source that fails verification, or a failed swap. After a failed swap the handle is reopened on whatever is on disk.</dd>
+<dt>Example</dt><dd><code>examples/15-backup-restore.js</code></dd>
+</dl>
+
+{{code:examples/16-export-import.js|examples/16-export-import.js}}
+{{out:examples/16-export-import.out|Real output}}
+
+<h3><code>export(destination, options?)</code></h3>
+<p>Streams rows to a newline-delimited JSON file, one object per row, with keyset pagination in batches of 500 so memory stays flat. Options: <code>namespace</code>, <code>prefix</code>, <code>overwrite</code> (default <code>false</code>). Buffers are written as base64 with <code>type: 'buffer'</code>.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ path, count, bytes, durationMs }</code>.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad destination, an existing file without <code>overwrite</code>, a directory, an unwritable path, or stored meta that is not valid JSON.</dd>
+<dt>Example</dt><dd><code>examples/16-export-import.js</code></dd>
+</dl>
+
+<h3><code>import(source, options?)</code></h3>
+<p>Reads an NDJSON file and applies every row in one transaction. A malformed line rolls the whole file back. Rows whose <code>expiresAt</code> is in the past are skipped. <code>options.overwrite</code> defaults to <code>true</code>; with <code>false</code>, existing keys are kept and counted as skipped. <code>options.namespace</code> forces every row into one namespace.</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ count, skipped, durationMs }</code>.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> naming the offending line for bad JSON, a non-object line, an unknown type, an invalid <code>expiresAt</code>, invalid base64, or a value over <code>maxValueSize</code>. <code>QEED_READONLY</code>.</dd>
+<dt>Example</dt><dd><code>examples/16-export-import.js</code></dd>
+</dl>
+
+<h2>Transactions, queries and events</h2>
+{{code:examples/10-transactions.js|examples/10-transactions.js}}
+{{out:examples/10-transactions.out|Real output}}
+
+<h3><code>transaction(callback)</code></h3>
+<p>Runs a synchronous callback inside one SQLite transaction and returns its return value. Nested calls become savepoints. A throw rolls back and rethrows unchanged.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>Whatever the callback returned.</dd>
+<dt>Throws</dt><dd><code>TransactionError</code> for a non-function, an <code>async</code> function, a callback that returned a promise, a closed handle, a failure to begin, or a failure to roll back. Anything the callback throws propagates as-is.</dd>
+<dt>Example</dt><dd><code>examples/10-transactions.js</code></dd>
+</dl>
+
+<h3><code>query(options?)</code></h3>
+<p>Starts a query builder for the current namespace. <code>options.namespace</code> changes the namespace and <code>options.limit</code> changes the default row limit (100).</p>
+<dl class="kv">
+<dt>Returns</dt><dd>A <code>QueryBuilder</code>, described in the next section and in <a href="query-builder.html">Query Builder</a>.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for a bad namespace, <code>QEED_CLOSED</code>.</dd>
+<dt>Example</dt><dd><code>examples/07-query-basics.js</code></dd>
+</dl>
+
+{{code:examples/14-events-watch.js|examples/14-events-watch.js}}
+{{out:examples/14-events-watch.out|Real output}}
+
+<h3><code>on(event, listener)</code> / <code>once(event, listener)</code> / <code>off(event, listener?)</code></h3>
+<p>Subscribe to <code>set</code>, <code>delete</code>, <code>clear</code>, <code>expire</code>, <code>backup</code>, <code>restore</code>, <code>export</code>, <code>import</code> and <code>error</code>. <code>off</code> with no listener removes every listener for that event. All three return the handle, so they chain.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>The handle.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for an empty event name or a non-function listener.</dd>
+<dt>Payloads</dt><dd><code>set</code>: <code>{ namespace, key, value, type, created, expiresAt }</code>. <code>delete</code>: <code>{ namespace, key }</code>. <code>clear</code>: <code>{ namespace, all, count }</code>. <code>expire</code>: <code>{ keys: [{ namespace, key }], count, swept }</code>. <code>backup</code>, <code>restore</code>, <code>export</code>, <code>import</code>: the report object.</dd>
+<dt>Example</dt><dd><code>examples/14-events-watch.js</code></dd>
+</dl>
+
+<h3><code>watch(pattern, listener, options?)</code></h3>
+<p>Sugar over <code>set</code> and <code>delete</code>, filtered by a glob on the key: <code>*</code> matches any run of characters, <code>?</code> matches one. Matching is linear, so a pattern full of wildcards cannot stall a write, and patterns are capped at 1024 characters. <code>options.namespace</code> restricts the watch to one namespace.</p>
+<dl class="kv">
+<dt>Returns</dt><dd>A function that stops the watch.</dd>
+<dt>Throws</dt><dd><code>ValidationError</code> for an empty or over-1024-character pattern, or a non-function listener.</dd>
+<dt>Example</dt><dd><code>examples/14-events-watch.js</code></dd>
+</dl>
+
+<h3><code>close()</code></h3>
+<p>Closes the connection, stops the sweeper, clears and unregisters the cache, resets the transaction depth and removes every listener. After that, every method throws <code>QEED_CLOSED</code> (and <code>transaction</code> throws <code>TransactionError</code>).</p>
+<dl class="kv">
+<dt>Returns</dt><dd><code>true</code>.</dd>
+<dt>Throws</dt><dd>Nothing in normal use; calling it twice is harmless.</dd>
+<dt>Example</dt><dd>Every example ends with <code>db.close()</code></dd>
+</dl>
+
+<h2>QueryBuilder</h2>
+<p>Returned by <code>db.query()</code>. Every method returns the builder except the terminal ones. The full behaviour, SQL and index notes are on <a href="query-builder.html">Query Builder</a>.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Method</th><th>Returns</th><th>Throws</th></tr></thead>
+<tbody>
+<tr><td><code>where(field, value)</code></td><td>builder</td><td><code>ValidationError</code> for a bad field, <code>QueryError</code> for a bad value</td></tr>
+<tr><td><code>where(field, operator, value)</code></td><td>builder</td><td><code>QueryError</code> for an unknown operator, a <code>null</code> comparison, an empty <code>in</code>, or a non-string <code>like</code></td></tr>
+<tr><td><code>orWhere(field, [operator,] value)</code></td><td>builder</td><td>same as <code>where</code></td></tr>
+<tr><td><code>prefix(value)</code></td><td>builder</td><td><code>ValidationError</code> for a non-string or empty prefix</td></tr>
+<tr><td><code>sort(field, direction = 'asc')</code></td><td>builder</td><td><code>QueryError</code> for a direction other than <code>asc</code>/<code>desc</code>, <code>ValidationError</code> for a bad field</td></tr>
+<tr><td><code>limit(n)</code></td><td>builder</td><td><code>ValidationError</code> outside 1..10000</td></tr>
+<tr><td><code>offset(n)</code></td><td>builder</td><td><code>ValidationError</code> below 0</td></tr>
+<tr><td><code>select(...fields)</code></td><td>builder</td><td><code>QueryError</code> with no fields, <code>ValidationError</code> for a bad field</td></tr>
+<tr><td><code>pluck(field)</code></td><td>builder</td><td><code>ValidationError</code> for a bad field</td></tr>
+<tr><td><code>get()</code></td><td><code>Array&lt;{ key, value }&gt;</code>, or the projection</td><td><code>QEED_CLOSED</code>, <code>InvalidValueError</code> for an undecodable row</td></tr>
+<tr><td><code>first()</code></td><td>one row or <code>undefined</code></td><td>same as <code>get</code></td></tr>
+<tr><td><code>count()</code></td><td>number</td><td>same as <code>get</code></td></tr>
+<tr><td><code>exists()</code></td><td>boolean</td><td>same as <code>get</code></td></tr>
+<tr><td><code>toSQL()</code></td><td><code>{ sql, params }</code></td><td>the same validation as the methods that built it</td></tr>
+</tbody>
+</table>
+</div>
+{{code:examples/09-query-projection.js|examples/09-query-projection.js}}
+{{out:examples/09-query-projection.out|Real output}}
+
+<h2>Errors</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Class</th><th>Codes</th><th>Raised when</th></tr></thead>
+<tbody>
+<tr><td><code>QeedError</code></td><td><code>QEED_ERROR</code>, <code>QEED_CLOSED</code>, <code>QEED_READONLY</code>, <code>QEED_SCHEMA</code>, <code>QEED_OPEN</code>, <code>QEED_BUSY</code>, <code>QEED_WRITE</code>, <code>QEED_CORRUPT</code></td><td>The base class, and the code used for a closed handle, a read-only write, a schema mismatch, an open failure, a lock, a driver write failure and a corrupt file</td></tr>
+<tr><td><code>InvalidKeyError</code></td><td><code>QEED_INVALID_KEY</code></td><td>Empty, non-string, over 1024 characters, or containing NUL</td></tr>
+<tr><td><code>InvalidValueError</code></td><td><code>QEED_INVALID_VALUE</code></td><td>A value that cannot be stored or decoded, or an operation that does not fit the stored type</td></tr>
+<tr><td><code>ValidationError</code></td><td><code>QEED_VALIDATION</code></td><td>Bad options, namespaces, ttl, fields, limits, patterns or file arguments</td></tr>
+<tr><td><code>TransactionError</code></td><td><code>QEED_TRANSACTION</code></td><td>Async callbacks, promise returns, closed handles, begin or rollback failures</td></tr>
+<tr><td><code>QueryError</code></td><td><code>QEED_QUERY</code></td><td>Bad operators, values or sort directions in a query</td></tr>
+<tr><td><code>BackupError</code></td><td><code>QEED_BACKUP</code></td><td>Backup or restore problems, including verification failures</td></tr>
+<tr><td><code>CacheError</code></td><td><code>QEED_CACHE</code></td><td>An invalid cache size passed to the cache constructor</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every error has <code>name</code>, <code>code</code>, <code>message</code>, an optional <code>details</code> object and <code>toJSON()</code> for structured logging. Messages describe the call you made; they never include file paths, SQL text or driver internals.</p>

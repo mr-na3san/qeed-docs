@@ -1,0 +1,7 @@
+file exists as soon as the handle opens: true
+greeting: hello
+user:1: {"name":"Ada","plan":"pro"}
+keys: [ 'greeting', 'user:1' ]
+stats.keys: 2
+file on disk: true 16384 bytes
+after reopen: {"name":"Ada","plan":"pro"}

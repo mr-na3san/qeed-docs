@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query Builder · Qeed</title>
+<meta name="description" content="Every method and operator, the SQL it compiles to, and what that means for indexes.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="query-builder">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link is-current" href="query-builder.html" aria-current="page">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Query Builder</h1>
+<p class="lead">Filter, sort and project stored values without loading a namespace into memory. Every condition becomes a bound parameter in a SQL statement that SQLite runs, so a query over a hundred thousand rows does not allocate a hundred thousand objects.</p>
+
+<h2 id="overview">Overview</h2>
+<p><code>db.query()</code> returns a builder. You chain methods onto it and finish with one of <code>get</code>, <code>first</code>, <code>count</code>, <code>exists</code>, or <code>toSQL</code> if you want to see what will run. The builder is cheap and single-use: every terminal call builds its statement and runs it.</p>
+<figure class="snippet"><div class="block-label">examples/07-query-basics.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Filtering, sorting and counting over stored values, in SQLite.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+const products = [
+  { sku: 'kb-1', name: 'Keyboard', price: 80, stock: 12, category: 'input' },
+  { sku: 'kb-2', name: 'Keyboard Pro', price: 140, stock: 0, category: 'input' },
+  { sku: 'ms-1', name: 'Mouse', price: 40, stock: 30, category: 'input' },
+  { sku: 'mn-1', name: 'Monitor', price: 320, stock: 4, category: 'display' },
+  { sku: 'mn-2', name: 'Monitor 4K', price: 640, stock: 2, category: 'display' }
+];
+for (const product of products) db.set(`product:${product.sku}`, product);
+
+console.log('in stock, cheapest first:', db.query().where('stock', 'gt', 0).sort('price').pluck('key').get());
+console.log('keyboards:', db.query().where('name', 'like', 'Keyboard%').pluck('name').get());
+console.log('displays count:', db.query().where('category', 'display').count());
+console.log('anything out of stock:', db.query().where('stock', 0).exists());
+console.log('first display by price:', JSON.stringify(db.query().where('category', 'display').sort('price').first()));
+console.log('prefix scan:', db.query().prefix('product:mn').count());
+console.log('page 2 of 2:', db.query().sort('price', 'desc').limit(2).offset(2).pluck('name').get());
+
+const adults = db.query().where('price', 'gte', 100).orWhere('stock', 'gt', 20);
+console.log('gte 100 OR stock &gt; 20:', adults.pluck('name').get());
+
+const withSql = db.query().where('price', 'between', [40, 100]).limit(5);
+console.log('compiled SQL:', withSql.toSQL().sql);
+console.log('bound parameters:', JSON.stringify(withSql.toSQL().params.slice(2)));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>in stock, cheapest first: [ 'product:ms-1', 'product:kb-1', 'product:mn-1', 'product:mn-2' ]
+keyboards: [ 'Keyboard', 'Keyboard Pro' ]
+displays count: 2
+anything out of stock: true
+first display by price: {"key":"product:mn-1","value":{"sku":"mn-1","name":"Monitor","price":320,"stock":4,"category":"display"}}
+prefix scan: 2
+page 2 of 2: [ 'Keyboard Pro', 'Keyboard' ]
+gte 100 OR stock &gt; 20: [ 'Keyboard Pro', 'Monitor', 'Monitor 4K', 'Mouse' ]
+compiled SQL: SELECT key, value, type FROM qeed WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."price"') END) BETWEEN ? AND ?)) ORDER BY key ASC LIMIT ? OFFSET ?
+bound parameters: [40,100,5,0]</code></pre></figure>
+
+<h2 id="why-it-exists">Why it exists</h2>
+<p>The alternative is <code>db.values()</code> and a JavaScript <code>filter</code>. That works until the namespace grows: it decodes every row, allocates an object per row, and then throws most of them away. The builder pushes the work down to SQLite, which reads only the rows it needs and can sort with a temporary B-tree instead of an array of JavaScript objects.</p>
+<p>The trade is that you express conditions as field names and operators rather than as JavaScript. Field names are whitelisted identifiers, values are always bound, and the SQL is generated by Qeed, never by string concatenation from your data.</p>
+
+<h2 id="how-it-works-internally">How it works internally</h2>
+<p>A builder holds six things: the namespace, a list of condition groups, an optional prefix, a list of sorts, a limit and an offset. A terminal call compiles them into one statement with this shape:</p>
+<figure class="snippet"><div class="block-label">The statement every query compiles to</div><pre class="code" data-lang="text"><code>SELECT key, value, type, meta, created_at, updated_at, expires_at
+FROM qeed
+WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (&lt;your conditions&gt;)
+ORDER BY &lt;your sorts&gt;, key ASC
+LIMIT ? OFFSET ?</code></pre></figure>
+<p>Three clauses are always present and you never write them:</p>
+<ul>
+  <li><code>namespace = ?</code> bounds every query to one namespace. There is no cross-namespace query; run one per namespace and merge.</li>
+  <li><code>(expires_at IS NULL OR expires_at &gt; ?)</code> is the TTL filter, with the current time bound at execution. Expired rows are invisible to every terminal method.</li>
+  <li><code>ORDER BY ... key ASC</code> is appended after your sorts, so a query is stable and <code>limit</code>/<code>offset</code> cannot repeat or skip a row.</li>
+</ul>
+<p>Value fields compile to a guarded JSON extraction:</p>
+<figure class="snippet"><div class="block-label">A value field compiles to a CASE guard</div><pre class="code" data-lang="text"><code>(CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."profile"."city"') END) = ?</code></pre></figure>
+<p>The <code>CASE WHEN type = 'json'</code> guard matters: a row stored as a Buffer has no JSON to extract, so its value fields evaluate to <code>NULL</code> instead of raising an error. That is why a Buffer row never matches a value filter, and why it shows up in <code>ne</code> and <code>isNull</code> results.</p>
+<p>Six field names are not JSON paths but real columns, and compile to a direct reference:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Field name</th><th>Column</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>key</code></td><td>Key filters and sorts, index-friendly</td></tr>
+<tr><td><code>namespace</code></td><td><code>namespace</code></td><td>Always the builder's namespace, so this filter is redundant but allowed</td></tr>
+<tr><td><code>createdAt</code></td><td><code>created_at</code></td><td>Epoch milliseconds, first write</td></tr>
+<tr><td><code>updatedAt</code></td><td><code>updated_at</code></td><td>Epoch milliseconds, last write</td></tr>
+<tr><td><code>expiresAt</code></td><td><code>expires_at</code></td><td>Epoch milliseconds or <code>NULL</code></td></tr>
+<tr><td><code>meta</code></td><td><code>meta</code></td><td>The small JSON object passed as <code>{ meta }</code> on write, as text</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="every-method">Every method</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Method</th><th>What it does</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>where(field, op, value)</code></td><td>Adds a condition, ANDed inside the current group</td><td>Two-argument form <code>where(field, value)</code> means equality</td></tr>
+<tr><td><code>orWhere(field, op, value)</code></td><td>Starts a new OR group</td><td>Groups are ORed together; conditions inside a group are ANDed</td></tr>
+<tr><td><code>prefix(value)</code></td><td>Restricts to keys starting with this string</td><td>Compiles to <code>key GLOB ?</code> with <code>*</code>, <code>?</code> and <code>[</code> escaped. Literal and case sensitive</td></tr>
+<tr><td><code>sort(field, direction)</code></td><td>Adds an <code>ORDER BY</code> term; <code>asc</code> by default</td><td>Repeatable. <code>key ASC</code> is always appended last</td></tr>
+<tr><td><code>limit(n)</code></td><td>Maximum rows</td><td>Default 100, maximum 10,000, minimum 1</td></tr>
+<tr><td><code>offset(n)</code></td><td>Rows to skip</td><td>Zero or more. Skipped rows are still read</td></tr>
+<tr><td><code>select(...fields)</code></td><td>Projects each row to <code>{ key, field, field }</code></td><td>Fields may be value paths or column names</td></tr>
+<tr><td><code>pluck(field)</code></td><td>Projects each row to one bare value</td><td>Needs <code>get()</code> or <code>first()</code>; it returns the builder, not the data</td></tr>
+<tr><td><code>get()</code></td><td>Every matching row as <code>{ key, value }</code></td><td>Applies <code>limit</code> and <code>offset</code></td></tr>
+<tr><td><code>first()</code></td><td>The first row, or <code>undefined</code></td><td>Runs the same query with a limit of 1</td></tr>
+<tr><td><code>count()</code></td><td>Number of matches</td><td>Ignores <code>limit</code> and <code>offset</code></td></tr>
+<tr><td><code>exists()</code></td><td><code>true</code> when at least one row matches</td><td>Implemented as <code>count() &gt; 0</code></td></tr>
+<tr><td><code>toSQL()</code></td><td>Returns <code>{ sql, params }</code> without running anything</td><td>Includes the bound limit and offset as the last two parameters</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="every-operator-and-the-sql-it-compiles-to">Every operator, and the SQL it compiles to</h2>
+<p>This is the output of <code>examples/27-query-sql.js</code>, which asks each operator for its SQL. The two leading parameters are always the namespace and the current time.</p>
+<figure class="snippet"><div class="block-label">examples/27-query-sql.js</div><pre class="code" data-lang="js"><code>'use strict';
+// The SQL every operator compiles to, and the parameters it binds.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { namespace: 'app', sweeperInterval: 0 });
+
+const cases = [
+  ['eq', () =&gt; db.query().where('age', 'eq', 30)],
+  ['= (alias)', () =&gt; db.query().where('age', '=', 30)],
+  ['== (alias)', () =&gt; db.query().where('age', '==', 30)],
+  ['ne', () =&gt; db.query().where('age', 'ne', 30)],
+  ['!= (alias)', () =&gt; db.query().where('age', '!=', 30)],
+  ['&lt;&gt; (alias)', () =&gt; db.query().where('age', '&lt;&gt;', 30)],
+  ['gt', () =&gt; db.query().where('age', 'gt', 30)],
+  ['gte', () =&gt; db.query().where('age', 'gte', 30)],
+  ['lt', () =&gt; db.query().where('age', 'lt', 30)],
+  ['lte', () =&gt; db.query().where('age', 'lte', 30)],
+  ['in', () =&gt; db.query().where('role', 'in', ['admin', 'user'])],
+  ['between', () =&gt; db.query().where('score', 'between', [10, 20])],
+  ['like', () =&gt; db.query().where('name', 'like', 'Ada%')],
+  ['isNull', () =&gt; db.query().where('deletedAt', 'isNull')],
+  ['notNull', () =&gt; db.query().where('deletedAt', 'notNull')],
+  ['shorthand equality', () =&gt; db.query().where('age', 30)],
+  ['column field', () =&gt; db.query().where('createdAt', 'gt', 0)],
+  ['dot path', () =&gt; db.query().where('profile.city', 'eq', 'Cairo')],
+  ['or group', () =&gt; db.query().where('a', 1).where('b', 2).orWhere('c', 3)],
+  ['prefix', () =&gt; db.query().prefix('user:')],
+  ['sort on a value field', () =&gt; db.query().sort('age', 'desc')],
+  ['sort on a column', () =&gt; db.query().sort('updatedAt', 'asc')],
+  ['two sorts', () =&gt; db.query().sort('age', 'desc').sort('name', 'asc')]
+];
+
+for (const [label, build] of cases) {
+  const { sql, params } = build().toSQL();
+  const start = sql.indexOf('WHERE');
+  const end = sql.indexOf(' ORDER BY');
+  console.log(label + ':');
+  console.log('  ' + sql.slice(start, end));
+  console.log('  params: ' + JSON.stringify(params.slice(2)));
+}
+
+const paged = db.query().where('age', 'gt', 1).limit(5).offset(10).toSQL();
+console.log('limit and offset are bound too:');
+console.log('  ' + paged.sql.slice(-46));
+console.log('  ' + JSON.stringify(paged.params.slice(-2)));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>eq:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) = ?))
+  params: [30,100,0]
+= (alias):
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) = ?))
+  params: [30,100,0]
+== (alias):
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) = ?))
+  params: [30,100,0]
+ne:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) IS NOT ?))
+  params: [30,100,0]
+!= (alias):
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) IS NOT ?))
+  params: [30,100,0]
+&lt;&gt; (alias):
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) IS NOT ?))
+  params: [30,100,0]
+gt:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) &gt; ?))
+  params: [30,100,0]
+gte:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) &gt;= ?))
+  params: [30,100,0]
+lt:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) &lt; ?))
+  params: [30,100,0]
+lte:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) &lt;= ?))
+  params: [30,100,0]
+in:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."role"') END) IN (?, ?)))
+  params: ["admin","user",100,0]
+between:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."score"') END) BETWEEN ? AND ?))
+  params: [10,20,100,0]
+like:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."name"') END) LIKE ? ESCAPE '\'))
+  params: ["Ada%",100,0]
+isNull:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."deletedAt"') END) IS NULL))
+  params: [100,0]
+notNull:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."deletedAt"') END) IS NOT NULL))
+  params: [100,0]
+shorthand equality:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."age"') END) = ?))
+  params: [30,100,0]
+column field:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND ((created_at &gt; ?))
+  params: [0,100,0]
+dot path:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."profile"."city"') END) = ?))
+  params: ["Cairo",100,0]
+or group:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."a"') END) = ? AND (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."b"') END) = ?) OR ((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."c"') END) = ?))
+  params: [1,2,3,100,0]
+prefix:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND key GLOB ?
+  params: ["user:*",100,0]
+sort on a value field:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?)
+  params: [100,0]
+sort on a column:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?)
+  params: [100,0]
+two sorts:
+  WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?)
+  params: [100,0]
+limit and offset are bound too:
+  ) END) &gt; ?)) ORDER BY key ASC LIMIT ? OFFSET ?
+  [5,10]</code></pre></figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Operator</th><th>Aliases</th><th>SQL</th><th>Index implication</th></tr></thead>
+<tbody>
+<tr><td><code>eq</code></td><td><code>=</code>, <code>==</code></td><td><code>expr = ?</code></td><td>On <code>key</code>: index range. On a value field: full scan of the namespace</td></tr>
+<tr><td><code>ne</code></td><td><code>!=</code>, <code>&lt;&gt;</code></td><td><code>expr IS NOT ?</code></td><td>Never indexable. <strong>Null-safe</strong>: a row whose field is missing matches</td></tr>
+<tr><td><code>gt</code></td><td><code>&gt;</code></td><td><code>expr &gt; ?</code></td><td>Scan; on <code>key</code> or a timestamp column it can use the primary key order</td></tr>
+<tr><td><code>gte</code></td><td><code>&gt;=</code></td><td><code>expr &gt;= ?</code></td><td>Same as <code>gt</code></td></tr>
+<tr><td><code>lt</code></td><td><code>&lt;</code></td><td><code>expr &lt; ?</code></td><td>Same as <code>gt</code></td></tr>
+<tr><td><code>lte</code></td><td><code>&lt;=</code></td><td><code>expr &lt;= ?</code></td><td>Same as <code>gt</code></td></tr>
+<tr><td><code>in</code></td><td>none</td><td><code>expr IN (?, ?)</code></td><td>One parameter per value, maximum 30,000. Scan, unless the field is <code>key</code></td></tr>
+<tr><td><code>between</code></td><td>none</td><td><code>expr BETWEEN ? AND ?</code></td><td>Scan; inclusive on both ends</td></tr>
+<tr><td><code>like</code></td><td>none</td><td><code>expr LIKE ? ESCAPE '\'</code></td><td>Never indexable. <code>%</code> and <code>_</code> are wildcards, and SQLite's <code>LIKE</code> is case-insensitive for ASCII</td></tr>
+<tr><td><code>isNull</code></td><td><code>isnull</code></td><td><code>expr IS NULL</code></td><td>Matches a missing field, a JSON <code>null</code>, and any Buffer row</td></tr>
+<tr><td><code>notNull</code></td><td><code>notnull</code></td><td><code>expr IS NOT NULL</code></td><td>The complement of <code>isNull</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+  <span class="callout-icon">!</span>
+  <div><p><strong><code>ne</code> is <code>IS NOT</code>, not <code>!=</code>.</strong> That is deliberate: <code>where('role', 'ne', 'admin')</code> returns rows where the role is a different string <em>and</em> rows that have no role at all. If you want "has a role and it is not admin", add <code>.where('role', 'notNull')</code>. Comparing with <code>null</code> is rejected: use <code>isNull</code> or <code>notNull</code>.</p></div>
+</div>
+
+<h2 id="a-beginner-path">A beginner path</h2>
+<p>Four steps cover most of what you will write:</p>
+<ol class="steps">
+  <li><strong>One condition, no sort.</strong> <code>db.query().where('status', 'open').get()</code>. Remember the default limit of 100.</li>
+  <li><strong>Add a prefix.</strong> <code>.prefix('job:')</code> narrows the scan before any value filter runs, so it is the cheapest thing you can add.</li>
+  <li><strong>Sort, then page.</strong> <code>.sort('createdAt', 'desc').limit(20).offset(40)</code>.</li>
+  <li><strong>Project what you need.</strong> <code>.select('id', 'total')</code> avoids decoding the whole value into your response object. The value is still decoded internally to read the fields.</li>
+</ol>
+<figure class="snippet"><div class="block-label">examples/09-query-projection.js</div><pre class="code" data-lang="js"><code>'use strict';
+// select, pluck, sort, limit, offset, count, exists and toSQL.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+for (let i = 1; i &lt;= 6; i += 1) {
+  db.set(`order:${i}`, { id: i, total: i * 25, status: i % 2 === 0 ? 'paid' : 'open' },
+    { meta: { source: 'import' } });
+}
+
+console.log('default row shape:', JSON.stringify(db.query().where('key', 'order:1').first()));
+console.log('select projects:', JSON.stringify(db.query().where('key', 'order:1').select('id', 'total').first()));
+console.log('select meta:', JSON.stringify(db.query().where('key', 'order:1').select('meta').first()));
+console.log('pluck returns bare values:', JSON.stringify(db.query().where('status', 'paid').pluck('total').get()));
+console.log('sort by a value field:', JSON.stringify(db.query().sort('total', 'desc').pluck('id').get()));
+console.log('sort by key:', JSON.stringify(db.query().sort('key', 'desc').limit(3).pluck('key').get()));
+console.log('limit and offset:', JSON.stringify(db.query().sort('id').limit(2).offset(2).pluck('id').get()));
+console.log('count ignores limit:', db.query().limit(1).count());
+console.log('exists:', db.query().where('status', 'open').exists(), db.query().where('status', 'void').exists());
+
+const compiled = db.query().where('status', 'paid').where('total', 'gte', 50).sort('total', 'desc').limit(10).offset(0);
+console.log('SQL:', compiled.toSQL().sql);
+console.log('params:', JSON.stringify(compiled.toSQL().params));
+
+console.log('default limit is 100:', (() =&gt; {
+  const big = new Qeed(':memory:', { sweeperInterval: 0 });
+  for (let i = 0; i &lt; 130; i += 1) big.set(`k:${i}`, i);
+  const rows = big.query().get().length;
+  big.close();
+  return rows;
+})());
+
+console.log('rows come back as copies:', (() =&gt; {
+  const row = db.query().where('key', 'order:1').first();
+  row.value.total = 999999;
+  return db.query().where('key', 'order:1').pluck('total').get()[0];
+})());
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>default row shape: {"key":"order:1","value":{"id":1,"total":25,"status":"open"}}
+select projects: {"key":"order:1","id":1,"total":25}
+select meta: {"key":"order:1","meta":{"source":"import"}}
+pluck returns bare values: [50,100,150]
+sort by a value field: [6,5,4,3,2,1]
+sort by key: ["order:6","order:5","order:4"]
+limit and offset: [3,4]
+count ignores limit: 6
+exists: true false
+SQL: SELECT key, value, type FROM qeed WHERE namespace = ? AND (expires_at IS NULL OR expires_at &gt; ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."status"') END) = ? AND (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."total"') END) &gt;= ?)) ORDER BY (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."total"') END) DESC, key ASC LIMIT ? OFFSET ?
+params: ["default",1796989763737,"paid",50,10,0]
+default limit is 100: 100
+rows come back as copies: 25</code></pre></figure>
+
+<h2 id="advanced-usage">Advanced usage</h2>
+<h3 id="groups-so-and-and-or-do-not-fight">Groups, so AND and OR do not fight</h3>
+<p>Conditions added with <code>where</code> are ANDed inside one group. Each <code>orWhere</code> starts a new group, and the groups are ORed. That makes <code>(a AND b) OR (c)</code> expressible without parentheses:</p>
+<figure class="snippet"><div class="block-label">examples/29-query-groups.js</div><pre class="code" data-lang="js"><code>'use strict';
+// where() conditions AND together; each orWhere() starts a new OR group.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+db.set('a', { status: 'open', priority: 9, team: 'core' });
+db.set('b', { status: 'open', priority: 2, team: 'core' });
+db.set('c', { status: 'closed', priority: 1, team: 'web' });
+db.set('d', { status: 'open', priority: 1, team: 'web' });
+db.set('e', { status: 'closed', priority: 8, team: 'core' });
+
+const grouped = db.query()
+  .where('status', 'open')
+  .where('priority', 'gte', 5)
+  .orWhere('team', 'web');
+
+console.log('(open AND priority &gt;= 5) OR team = web:', grouped.pluck('key').get());
+console.log('the condition group as SQL:');
+console.log('  ' + grouped.toSQL().sql.slice(grouped.toSQL().sql.indexOf('AND ((') + 5));
+
+const andOnly = db.query().where('status', 'open').where('priority', 'gte', 5);
+console.log('open AND priority &gt;= 5:', andOnly.pluck('key').get());
+
+const orFirst = db.query().orWhere('team', 'web');
+console.log('a leading orWhere still starts one group:', orFirst.pluck('key').get());
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>(open AND priority &gt;= 5) OR team = web: [ 'a', 'c', 'd' ]
+the condition group as SQL:
+  ((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."status"') END) = ? AND (CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."priority"') END) &gt;= ?) OR ((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."team"') END) = ?)) ORDER BY key ASC LIMIT ? OFFSET ?
+open AND priority &gt;= 5: [ 'a' ]
+a leading orWhere still starts one group: [ 'c', 'd' ]</code></pre></figure>
+
+<h3 id="nested-paths-and-what-is-not-addressable">Nested paths, and what is not addressable</h3>
+<p>Dot paths address object keys, segment by segment, up to eight levels. Each segment must start with a letter or underscore and contain only letters, digits and underscores, which means array indexes are not addressable: <code>where('tags.0', ...)</code> throws <code>ValidationError</code>.</p>
+<figure class="snippet"><div class="block-label">examples/08-query-operators.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Every operator, including the two that surprise people: ne and isNull.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+db.set('u1', { name: 'Ada', role: 'admin', age: 36, score: 91, profile: { city: 'Cairo' } });
+db.set('u2', { name: 'Grace', role: 'user', age: 45, score: 78, profile: { city: 'Alex' } });
+db.set('u3', { name: 'Linus', age: 30, score: 60 });
+db.set('u4', { name: 'Margaret', role: null, age: 28, score: 99 });
+
+const keys = (builder) =&gt; builder.pluck('key').get();
+
+console.log('eq / =     :', keys(db.query().where('role', 'eq', 'admin')));
+console.log('ne / !=    :', keys(db.query().where('role', 'ne', 'admin')));
+console.log('gt / &gt;     :', keys(db.query().where('age', 'gt', 36)));
+console.log('gte / &gt;=   :', keys(db.query().where('age', 'gte', 36)));
+console.log('lt / &lt;     :', keys(db.query().where('age', 'lt', 36)));
+console.log('lte / &lt;=   :', keys(db.query().where('age', 'lte', 36)));
+console.log('in         :', keys(db.query().where('role', 'in', ['admin', 'user'])));
+console.log('between    :', keys(db.query().where('score', 'between', [60, 91])));
+console.log('like       :', keys(db.query().where('name', 'like', '%a%')));
+console.log('isNull     :', keys(db.query().where('role', 'isNull')));
+console.log('notNull    :', keys(db.query().where('role', 'notNull')));
+
+console.log('ne is null-safe, so a missing field matches:', keys(db.query().where('role', 'ne', 'user')));
+
+console.log('shorthand equality:', keys(db.query().where('name', 'Ada')));
+console.log('symbol operators:', keys(db.query().where('age', '&gt;', 30).where('score', '&gt;=', 90)));
+console.log('nested object path:', keys(db.query().where('profile.city', 'eq', 'Cairo')));
+try {
+  db.query().where('tags.0', 'eq', 'math');
+} catch (error) {
+  console.log('array index as a path:', error.code + ':', error.message);
+}
+console.log('row columns work too:', keys(db.query().where('key', 'like', 'u%').where('createdAt', 'gt', 0)));
+
+for (const [label, fn] of [
+  ['eq null', () =&gt; db.query().where('role', 'eq', null).get()],
+  ['unknown operator', () =&gt; db.query().where('role', 'contains', 'a').get()],
+  ['in with an empty array', () =&gt; db.query().where('role', 'in', []).get()],
+  ['like with a number', () =&gt; db.query().where('role', 'like', 5).get()],
+  ['field with a space', () =&gt; db.query().where('bad field', 1).get()],
+  ['forbidden field', () =&gt; db.query().where('a.__proto__', 1).get()]
+]) {
+  try {
+    fn();
+    console.log(label, '-&gt; no error');
+  } catch (error) {
+    console.log(label, '-&gt;', error.code + ':', error.message);
+  }
+}
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>eq / =     : [ 'u1' ]
+ne / !=    : [ 'u2', 'u3', 'u4' ]
+gt / &gt;     : [ 'u2' ]
+gte / &gt;=   : [ 'u1', 'u2' ]
+lt / &lt;     : [ 'u3', 'u4' ]
+lte / &lt;=   : [ 'u1', 'u3', 'u4' ]
+in         : [ 'u1', 'u2' ]
+between    : [ 'u1', 'u2', 'u3' ]
+like       : [ 'u1', 'u2', 'u4' ]
+isNull     : [ 'u3', 'u4' ]
+notNull    : [ 'u1', 'u2' ]
+ne is null-safe, so a missing field matches: [ 'u1', 'u3', 'u4' ]
+shorthand equality: [ 'u1' ]
+symbol operators: [ 'u1' ]
+nested object path: [ 'u1' ]
+array index as a path: QEED_VALIDATION: Field must be a dot separated identifier such as "user.name"
+row columns work too: [ 'u1', 'u2', 'u3', 'u4' ]
+eq null -&gt; QEED_QUERY: Use the isNull or notNull operator to compare with null
+unknown operator -&gt; QEED_QUERY: Unsupported operator "contains"
+in with an empty array -&gt; QEED_QUERY: in requires a non-empty array
+like with a number -&gt; QEED_QUERY: like requires a string pattern
+field with a space -&gt; QEED_VALIDATION: Field must be a dot separated identifier such as "user.name"
+forbidden field -&gt; QEED_VALIDATION: Field contains a forbidden identifier</code></pre></figure>
+
+<h3 id="reading-the-compiled-sql">Reading the compiled SQL</h3>
+<p><code>toSQL()</code> is the debugging tool for a query that returns the wrong rows. It shows the exact statement and every parameter, so you can run the SQL yourself in any SQLite client.</p>
+
+<h2 id="edge-cases">Edge cases</h2>
+<ul>
+  <li><strong>Limit defaults to 100.</strong> A query with 5,000 matches returns 100 rows and no warning. <code>count()</code> tells you the real number; <code>limit(10000)</code> is the ceiling.</li>
+  <li><strong>Offset without a sort is a coin flip.</strong> Rows are ordered by <code>key ASC</code> by default, so it is stable, but if you meant "newest first" you must say so.</li>
+  <li><strong>A missing field is <code>NULL</code>.</strong> It matches <code>isNull</code> and <code>ne</code>, never <code>eq</code>, <code>gt</code> or <code>like</code>.</li>
+  <li><strong>A Buffer row has no value fields.</strong> It never matches a value filter, and it appears in <code>isNull</code> results.</li>
+  <li><strong>Sorting on a field some rows lack</strong> puts <code>NULL</code> first in ascending order and last in descending order.</li>
+  <li><strong><code>select</code> and <code>pluck</code> both keep <code>key</code> in the row shape for <code>select</code></strong>; <code>pluck</code> returns the bare value with no key at all.</li>
+  <li><strong>Booleans are bound as 1 and 0</strong>, which is what <code>json_extract</code> returns for <code>true</code> and <code>false</code>, so <code>where('active', true)</code> works as expected.</li>
+  <li><strong>Numbers must be finite.</strong> <code>where('n', 'gt', NaN)</code> throws <code>QueryError</code>; <code>Infinity</code> does too.</li>
+  <li><strong>A field name with a forbidden segment</strong> (<code>__proto__</code>, <code>constructor</code>, <code>prototype</code>) is rejected with <code>ValidationError</code>, at any depth.</li>
+  <li><strong><code>in</code> takes at most 30,000 values</strong> and rejects an empty array. Chunk larger sets yourself.</li>
+</ul>
+
+<h2 id="performance-implications">Performance implications</h2>
+<p>The bench in this repository measures the shapes you will actually hit, on 100,000 rows of about 200 bytes:</p>
+<figure class="snippet output"><div class="block-label">Query rows from npm run bench</div><pre class="code" data-lang="text"><code>qeed bench: 100,000 keys, node v22.23.5, sqlite 3.49.2
+get (sequential keys)          100000 ops     1275.9 ms       78373 ops/s
+query where + limit 1000         1000 ops        5.5 ms      180454 ops/s
+query count (2 filters)          5100 ops       54.8 ms       93096 ops/s
+query sort + project              100 ops       51.8 ms        1931 ops/s
+query prefix count               1111 ops        0.3 ms     4432051 ops/s
+keys (full scan)               100000 ops      348.5 ms      286955 ops/s</code></pre></figure>
+<ul>
+  <li><strong>A filter with a limit is cheap</strong> when the limit is reached early. It is not cheap when nothing matches, because the whole namespace is scanned.</li>
+  <li><strong>Sorting on a value field is the expensive one.</strong> SQLite has to evaluate <code>json_extract</code> for every candidate row and sort the result set. In the bench, <code>query sort + project</code> runs at about 1,900 rows/s against 180,000 for a filtered read with a limit.</li>
+  <li><strong>A prefix count is nearly free</strong> because it walks the primary key index for one namespace and stops at the prefix boundary.</li>
+  <li><strong>Every terminal call prepares its statement.</strong> Qeed does not cache query statements between calls, so a query in a tight loop pays the prepare cost each time. Prefer one query over 10,000 small ones.</li>
+  <li><strong><code>count()</code> ignores the limit</strong>, so <code>query().limit(1).count()</code> counts everything. Use <code>exists()</code> when you only need "is there one".</li>
+  <li><strong>Deep offsets are linear.</strong> <code>offset(90000)</code> reads and discards 90,000 rows. For paging, filter on <code>key &gt; lastKey</code> instead.</li>
+</ul>
+
+<h2 id="security-considerations">Security considerations</h2>
+<ul>
+  <li><strong>Field names cannot become SQL.</strong> A name is matched against <code>^[A-Za-z_][A-Za-z0-9_]{0,63}(\.[A-Za-z_][A-Za-z0-9_]{0,63}){0,7}$</code> before it is used, and dot paths are checked segment by segment.</li>
+  <li><strong>Values are always bound.</strong> There is no code path that puts a comparison value into the SQL text.</li>
+  <li><strong><code>prefix</code> is escaped for GLOB</strong>, so a user-supplied <code>*</code>, <code>?</code> or <code>[</code> matches that character and cannot widen the scan.</li>
+  <li><strong>Namespace is bound, not concatenated</strong>, and validated against the namespace pattern first.</li>
+  <li><strong>Prototype keys are rejected</strong> in field names on the way in, and stored rows are sanitised on read, so a hand-edited file cannot inject <code>__proto__</code> into a projection.</li>
+  <li><strong>Queries are not a permission boundary.</strong> A caller who can call <code>db.query()</code> can read every row in the namespace.</li>
+</ul>
+
+<h2 id="best-practices">Best practices</h2>
+<ul>
+  <li>Always set a <code>limit</code> you chose, not the default, when the result feeds a response.</li>
+  <li>Put <code>prefix()</code> first in your head: it is the only filter that reduces the number of rows SQLite touches.</li>
+  <li>Sort on <code>key</code>, <code>createdAt</code> or <code>updatedAt</code> when you can: those are columns, not JSON extractions.</li>
+  <li>Use <code>select</code> to keep response objects small, and <code>pluck</code> when you only need a list of ids.</li>
+  <li>Keep hot fields at the top level of the value, not three objects deep. Every level is another JSON path segment evaluated per row.</li>
+  <li>Call <code>toSQL()</code> before you file a bug against your own query.</li>
+</ul>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>where('role', 'ne', 'admin')</code> and expecting only role-having rows</td><td>Rows with no role match too</td><td>Add <code>.where('role', 'notNull')</code></td></tr>
+<tr><td><code>where('deleted', 'eq', null)</code></td><td><code>QueryError</code>: use isNull or notNull</td><td><code>where('deleted', 'isNull')</code></td></tr>
+<tr><td>Expecting <code>pluck()</code> to return data</td><td>It returns the builder</td><td><code>.pluck('id').get()</code></td></tr>
+<tr><td>Forgetting that <code>get()</code> stops at 100</td><td>Silently truncated results</td><td><code>.limit(n)</code>, or page with <code>offset</code></td></tr>
+<tr><td>Sorting by a string field and expecting numeric order</td><td><code>"10"</code> sorts before <code>"9"</code></td><td>Store numbers as numbers</td></tr>
+<tr><td><code>where('tags.0', 'eq', 'x')</code></td><td><code>ValidationError</code></td><td>Model arrays as one key per element, or filter in JavaScript</td></tr>
+<tr><td>Using <code>like</code> for a case-sensitive match</td><td>SQLite's <code>LIKE</code> ignores ASCII case</td><td>Compare with <code>eq</code>, or store a normalised field</td></tr>
+</tbody>
+</table>
+</div>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="configuration.html"><span class="pager-dir">Previous</span><span class="pager-title">Configuration</span></a><a class="pager-link next" href="transactions.html"><span class="pager-dir">Next</span><span class="pager-title">Transactions</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

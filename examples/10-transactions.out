@@ -1,0 +1,11 @@
+committed: [70,30]
+thrown: insufficient funds
+rolled back: 70
+inner caught: inner failure
+savepoint kept the outer writes: 1 undefined 1
+return value passes through: 42
+async callback: QEED_TRANSACTION: Transaction callback must be synchronous; Qeed transactions cannot await inside a transaction
+promise returned: QEED_TRANSACTION: Transaction callback returned a promise; Qeed transactions are synchronous, so async work cannot run inside one
+non-function: QEED_TRANSACTION: Transaction callback must be a function
+VACUUM inside a transaction: QEED_ERROR: VACUUM could not run; it cannot run inside a transaction
+still usable: 70

@@ -1,0 +1,10 @@
+after two writes (writes fill the cache): {"enabled":true,"entries":2,"maxEntries":3,"hits":0,"misses":2,"hitRate":0}
+after three reads of one key: {"enabled":true,"entries":2,"maxEntries":3,"hits":3,"misses":2,"hitRate":0.6}
+a write invalidates its own key: 99
+cache size is capped at cacheEntries: 3 entries for maxEntries 3
+cache off: {"enabled":false,"entries":0,"maxEntries":1000,"hits":0,"misses":0,"hitRate":0}
+reads still work: 1
+cacheEntries 0 disables it too: false
+a cached row expires from the cache: undefined
+counters from stats(): {"cache.misses":2,"set":1,"cache.hits":1,"get":1,"hit":1,"expired":1,"miss":1}
+the cache is per handle, not global: [10,4]

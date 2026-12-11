@@ -1,0 +1,10 @@
+in stock, cheapest first: [ 'product:ms-1', 'product:kb-1', 'product:mn-1', 'product:mn-2' ]
+keyboards: [ 'Keyboard', 'Keyboard Pro' ]
+displays count: 2
+anything out of stock: true
+first display by price: {"key":"product:mn-1","value":{"sku":"mn-1","name":"Monitor","price":320,"stock":4,"category":"display"}}
+prefix scan: 2
+page 2 of 2: [ 'Keyboard Pro', 'Keyboard' ]
+gte 100 OR stock > 20: [ 'Keyboard Pro', 'Monitor', 'Monitor 4K', 'Mouse' ]
+compiled SQL: SELECT key, value, type FROM qeed WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?) AND (((CASE WHEN type = 'json' THEN json_extract(CAST(value AS TEXT), '$."price"') END) BETWEEN ? AND ?)) ORDER BY key ASC LIMIT ? OFFSET ?
+bound parameters: [40,100,5,0]

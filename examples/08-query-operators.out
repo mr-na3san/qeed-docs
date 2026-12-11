@@ -1,0 +1,23 @@
+eq / =     : [ 'u1' ]
+ne / !=    : [ 'u2', 'u3', 'u4' ]
+gt / >     : [ 'u2' ]
+gte / >=   : [ 'u1', 'u2' ]
+lt / <     : [ 'u3', 'u4' ]
+lte / <=   : [ 'u1', 'u3', 'u4' ]
+in         : [ 'u1', 'u2' ]
+between    : [ 'u1', 'u2', 'u3' ]
+like       : [ 'u1', 'u2', 'u4' ]
+isNull     : [ 'u3', 'u4' ]
+notNull    : [ 'u1', 'u2' ]
+ne is null-safe, so a missing field matches: [ 'u1', 'u3', 'u4' ]
+shorthand equality: [ 'u1' ]
+symbol operators: [ 'u1' ]
+nested object path: [ 'u1' ]
+array index as a path: QEED_VALIDATION: Field must be a dot separated identifier such as "user.name"
+row columns work too: [ 'u1', 'u2', 'u3', 'u4' ]
+eq null -> QEED_QUERY: Use the isNull or notNull operator to compare with null
+unknown operator -> QEED_QUERY: Unsupported operator "contains"
+in with an empty array -> QEED_QUERY: in requires a non-empty array
+like with a number -> QEED_QUERY: like requires a string pattern
+field with a space -> QEED_VALIDATION: Field must be a dot separated identifier such as "user.name"
+forbidden field -> QEED_VALIDATION: Field contains a forbidden identifier

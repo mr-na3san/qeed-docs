@@ -1,0 +1,9 @@
+cache_size pragma: -16000 KiB
+busy_timeout pragma: 15000 ms
+journal_mode: wal
+sweeper running: false
+2000 writes in one transaction: 25 ms
+rows: 2000
+expired rows waiting (no sweeper): 0
+expired but still in the file: 1
+manual sweep removed: 1

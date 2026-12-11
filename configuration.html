@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration · Qeed</title>
+<meta name="description" content="Every constructor option with its type, default and effect.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="configuration">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link is-current" href="configuration.html" aria-current="page">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.1.0</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Configuration</h1>
+<p class="lead">Twelve options, all set in the constructor. There is no config file and no environment variable: what you pass is what runs, and a key Qeed does not recognise is an error rather than a typo you find in production.</p>
+
+<h2 id="overview">Overview</h2>
+<p><code>new Qeed(file, options)</code> takes a file path (or <code>':memory:'</code>) and one options object. The resolved options are available as <code>db.options</code>, with every default filled in, so you can log them at boot and see exactly what a process is running with.</p>
+<figure class="snippet"><div class="block-label">examples/24-configuration.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Every constructor option, its default, and the effect you can observe.
+const Qeed = require('qeed');
+
+const db = new Qeed(':memory:');
+console.log('defaults:', JSON.stringify(db.options));
+console.log('namespace is also a property:', db.namespace);
+db.close();
+
+const tuned = new Qeed(':memory:', {
+  namespace: 'app',
+  maxValueSize: 512,
+  cacheEntries: 8,
+  cacheEnabled: true,
+  busyTimeout: 2500,
+  sqliteCacheSize: -4000,
+  journalMode: 'wal',
+  synchronous: 'full',
+  sweeperInterval: 0,
+  autoSweep: false,
+  readonly: false,
+  fileMustExist: false
+});
+console.log('pragma busy_timeout:', tuned.database.db.prepare('PRAGMA busy_timeout').get().timeout);
+console.log('pragma cache_size:', tuned.database.db.prepare('PRAGMA cache_size').get().cache_size);
+console.log('pragma synchronous:', tuned.database.db.prepare('PRAGMA synchronous').get().synchronous);
+console.log('in-memory files ignore journalMode:', tuned.database.db.prepare('PRAGMA journal_mode').get().journal_mode);
+console.log('cache maxEntries:', tuned.cache.stats().maxEntries);
+
+try {
+  tuned.set('big', 'x'.repeat(600));
+} catch (error) {
+  console.log('maxValueSize 512 -&gt;', error.code + ':', error.message);
+}
+
+const quiet = new Qeed(':memory:', { autoSweep: false });
+console.log('autoSweep false leaves no timer:', quiet.database.sweeper === null);
+quiet.close();
+
+const noSweep = new Qeed(':memory:', { sweeperInterval: 0 });
+console.log('sweeperInterval 0 leaves no timer:', noSweep.database.sweeper === null);
+noSweep.close();
+
+for (const [label, options] of [
+  ['unknown option', { cacheEntrys: 10 }],
+  ['maxValueSize 0', { maxValueSize: 0 }],
+  ['cacheEntries -1', { cacheEntries: -1 }],
+  ['sweeperInterval 500', { sweeperInterval: 500 }],
+  ['journalMode memory', { journalMode: 'memory' }],
+  ['synchronous maybe', { synchronous: 'maybe' }],
+  ['namespace with a space', { namespace: 'two words' }],
+  ['options as an array', []]
+]) {
+  try {
+    const handle = new Qeed(':memory:', options);
+    console.log(label, '-&gt; accepted');
+    handle.close();
+  } catch (error) {
+    console.log(label, '-&gt;', error.code + ':', error.message);
+  }
+}
+
+const asFirstArgument = new Qeed({ namespace: 'no-file' });
+console.log('options as the only argument:', asFirstArgument.namespace, asFirstArgument.database.file);
+asFirstArgument.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>defaults: {"namespace":"default","maxValueSize":1048576,"cacheEntries":1000,"cacheEnabled":true,"busyTimeout":5000,"sqliteCacheSize":-2000,"journalMode":"wal","synchronous":"normal","sweeperInterval":60000,"autoSweep":true,"readonly":false,"fileMustExist":false}
+namespace is also a property: default
+pragma busy_timeout: 2500
+pragma cache_size: -4000
+pragma synchronous: 2
+in-memory files ignore journalMode: memory
+cache maxEntries: 8
+maxValueSize 512 -&gt; QEED_INVALID_VALUE: Value exceeds the maximum size of 512 bytes
+autoSweep false leaves no timer: true
+sweeperInterval 0 leaves no timer: true
+unknown option -&gt; QEED_VALIDATION: Unknown option "cacheEntrys"
+maxValueSize 0 -&gt; QEED_VALIDATION: maxValueSize must be an integer between 1 and 9007199254740991
+cacheEntries -1 -&gt; QEED_VALIDATION: cacheEntries must be an integer between 0 and 9007199254740991
+sweeperInterval 500 -&gt; QEED_VALIDATION: sweeperInterval must be an integer between 1000 and 9007199254740991
+journalMode memory -&gt; QEED_VALIDATION: journalMode must be wal, delete, truncate or persist
+synchronous maybe -&gt; QEED_VALIDATION: synchronous must be off, normal, full or extra
+namespace with a space -&gt; QEED_VALIDATION: Namespace must be 1-64 characters of letters, digits, dot, colon, underscore or hyphen, starting with a letter or digit
+options as an array -&gt; QEED_VALIDATION: Options must be an object
+options as the only argument: no-file :memory:</code></pre></figure>
+
+<h2 id="every-option">Every option</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>namespace</code></td><td>string</td><td><code>'default'</code></td><td>The namespace used by every call that does not pass <code>{ namespace }</code>. 1-64 characters of letters, digits, dot, colon, underscore or hyphen, starting with a letter or digit.</td></tr>
+<tr><td><code>maxValueSize</code></td><td>integer</td><td><code>1048576</code> (1 MB)</td><td>Largest encoded value in bytes. Applies to the JSON text or the raw Buffer, not to the JavaScript object. Checked on <code>set</code>, <code>merge</code>, <code>inc</code>, <code>push</code>, <code>ensure</code> and <code>import</code>.</td></tr>
+<tr><td><code>cacheEntries</code></td><td>integer</td><td><code>1000</code></td><td>Maximum entries in this handle's read cache. <code>0</code> disables the cache. Eviction is least-recently-used.</td></tr>
+<tr><td><code>cacheEnabled</code></td><td>boolean</td><td><code>true</code></td><td>Turns the read cache off without changing its size. A disabled cache still participates in cross-handle invalidation.</td></tr>
+<tr><td><code>busyTimeout</code></td><td>integer (ms)</td><td><code>5000</code></td><td>SQLite <code>busy_timeout</code>: how long a statement waits for a lock before failing with <code>QEED_BUSY</code>.</td></tr>
+<tr><td><code>sqliteCacheSize</code></td><td>integer</td><td><code>-2000</code></td><td>SQLite <code>cache_size</code> pragma. Negative means kibibytes, so <code>-2000</code> is about 2 MB of page cache inside SQLite, separate from Qeed's own read cache.</td></tr>
+<tr><td><code>journalMode</code></td><td>string</td><td><code>'wal'</code></td><td><code>wal</code>, <code>delete</code>, <code>truncate</code> or <code>persist</code>. Skipped for <code>':memory:'</code> files and for read-only handles, where SQLite reports <code>memory</code>.</td></tr>
+<tr><td><code>synchronous</code></td><td>string</td><td><code>'normal'</code></td><td><code>off</code>, <code>normal</code>, <code>full</code> or <code>extra</code>. With WAL, <code>normal</code> survives a process crash and can lose the last commits on a power cut; <code>full</code> closes that window at a cost per commit.</td></tr>
+<tr><td><code>sweeperInterval</code></td><td>integer (ms)</td><td><code>60000</code></td><td>How often the background sweeper deletes expired rows. Minimum <code>1000</code>; <code>0</code> means no sweeper at all. Any other value below 1000 is rejected.</td></tr>
+<tr><td><code>autoSweep</code></td><td>boolean</td><td><code>true</code></td><td>Whether the sweeper runs at all. <code>false</code> leaves expired rows for you to remove with <code>db.database.sweep()</code>.</td></tr>
+<tr><td><code>readonly</code></td><td>boolean</td><td><code>false</code></td><td>Opens the file read-only. Every write method throws <code>QEED_READONLY</code>. No pragma that changes the file is applied, and no sweeper starts.</td></tr>
+<tr><td><code>fileMustExist</code></td><td>boolean</td><td><code>false</code></td><td>Fails instead of creating a missing file. On a missing path this surfaces as <code>QEED_OPEN</code> with <code>{ reason: 'unavailable' }</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="why-it-exists">Why it exists</h2>
+<p>Each option exists because a real deployment needed it, and the defaults are the ones that are safe on a normal machine:</p>
+<ul>
+  <li><strong>WAL and <code>synchronous: normal</code></strong> are the standard SQLite pairing for an application database: readers never block the writer, and a crash of the process cannot corrupt the file.</li>
+  <li><strong>A 1 MB value cap</strong> keeps one careless <code>set</code> from turning into a 300 MB row that every read has to decode. Raise it deliberately.</li>
+  <li><strong>A 1000-entry read cache</strong> covers the hot-key pattern most apps have, without holding the whole dataset in memory.</li>
+  <li><strong>Strict options</strong> exist because a silently ignored <code>cacheEntrys</code> is a bug you find in production, months later, with no error message.</li>
+</ul>
+
+<h2 id="how-it-works-internally">How it works internally</h2>
+<p>Options are normalised once, in this order, before anything touches the disk:</p>
+<ol class="steps">
+  <li><strong>The argument shape is checked.</strong> A missing or <code>null</code> options object becomes <code>{}</code>. An array, a string or a number throws <code>ValidationError</code> with "Options must be an object".</li>
+  <li><strong>Unknown keys are rejected</strong> against a fixed set of twelve names. This is the only place Qeed refuses an option outright.</li>
+  <li><strong>Defaults are merged in</strong>, so <code>db.options</code> is always complete.</li>
+  <li><strong>Each value is validated:</strong> namespace by pattern, sizes and timeouts as integers with a minimum, <code>journalMode</code> and <code>synchronous</code> against a fixed list. <code>sweeperInterval</code> skips the minimum check only when it is exactly <code>0</code>.</li>
+  <li><strong>Pragmas are applied</strong> in a fixed order: <code>busy_timeout</code>, <code>cache_size</code>, then <code>journal_mode</code> (file-backed, writable handles only) and <code>synchronous</code>. Read-only handles stop after <code>cache_size</code>.</li>
+</ol>
+<p>Two consequences follow from that order. A read-only handle never changes the file's journal mode, so a file written in WAL stays in WAL. And because <code>journal_mode</code> is skipped for <code>':memory:'</code>, an in-memory handle always reports <code>memory</code> no matter what you pass.</p>
+
+<h2 id="a-beginner-path">A beginner path</h2>
+<p>Start with two options and add nothing else until something hurts:</p>
+<figure class="snippet"><div class="block-label">examples/25-config-beginner.js</div><pre class="code" data-lang="js"><code>'use strict';
+// The two options a first project actually needs.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-config-'));
+const db = new Qeed(path.join(dir, 'app.sqlite'), {
+  namespace: 'app',      // every call defaults to this namespace
+  sweeperInterval: 60000 // sweep expired rows once a minute
+});
+
+db.set('theme', 'dark');
+db.set('session', { user: 1 }, { ttl: 60000 });
+console.log('namespace:', db.namespace);
+console.log('keys:', db.keys());
+console.log('resolved options:', JSON.stringify(db.options));
+console.log('everything else is a default:', db.options.maxValueSize === 1048576);
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>namespace: app
+keys: [ 'session', 'theme' ]
+resolved options: {"namespace":"app","maxValueSize":1048576,"cacheEntries":1000,"cacheEnabled":true,"busyTimeout":5000,"sqliteCacheSize":-2000,"journalMode":"wal","synchronous":"normal","sweeperInterval":60000,"autoSweep":true,"readonly":false,"fileMustExist":false}
+everything else is a default: true</code></pre></figure>
+
+<h2 id="advanced-usage">Advanced usage</h2>
+<h3 id="tuning-for-a-write-heavy-batch-job">Tuning for a write-heavy batch job</h3>
+<figure class="snippet"><div class="block-label">examples/26-config-tuned.js</div><pre class="code" data-lang="js"><code>'use strict';
+// A write-heavy batch job: bigger page cache, patient locks, larger read cache.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-tuned-'));
+const db = new Qeed(path.join(dir, 'batch.sqlite'), {
+  namespace: 'batch',
+  maxValueSize: 4 * 1024 * 1024,
+  cacheEntries: 5000,
+  busyTimeout: 15000,
+  sqliteCacheSize: -16000,
+  journalMode: 'wal',
+  synchronous: 'normal',
+  sweeperInterval: 0,
+  autoSweep: false
+});
+
+console.log('cache_size pragma:', db.database.db.prepare('PRAGMA cache_size').get().cache_size, 'KiB');
+console.log('busy_timeout pragma:', db.database.db.prepare('PRAGMA busy_timeout').get().timeout, 'ms');
+console.log('journal_mode:', db.database.db.prepare('PRAGMA journal_mode').get().journal_mode);
+console.log('sweeper running:', db.database.sweeper !== null);
+
+const started = Date.now();
+db.transaction(() =&gt; {
+  for (let i = 0; i &lt; 2000; i += 1) db.set(`row:${i}`, { i, blob: 'x'.repeat(200) });
+});
+console.log('2000 writes in one transaction:', Date.now() - started, 'ms');
+console.log('rows:', db.stats().keys);
+console.log('expired rows waiting (no sweeper):', db.stats().expired);
+
+db.set('short', 1, { ttl: 10 });
+const deadline = Date.now() + 30;
+while (Date.now() &lt; deadline) { /* wait */ }
+console.log('expired but still in the file:', db.stats().expired);
+console.log('manual sweep removed:', db.database.sweep());
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>cache_size pragma: -16000 KiB
+busy_timeout pragma: 15000 ms
+journal_mode: wal
+sweeper running: false
+2000 writes in one transaction: 25 ms
+rows: 2000
+expired rows waiting (no sweeper): 0
+expired but still in the file: 1
+manual sweep removed: 1</code></pre></figure>
+<p>Three changes matter here: a bigger <code>sqliteCacheSize</code> so the page cache holds the working set, a longer <code>busyTimeout</code> so a concurrent reader never turns into a <code>QEED_BUSY</code>, and a cache large enough to survive a batch that revisits keys.</p>
+
+<div class="callout warn">
+  <span class="callout-icon">!</span>
+  <div><p><strong><code>synchronous: 'off'</code> is not a performance trick, it is a data-loss decision.</strong> With WAL and <code>off</code>, a power cut can lose commits and, in the worst case, damage the file. Use it only for a disposable cache you can rebuild.</p></div>
+</div>
+
+<h2 id="edge-cases">Edge cases</h2>
+<ul>
+  <li><strong><code>options</code> can be the only argument.</strong> <code>new Qeed({ namespace: 'x' })</code> opens <code>':memory:'</code>. Passing an array throws.</li>
+  <li><strong><code>cacheEnabled: false</code> keeps <code>cacheEntries</code> at its configured value</strong> (1000 by default) but reports <code>enabled: false</code> and stores nothing. <code>cacheEntries: 0</code> also disables it, from the other side.</li>
+  <li><strong><code>sweeperInterval: 0</code> and <code>autoSweep: false</code> both leave <code>db.database.sweeper === null</code>.</strong> They differ in intent only: <code>0</code> says "never", <code>false</code> says "not for this handle". Both leave expired rows in the file.</li>
+  <li><strong><code>sweeperInterval</code> between 1 and 999 is rejected</strong> rather than rounded. A 500 ms sweep on a large file is a self-inflicted busy loop.</li>
+  <li><strong>Values are validated after encoding.</strong> <code>maxValueSize</code> counts UTF-8 bytes of the JSON text, so a string of 900 non-ASCII characters can exceed a 1024-byte limit.</li>
+  <li><strong>A read-only handle ignores <code>journalMode</code></strong>, so do not expect opening a WAL file read-only to switch it back to <code>delete</code>.</li>
+  <li><strong>Per-call <code>{ namespace }</code> overrides the constructor value for that call only</strong>, and is validated the same way. A bad namespace in one call does not affect the handle.</li>
+</ul>
+
+<h2 id="performance-implications">Performance implications</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Option</th><th>Raise it when</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><code>cacheEntries</code></td><td>Reads repeat on a working set that fits in memory</td><td>Heap. Each entry holds the encoded payload, so 10,000 entries of 1 KB is about 10 MB</td></tr>
+<tr><td><code>sqliteCacheSize</code></td><td>Queries scan more pages than the default 2 MB holds</td><td>Heap inside SQLite; it does not show up in Qeed's own cache stats</td></tr>
+<tr><td><code>sweeperInterval</code></td><td>Many short-lived keys and you care about file size</td><td>Each sweep is a query plus a delete transaction; too-frequent sweeps on a big file waste CPU</td></tr>
+<tr><td><code>synchronous: 'full'</code></td><td>You cannot lose the last commit on a power cut</td><td>An fsync per commit, which is the dominant cost of a small write</td></tr>
+<tr><td><code>maxValueSize</code></td><td>You store documents, not records</td><td>Bigger rows mean bigger reads, bigger backups and a cache that holds fewer useful entries</td></tr>
+</tbody>
+</table>
+</div>
+<p>The cheapest performance change is not an option: batch writes in <code>transaction</code>. On the benchmark in this repository, one transaction for 100,000 writes runs about twice as fast as one commit per write.</p>
+
+<h2 id="security-considerations">Security considerations</h2>
+<ul>
+  <li><strong><code>readonly: true</code> is a real guard, not a convention.</strong> Writes are refused before SQLite sees them, and an expired row read through a read-only handle is left in the file instead of being deleted.</li>
+  <li><strong>Do not build the file path from user input.</strong> Qeed validates keys and namespaces, never paths. <code>path.join</code> with <code>..</code> in a user string is your problem to stop.</li>
+  <li><strong><code>journalMode: 'delete'</code> leaves no <code>-wal</code> file</strong>, which some auditors prefer, at the cost of readers blocking writers.</li>
+  <li><strong>Namespaces are not isolation.</strong> A handle with any namespace can read every other namespace in the same file.</li>
+</ul>
+
+<h2 id="best-practices">Best practices</h2>
+<ul>
+  <li>Log <code>db.options</code> once at startup. It is the fastest way to answer "why is this process slow" a month later.</li>
+  <li>Leave <code>journalMode</code> and <code>synchronous</code> alone unless you can state the trade-off out loud.</li>
+  <li>Set <code>maxValueSize</code> to what your largest legitimate value needs, not to a number that sounds big.</li>
+  <li>In tests, use <code>{ sweeperInterval: 0 }</code> so no timer keeps the process alive, and call <code>db.database.sweep()</code> when you want to test expiry.</li>
+  <li>Use <code>readonly: true</code> for any handle that only reads, including in the same process.</li>
+</ul>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>A typo in an option name</td><td><code>ValidationError</code>: "Unknown option"</td><td>Read the message; the option set is closed</td></tr>
+<tr><td>Setting <code>sweeperInterval: 500</code></td><td>Rejected: minimum is 1000</td><td>Use <code>0</code> for "never", or 1000 and up</td></tr>
+<tr><td>Expecting <code>journalMode</code> to apply to <code>':memory:'</code></td><td>It stays <code>memory</code></td><td>Nothing to fix; in-memory files have no journal</td></tr>
+<tr><td>Setting <code>cacheEntries: 0</code> and then reading <code>cache.maxEntries</code></td><td>It reports 0 and <code>enabled: false</code></td><td>Check <code>cache.stats().enabled</code>, not the size</td></tr>
+<tr><td>Raising <code>maxValueSize</code> to 50 MB to store files</td><td>Every read of that key decodes 50 MB, and backups grow</td><td>Store a path, or split the blob into chunks</td></tr>
+<tr><td>Assuming two handles share <code>cacheEntries</code></td><td>Each handle keeps its own cache and its own size</td><td>Set the size you want on each handle</td></tr>
+</tbody>
+</table>
+</div>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="quick-start.html"><span class="pager-dir">Previous</span><span class="pager-title">Quick Start</span></a><a class="pager-link next" href="query-builder.html"><span class="pager-dir">Next</span><span class="pager-title">Query Builder</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.1.0, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

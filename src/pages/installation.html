@@ -1,0 +1,137 @@
+<h1>Installation</h1>
+<p class="lead">One dependency, one file on disk, no build step. If <code>npm install qeed</code> succeeds and <code>new Qeed('app.sqlite')</code> returns a handle, you are done.</p>
+
+<h2>Overview</h2>
+<p>Qeed ships as CommonJS with an exports map, so both <code>require('qeed')</code> and <code>import Qeed from 'qeed'</code> resolve to the same file. It has exactly one runtime dependency: <code>better-sqlite3</code>, which binds SQLite into the Node process. There is nothing to compile, nothing to generate, and no schema to write by hand.</p>
+
+<h2>Requirements</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Requirement</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Node.js</td><td>18 or newer. The package declares <code>"engines": { "node": "&gt;=18" }</code>. The docs were written and every example run on Node 22.</td></tr>
+<tr><td>Runtime dependency</td><td><code>better-sqlite3</code> ^11.10.0, installed for you. Prebuilt binaries exist for common platforms, so most installs never compile anything.</td></tr>
+<tr><td>A writable directory</td><td>SQLite creates the file and its <code>-wal</code> and <code>-shm</code> siblings next to it, so the directory must be writable, not just the file.</td></tr>
+<tr><td>Disk</td><td>About 100 KB of code, plus whatever your data takes. WAL can grow the <code>-wal</code> file until a checkpoint.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Install</h2>
+{{code:examples/install.sh|Install}}
+<p>The install is the whole setup. There is no <code>qeed init</code>, no config file, and no migration to run by hand: the first open creates the schema.</p>
+
+<h2>Why it exists</h2>
+<p>Every embedded store in Node eventually answers the same question: do you want a server, or do you want a file? Qeed takes the file, and keeps the parts of a database you would otherwise rebuild yourself. That is why the dependency list is short on purpose: SQLite is the storage engine, Qeed is the layer that makes it pleasant from JavaScript.</p>
+<p>The cost of that choice is a native module. Understanding it once saves an hour on a slim container image.</p>
+
+<h2>better-sqlite3 native build notes</h2>
+<p><code>better-sqlite3</code> loads a compiled SQLite into the process. On a normal desktop or a standard Node image, npm downloads a prebuilt binary and the install takes a second. It compiles from source when a prebuilt binary is missing for your Node version, architecture or libc.</p>
+
+<h3>When it compiles</h3>
+<ul>
+  <li>A brand new Node major before prebuilds are published.</li>
+  <li><code>alpine</code> and other musl images, where the prebuilt binary does not match.</li>
+  <li><code>arm64</code> on some hosts, Windows on ARM, or an unusual libc.</li>
+  <li>Anywhere <code>npm_config_build_from_source=true</code> is set.</li>
+</ul>
+
+<h3>What the compiler needs</h3>
+<ul>
+  <li>A C++ toolchain (<code>build-essential</code> or <code>gcc-c++</code>, <code>make</code>, <code>python3</code>).</li>
+  <li>On Debian and Ubuntu images: <code>apt-get install -y build-essential python3</code>.</li>
+  <li>On Alpine: <code>apk add --no-cache python3 make g++</code>, then <code>npm install</code>.</li>
+</ul>
+
+<h3>The two habits that avoid most pain</h3>
+<ul>
+  <li><strong>Install on the same platform you run on.</strong> A <code>node_modules</code> copied from macOS to a Linux container has the wrong binary inside it. Run <code>npm ci</code> in the image build instead.</li>
+  <li><strong>Pin Node in the image.</strong> A prebuilt binary exists for a specific ABI. Moving from Node 20 to 22 means reinstalling the module, not just changing the version.</li>
+</ul>
+
+<div class="callout">
+  <span class="callout-icon">i</span>
+  <div><p>In a multi-stage Docker build, do the <code>npm ci</code> in the final stage, or copy <code>node_modules</code> only between stages with the same base image and the same Node version. A prebuilt binary from a <code>node:22-bookworm</code> stage runs in a <code>node:22-bookworm</code> runtime, not in <code>node:22-alpine</code>.</p></div>
+</div>
+
+<h2>How it works internally</h2>
+<p>Opening a handle does five things, in this order:</p>
+<ol class="steps">
+  <li><strong>Validates the options.</strong> Unknown keys are rejected with <code>ValidationError</code>, so a typo like <code>cacheEntrys</code> fails loudly instead of being ignored. Namespace, sizes, timeout and pragma values are range-checked here.</li>
+  <li><strong>Opens the file through better-sqlite3.</strong> The file is created if it does not exist, which is why it exists on disk before your first write. <code>readonly</code> and <code>fileMustExist</code> change this step.</li>
+  <li><strong>Applies pragmas.</strong> <code>busy_timeout</code>, <code>cache_size</code>, then <code>journal_mode</code> (skipped for in-memory files and for read-only handles) and <code>synchronous</code>.</li>
+  <li><strong>Creates or verifies the schema.</strong> A writable handle runs the migration: a <code>qeed</code> table keyed by <code>(namespace, key)</code>, a partial index on <code>expires_at</code>, and a <code>qeed_meta</code> row holding the schema version. A read-only handle verifies instead, and refuses a file that is not a Qeed database.</li>
+  <li><strong>Prepares every statement.</strong> All SQL is prepared once at open. After this, a <code>set</code> or <code>get</code> never parses SQL again.</li>
+</ol>
+
+<h2>Your first database file</h2>
+{{code:examples/01-first-db.js|examples/01-first-db.js}}
+{{out:examples/01-first-db.out|Real output}}
+
+<h3>What ends up on disk</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>app.sqlite</code></td><td>The database. Ordinary SQLite: you can open it with <code>sqlite3</code>, <code>DB Browser</code>, or any SQLite client.</td></tr>
+<tr><td><code>app.sqlite-wal</code></td><td>The write-ahead log. Holds recent commits until a checkpoint moves them into the main file.</td></tr>
+<tr><td><code>app.sqlite-shm</code></td><td>Shared memory index for the WAL. Recreated on demand; never back it up.</td></tr>
+</tbody>
+</table>
+</div>
+<p>That means a backup is not "copy the <code>.sqlite</code> file": the newest writes may still be in the WAL. Use <code>db.backup()</code>, which snapshots a consistent state, or stop the process and let SQLite close the handle cleanly.</p>
+
+<h2>A beginner path</h2>
+<ol class="steps">
+  <li><strong>Install and open a file.</strong> <code>npm install qeed</code>, then <code>new Qeed('data/app.sqlite')</code>. Create the directory first if it does not exist: Qeed creates the file, not the directory.</li>
+  <li><strong>Write and read one key.</strong> <code>db.set('k', value)</code> then <code>db.get('k')</code>. If that works, storage works.</li>
+  <li><strong>Close the handle</strong> when the process ends. <code>db.close()</code> stops the sweeper, checkpoints on exit and unregisters the cache. A long-lived server does not need it, a script does.</li>
+  <li><strong>Add the second handle you actually need.</strong> A read-only handle for a report process, or a second writable handle in the same process. Both are supported; a second <em>writer process</em> is not.</li>
+</ol>
+
+<h2>ESM, CommonJS and TypeScript</h2>
+<p>The package is CommonJS with an exports map, which means both module systems work with no interop flags:</p>
+{{code:examples/esm.mjs|examples/esm.mjs}}
+{{out:examples/esm.out|Real output}}
+<p>TypeScript users get <code>types/index.d.ts</code> automatically, because <code>package.json</code> points <code>types</code> at it and the exports map names it per condition. Import it as <code>import Qeed = require('qeed')</code> or with <code>esModuleInterop</code> as a default import.</p>
+
+<h2>Edge cases</h2>
+<ul>
+  <li><strong>The directory must exist.</strong> SQLite creates the file, not the folders above it. <code>new Qeed('data/app.sqlite')</code> throws <code>QEED_OPEN</code> with reason <code>unavailable</code> when <code>data/</code> is missing. Create it with <code>fs.mkdirSync('data', { recursive: true })</code>.</li>
+  <li><strong><code>readonly: true</code> on a missing file</strong> throws <code>QEED_OPEN</code> with the message "Database file does not exist and readonly mode was requested". The check happens before SQLite is asked.</li>
+  <li><strong><code>fileMustExist: true</code></strong> on a missing file throws <code>QEED_OPEN</code> with <code>{ reason: 'unavailable' }</code>.</li>
+  <li><strong>A plain SQLite file</strong> with no <code>qeed</code> table opens fine and Qeed adds its tables to it. A file that already has a <em>wrongly shaped</em> <code>qeed</code> table is refused with <code>QEED_SCHEMA</code>.</li>
+  <li><strong><code>':memory:'</code></strong> needs no file and no permissions. Everything works except <code>backup</code> and <code>restore</code>, which need a file to write or replace.</li>
+  <li><strong>Two handles on one file in one process</strong> are fine and share invalidation. Two processes are not a supported writer setup.</li>
+  <li><strong>Network filesystems</strong> (NFS, SMB) are not a good home for a SQLite file: WAL needs shared memory and locking semantics they do not reliably provide.</li>
+</ul>
+
+<h2>Security considerations</h2>
+<ul>
+  <li>The file is unencrypted SQLite. Anyone with read access to the file reads every value in every namespace. Protect it with filesystem permissions or full-disk encryption; Qeed has no encryption layer.</li>
+  <li>The <code>-wal</code> and <code>-shm</code> files carry the same data. Setting the directory to <code>0700</code> is the practical control.</li>
+  <li>Pinning the dependency matters: <code>better-sqlite3</code> links a specific SQLite build, and SQLite CVEs are patched in new releases. Commit your lockfile and update it.</li>
+  <li>Do not open a file path that came from user input without validating it. Qeed validates keys and namespaces, not paths.</li>
+</ul>
+
+<h2>Best practices</h2>
+<ul>
+  <li>Keep the database file out of the source tree, or add <code>*.sqlite*</code> to <code>.gitignore</code>. A WAL file in git is noise at best.</li>
+  <li>Create one handle per process and keep it. Opening and closing per request throws away the prepared statements and the cache.</li>
+  <li>Call <code>db.close()</code> in scripts and tests. In a server, close it on <code>SIGTERM</code> after your last write.</li>
+  <li>Use <code>readonly: true</code> for anything that only reads: report generators, CLI viewers, a second process tailing a queue.</li>
+</ul>
+
+<h2>Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Do instead</th></tr></thead>
+<tbody>
+<tr><td><code>new Qeed('data/app.sqlite')</code> with no <code>data/</code></td><td><code>QEED_OPEN</code>, reason <code>unavailable</code></td><td><code>fs.mkdirSync('data', { recursive: true })</code> first</td></tr>
+<tr><td>Copying <code>app.sqlite</code> while the app runs</td><td>A copy that is missing the newest commits, which are in the WAL</td><td><code>db.backup('copy.sqlite')</code></td></tr>
+<tr><td>Installing on a Mac, deploying the folder to Linux</td><td><code>better-sqlite3</code> fails to load: wrong binary for the platform</td><td><code>npm ci</code> inside the image</td></tr>
+<tr><td>Opening a second writer process</td><td>Read-modify-write races, lost increments</td><td>One writer process; other processes open <code>readonly</code></td></tr>
+<tr><td>Assuming <code>npm install</code> never compiles</td><td>A slow first install on Alpine or a new Node major</td><td>Add the toolchain to the image, or use a Debian-based image</td></tr>
+</tbody>
+</table>
+</div>

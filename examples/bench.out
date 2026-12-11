@@ -1,0 +1,15 @@
+qeed bench: 100,000 keys, node v22.23.5, sqlite 3.49.2
+
+set (one by one)               100000 ops     2265.5 ms       44141 ops/s
+set (single transaction)       100000 ops     1198.7 ms       83425 ops/s
+get (sequential keys)          100000 ops     1320.4 ms       75733 ops/s
+get (uncached, scattered)       20000 ops      193.2 ms      103494 ops/s
+has                             20000 ops      267.9 ms       74663 ops/s
+query where + limit 1000         1000 ops        5.5 ms      181986 ops/s
+query count (2 filters)          5100 ops       55.9 ms       91265 ops/s
+query sort + project              100 ops       52.8 ms        1893 ops/s
+query prefix count               1111 ops        0.3 ms     3898642 ops/s
+keys (full scan)               100000 ops      353.3 ms      283075 ops/s
+export NDJSON                  100000 ops      493.3 ms      202707 ops/s
+
+sample: {"key":"user:10321","name":"user-10321","score":999}

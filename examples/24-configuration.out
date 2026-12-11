@@ -1,0 +1,19 @@
+defaults: {"namespace":"default","maxValueSize":1048576,"cacheEntries":1000,"cacheEnabled":true,"busyTimeout":5000,"sqliteCacheSize":-2000,"journalMode":"wal","synchronous":"normal","sweeperInterval":60000,"autoSweep":true,"readonly":false,"fileMustExist":false}
+namespace is also a property: default
+pragma busy_timeout: 2500
+pragma cache_size: -4000
+pragma synchronous: 2
+in-memory files ignore journalMode: memory
+cache maxEntries: 8
+maxValueSize 512 -> QEED_INVALID_VALUE: Value exceeds the maximum size of 512 bytes
+autoSweep false leaves no timer: true
+sweeperInterval 0 leaves no timer: true
+unknown option -> QEED_VALIDATION: Unknown option "cacheEntrys"
+maxValueSize 0 -> QEED_VALIDATION: maxValueSize must be an integer between 1 and 9007199254740991
+cacheEntries -1 -> QEED_VALIDATION: cacheEntries must be an integer between 0 and 9007199254740991
+sweeperInterval 500 -> QEED_VALIDATION: sweeperInterval must be an integer between 1000 and 9007199254740991
+journalMode memory -> QEED_VALIDATION: journalMode must be wal, delete, truncate or persist
+synchronous maybe -> QEED_VALIDATION: synchronous must be off, normal, full or extra
+namespace with a space -> QEED_VALIDATION: Namespace must be 1-64 characters of letters, digits, dot, colon, underscore or hyphen, starting with a letter or digit
+options as an array -> QEED_VALIDATION: Options must be an object
+options as the only argument: no-file :memory:

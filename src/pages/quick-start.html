@@ -1,0 +1,84 @@
+<h1>Quick Start</h1>
+<p class="lead">One file, seven steps, real output. If you read nothing else on this site, read this page and the API reference for the methods it uses.</p>
+
+<h2>Overview</h2>
+<p>The example below is a small application store: settings that are seeded once, sessions that expire, a counter, a query, one transaction, and a backup before deploy. It is the shape of most real Qeed usage, and it runs as written.</p>
+
+<h2>Why it exists</h2>
+<p>Qeed is synchronous. That is the whole design decision, and everything pleasant about it follows: no <code>await</code> in a loop, no connection pool, no ordering bugs between two writes, and a transaction that is a plain function. The cost is that a slow query blocks the event loop, so the API keeps every operation small and bounded.</p>
+<p>This page shows the API in the order you will meet it, not the order the source file happens to define it in.</p>
+
+<h2>The example, end to end</h2>
+{{code:examples/23-quick-start.js|examples/23-quick-start.js}}
+{{out:examples/23-quick-start.out|Real output}}
+
+<p>Seven calls did the work: <code>ensure</code> seeded defaults without overwriting, <code>set</code> with a <code>ttl</code> created an expiring session, <code>merge</code> changed one field, <code>inc</code> counted, <code>query</code> read a prefix back in order, <code>transaction</code> made a batch atomic, and <code>backup</code> produced a verified copy.</p>
+
+<h2>A beginner path: the five things you will do first</h2>
+
+<h3>1. Write a value and read it back</h3>
+{{code:examples/01-first-db.js|examples/01-first-db.js}}
+{{out:examples/01-first-db.out|Real output}}
+<p>The file exists as soon as the handle opens, before the first write: opening a SQLite database creates it. A read-only handle on the same file is the safe way for a second process to look at the data.</p>
+
+<h3>2. Store an object, then change part of it</h3>
+{{code:examples/05-update-merge-ensure.js|examples/05-update-merge-ensure.js}}
+{{out:examples/05-update-merge-ensure.out|Real output}}
+<p>Three methods, three meanings: <code>update</code> replaces and refuses to create, <code>merge</code> deep-merges and creates, <code>ensure</code> reads or seeds. All three keep the existing expiry unless you pass a new <code>ttl</code>.</p>
+
+<h3>3. Let a key expire</h3>
+{{code:examples/04-ttl.js|examples/04-ttl.js}}
+{{out:examples/04-ttl.out|Real output}}
+<p>Reads hide an expired key immediately. The row stays in the file until something deletes it: the background sweeper, a <code>get</code> on that exact key, or your own call to <code>db.database.sweep()</code>. <code>stats().expired</code> is how many rows are in that state.</p>
+
+<h3>4. List what is in a namespace</h3>
+{{code:examples/api-scans.js|examples/api-scans.js}}
+{{out:examples/api-scans.out|Real output}}
+<p>Keys are ordered byte-wise by SQLite's default collation, which means <code>"user:10"</code> comes before <code>"user:2"</code> and uppercase sorts before lowercase. If you need numeric order, store a zero-padded key or sort on a value field with <code>query().sort()</code>.</p>
+
+<h3>5. Wrap a batch in one transaction</h3>
+{{code:examples/11-batch-writes.js|examples/11-batch-writes.js}}
+{{out:examples/11-batch-writes.out|Real output}}
+<p>The speed-up is not a micro-optimisation: outside a transaction every <code>set</code> is its own commit, and a commit is an fsync. The exact ratio depends on your disk; the direction never changes.</p>
+
+<h2>Edge cases worth knowing on day one</h2>
+<ul>
+  <li><strong>A read returns a copy.</strong> Mutating the object you got from <code>get</code> does not change the store. Buffers are copied too, on both cache hits and misses.</li>
+  <li><strong><code>undefined</code> is not storable.</strong> <code>db.set('k', undefined)</code> throws <code>InvalidValueError</code>; use <code>db.delete('k')</code>. In an object, an <code>undefined</code> property throws as well, because Qeed refuses values JSON would silently drop.</li>
+  <li><strong>Dates come back as strings.</strong> JSON has no date type, so a <code>Date</code> is stored as its ISO string. Convert on read if you need a <code>Date</code>.</li>
+  <li><strong><code>set</code> without a <code>ttl</code> removes an existing expiry.</strong> This is the one place where "not passing an option" changes a stored field.</li>
+  <li><strong>Keys are case sensitive and may contain anything except NUL</strong>, up to 1024 characters. Prefix filters are literal and case sensitive.</li>
+  <li><strong><code>db.transaction</code> is not async.</strong> Passing an <code>async</code> function throws <code>TransactionError</code> before anything runs.</li>
+</ul>
+
+<h2>Security considerations</h2>
+<ul>
+  <li>Keys, namespaces and query field names are validated and values are always bound as parameters, so user input cannot become SQL.</li>
+  <li>The file is not encrypted. If the data matters, the directory permissions matter more than the API.</li>
+  <li>Namespaces are not a security boundary. Any caller who can open the handle can read every namespace, so do not use them to separate tenants in a multi-tenant process.</li>
+  <li>Anything you store that a human later reads (logs, exports) is stored as-is: Qeed does not redact fields.</li>
+</ul>
+
+<h2>Best practices</h2>
+<ul>
+  <li>Prefix your keys (<code>user:1</code>, <code>session:42</code>, <code>job:7</code>). Prefix scans are the fastest way to select a family of rows, and they are how you will debug at 2am.</li>
+  <li>Keep one handle per process and pass it around, rather than opening a handle per module.</li>
+  <li>Batch writes in <code>transaction</code> whenever you are writing more than a handful of keys.</li>
+  <li>Use <code>ensure</code> for defaults and <code>merge</code> for settings objects, so a new field does not erase the user's existing ones.</li>
+  <li>Call <code>stats()</code> in a health check: <code>keys</code>, <code>expired</code> and <code>cache.hitRate</code> tell you most of what goes wrong in production.</li>
+</ul>
+
+<h2>Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Reading with <code>await db.get(...)</code></td><td>Works, but <code>get</code> already returned the value; the await adds a tick for nothing</td><td>Drop the <code>await</code></td></tr>
+<tr><td>Expecting <code>keys()</code> to be numeric</td><td><code>user:10</code> sorts before <code>user:2</code></td><td>Zero-pad, or <code>query().sort('id')</code></td></tr>
+<tr><td>Storing a whole collection in one key</td><td>Every read decodes the whole array, every write rewrites it</td><td>One key per item, plus a query</td></tr>
+<tr><td>Relying on <code>inc</code> across processes</td><td>Lost updates: two processes read the same old value</td><td>One writer process, or <code>inc</code> inside <code>transaction</code></td></tr>
+<tr><td>Treating a namespace as a tenant boundary</td><td>Every caller sees every namespace</td><td>Separate files, or an authorisation layer in front</td></tr>
+<tr><td>Forgetting <code>close()</code> in a script</td><td>The process can hang on an open handle, and the WAL is left behind</td><td><code>db.close()</code> at the end, or <code>try/finally</code></td></tr>
+</tbody>
+</table>
+</div>

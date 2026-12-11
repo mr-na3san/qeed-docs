@@ -1,0 +1,9 @@
+second sees the first write: {"from":"first"}
+first sees the second write: {"from":"second"}
+each handle keeps its own cache size: 50 5
+a cache-less handle still invalidates the others: 0
+increment through the cache-less handle: 1
+second still works after first.close(): {"from":"second"}
+cached read: before
+same handle, cached read: before
+after clearing this process cache: after

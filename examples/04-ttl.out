@@ -1,0 +1,12 @@
+otp now: 123456
+expires in ms: 57
+stats.expired now: 0
+otp after expiry: undefined
+has otp: false
+keys hide it: [ 'config' ]
+query hides it: [ 'config' ]
+but the row is still in the file: 1 expired rows
+sweep removed: 1 rows
+expire events: [["otp"],["session"]]
+expired rows after sweep: 0
+set without ttl clears the expiry: true

@@ -1,0 +1,7 @@
+random bytes -> QEED_OPEN {"reason":"not-a-database"}
+truncated to half -> QEED_OPEN {"reason":"corrupt"}
+a SQLite file without a qeed table -> opened, 0 keys
+a qeed table missing the value column -> QEED_SCHEMA {"table":"qeed","missing":1}
+a qeed table with a trigger -> QEED_SCHEMA {"triggers":1}
+schema version from the future -> QEED_SCHEMA {}
+the good file still opens: 200

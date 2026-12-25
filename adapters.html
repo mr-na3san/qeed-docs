@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adapters · Qeed</title>
+<meta name="description" content="The separate packages that put Qeed behind someone else's interface: a Level store, an express-session store, a Keyv cache and an unstorage driver.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="adapters">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link is-current" href="adapters.html" aria-current="page">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Adapters</h1>
+<p class="lead">The store has no framework dependencies, and the packages that put it behind someone else's interface are separate installs: a Level store, an express-session store, a Keyv cache, an unstorage driver and a pino transport. Each one takes a Qeed handle you own, never opens or closes it, and keeps its data in a namespace you choose.</p>
+
+<h2 id="why-they-are-separate-packages">Why they are separate packages</h2>
+<p>Each of these interfaces is resolved by name from the library that owns it: Keyv constructs its store, unstorage looks a driver up in its map, <code>abstract-level</code> subclasses are expected to be installed, and <code>express-session</code> takes a class. Putting any of them in the main package would make that framework a dependency of everyone who only wants a key-value store. They are peer dependencies of the adapter, so you install the framework you actually use and nothing else.</p>
+<p>All four follow the same rules: pass <code>db</code> and the adapter uses your handle as it is, with <code>namespace</code> (and, where it makes sense, <code>ttl</code>) to keep their data apart from yours. None of them opens, closes or migrates the file.</p>
+
+<h2 id="level-na3san-qeed-abstract-level">Level: @na3san/qeed-abstract-level</h2>
+<pre class="code" data-lang="bash"><code>npm install @na3san/qeed-abstract-level abstract-level @na3san/qeed</code></pre>
+<pre class="code" data-lang="js"><code>const { QeedLevel } = require('@na3san/qeed-abstract-level');
+const db = new QeedLevel('app.sqlite');
+await db.open();
+await db.put('user:1', '{"id":1}');</code></pre>
+<p>It gives anything written against the Level API a file-backed, synchronous home: <code>get</code>, <code>getMany</code>, <code>has</code>, <code>put</code>, <code>del</code>, <code>batch</code>, <code>clear</code>, <code>iterator</code>, <code>keys</code>, <code>values</code>, <code>sublevel</code>, <code>open</code> and <code>close</code> come from <code>abstract-level</code>, and <code>getSync</code> is genuinely synchronous rather than a promise pretending. A <code>batch</code> is one Qeed transaction, a sublevel is a prefix over the same namespace, and the keys live under <code>level</code> by default.</p>
+<p>What to know: keys are strings only, and a Buffer key is refused with a <code>TypeError</code> rather than encoded silently, so two different Buffers cannot collide. Values are strings or Buffers; an object is stringified by JavaScript, not by the package. An iterator is a snapshot of keys taken when it is created, filtered and reversed in memory, so a write that lands mid-iteration is not in it. <code>clear(options)</code> honours the range it is given and empties the whole namespace only when given no range.</p>
+
+<h2 id="sessions-na3san-qeed-express-session">Sessions: @na3san/qeed-express-session</h2>
+<pre class="code" data-lang="bash"><code>npm install @na3san/qeed-express-session express-session @na3san/qeed</code></pre>
+<pre class="code" data-lang="js"><code>const session = require('express-session');
+const { QeedSessionStore } = require('@na3san/qeed-express-session');
+
+app.use(session({
+  store: new QeedSessionStore({ db, ttlMs: 24 * 60 * 60 * 1000 }),
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false
+}));</code></pre>
+<p>Sessions are rows, so they survive a restart, and they expire through the store's own TTL rather than a sweeper you have to run: the TTL comes from <code>session.cookie.expires</code>, or from <code>ttlMs</code> when the cookie has none, and an already expired cookie deletes the row instead of storing it. <code>get</code>, <code>set</code>, <code>touch</code>, <code>destroy</code>, <code>length</code> and <code>clear</code> all work inside the store's namespace and touch nothing else in the file.</p>
+<p>What to know: <code>length()</code> and <code>all()</code> count the store's namespace, not keys carrying the session prefix, so pointing it at a namespace you also write to makes both numbers larger than the session count; and <code>clear()</code> reads at most 1,000,000 keys before it stops. In a multi-process deployment the handle needs <code>cacheConsistency: 'file'</code>, because the adapter cannot set that for you.</p>
+
+<h2 id="cache-na3san-qeed-keyv">Cache: @na3san/qeed-keyv</h2>
+<pre class="code" data-lang="bash"><code>npm install @na3san/qeed-keyv keyv @na3san/qeed</code></pre>
+<pre class="code" data-lang="js"><code>import { Keyv } from 'keyv';
+import { QeedKeyvStore } from '@na3san/qeed-keyv';
+
+const keyv = new Keyv({ store: new QeedKeyvStore({ db }) });
+await keyv.set('user:1', { name: 'Ada' }, 60_000);</code></pre>
+<p>It implements the Keyv 6 storage contract - <code>get</code>, <code>getMany</code>, <code>set</code>, <code>setMany</code>, <code>delete</code>, <code>deleteMany</code>, <code>has</code>, <code>clear</code>, <code>iterator</code>, <code>disconnect</code>, and the <code>capabilities</code> getter that declares the absolute <code>expires</code> Keyv 6 passes - so Keyv keeps the adapter instead of wrapping it in a bridge and a write goes straight to the file. A value is stored as itself, a ttl becomes Qeed's ttl, and the data sits under <code>keyv</code> unless you pass a namespace.</p>
+<p>What to know: every read is a SQLite read and every write is a transaction, which is fast for a cache that fits the page cache and slower than an in-memory map in a hot loop; <code>cacheEntries</code> on the handle is the knob when reads dominate. There is no serialization or compression layer of the adapter's own: use <code>compression: 'auto'</code> or <code>encryptionKey</code> on the handle.</p>
+
+<h2 id="storage-na3san-qeed-unstorage">Storage: @na3san/qeed-unstorage</h2>
+<pre class="code" data-lang="bash"><code>npm install @na3san/qeed-unstorage unstorage @na3san/qeed</code></pre>
+<pre class="code" data-lang="js"><code>import { createStorage } from 'unstorage';
+import qeedDriver from '@na3san/qeed-unstorage';
+
+const storage = createStorage({ driver: qeedDriver({ db }) });
+await storage.setItem('user:1', { name: 'Ada' });</code></pre>
+<p>An unstorage driver built with <code>defineDriver</code>: <code>hasItem</code>, <code>getItem</code>, <code>getItemRaw</code>, <code>setItem</code>, <code>setItemRaw</code>, <code>removeItem</code>, <code>getKeys</code>, <code>getMeta</code>, <code>clear</code>, <code>dispose</code> and <code>getInstance</code>, so it goes anywhere a built-in driver does, including inside <code>mount()</code>. <code>getMeta</code> reports the remaining ttl of a key that has one, and the data sits under <code>unstorage</code> unless you pass a namespace.</p>
+<p>What to know: the driver does not implement unstorage's watch support, so <code>storage.watch()</code> reports changes through unstorage's own polling rather than from the file, and <code>getKeys()</code> is a query, not a snapshot.</p>
+
+<h2 id="logs-na3san-qeed-pino">Logs: @na3san/qeed-pino</h2>
+<pre class="code" data-lang="bash"><code>npm install @na3san/qeed-pino pino @na3san/qeed</code></pre>
+<pre class="code" data-lang="js"><code>const logger = pino({
+  transport: { target: '@na3san/qeed-pino', options: { file: 'logs.qeed', ttlMs: 604800000 } }
+});
+logger.info({ user: 7 }, 'signed in');</code></pre>
+<p>A pino transport, which means a writable stream because that is what pino's worker needs, and the same writer is exported as <code>createStream</code> for the in-process form. Each line becomes one row keyed <code>log:&lt;time&gt;:&lt;sequence&gt;</code>, so the keys sort in arrival order and a time range is a key range; a chunk carrying several lines is split, because pino's worker batches lines into one write; a line that is not JSON is kept as <code>{ msg }</code> rather than dropped; <code>ttlMs</code> gives the file a retention window; and a handle you pass in is never opened or closed for you.</p>
+<p>The rows are ordinary values, so the builder reads them: <code>db.query().where('level', 'gte', 40).get()</code> is the warnings and errors, and <code>db.query().where('err.message', 'contains', 'timeout').get()</code> is one failure mode across every service that writes to the file.</p>
+<p>What to know: a write per line is a transaction per line, which is fine at a modest rate and the wrong tool in a hot loop; there is no rotation beyond <code>ttlMs</code>; and <code>flushSync</code> is a no-op because every write is already committed when <code>write</code> returns.</p>
+
+<h2 id="benchmarking-in-ci-qeed-bench-action">Benchmarking in CI: qeed-bench-action</h2>
+<pre class="code" data-lang="text"><code>- uses: mr-na3san/qeed-bench-action@v1
+  with:
+    version: latest
+    preset: balanced
+    repeats: '3'
+    keys: '10000'</code></pre>
+<p>A composite action in its own repository (github.com/mr-na3san/qeed-bench-action). It installs the Qeed version you name, opens one file in the runner's temporary directory with the preset you choose and the read cache off, measures six operations - writes one at a time, reads one at a time, the same writes in one transaction, the same reads batched, an <code>entries()</code> scan and a <code>count()</code> - repeats each one, and keeps the median. The table goes to the job summary, the JSON report is attached as an artifact, and every number carries the Qeed version, Node version, platform, preset, key count, file size and timestamp.</p>
+<p>It publishes no numbers of its own and claims no comparison with another store: a comparison is a claim, and a fair one needs the other store measured by the same script on the same runner. It is not a gate either - a shared runner is noisy, and a red build nobody believes is worse than no gate. The same <code>bench.js</code> runs on a laptop with the same environment variables.</p>
+
+<h2 id="the-rule-all-four-follow">The rule all four follow</h2>
+<p>Each adapter is a thin layer over the public API, and each one's README states what it does not do rather than leaving you to find out. None of them hides a second copy of your data, none of them holds a transaction open across a callback you control, and none of them claims a guarantee the file cannot make. If an adapter's interface asks for something the store cannot do honestly, the adapter refuses it and says why: the Level adapter refusing a Buffer key is the clearest example.</p>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="routes.html"><span class="pager-dir">Previous</span><span class="pager-title">Resource Routes</span></a><a class="pager-link next" href="cookbook.html"><span class="pager-dir">Next</span><span class="pager-title">Cookbook</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

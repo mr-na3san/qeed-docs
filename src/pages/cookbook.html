@@ -1,0 +1,42 @@
+<h1>Cookbook</h1>
+<p class="lead">Recipes for the jobs people actually use Qeed for. Each one is a complete, runnable example: the code on this page is the file in <code>examples/</code>, and its output is captured from a real run.</p>
+
+<h2>A counter that survives a crash</h2>
+<p>Counters are values, so they live in the same transaction as everything else. <code>inc</code> is atomic per key, and a process that dies mid-batch leaves the count where the last committed transaction put it.</p>
+{{code:examples/06-counters-lists.js|examples/06-counters-lists.js}}
+{{out:examples/06-counters-lists.out|Real output}}
+
+<h2>Cache an expensive result</h2>
+<p>Read, miss, compute, write with a ttl. The cache is the database, so the cached values are shared by every process that opens the file and they disappear when the ttl does, with no separate cache server to run. The read cache in front of them is per process; this recipe does not depend on it.</p>
+{{code:examples/47-cache-aside.js|examples/47-cache-aside.js}}
+{{out:examples/47-cache-aside.out|Real output}}
+
+<h2>Sessions with an expiry</h2>
+<p>A session is a value with a ttl and a <code>meta</code> owner, which is enough to list live sessions by prefix, find them by owner through a meta index, and end one securely.</p>
+{{code:examples/48-sessions.js|examples/48-sessions.js}}
+{{out:examples/48-sessions.out|Real output}}
+
+<h2>Seed fixtures at startup</h2>
+<p>One call fills several namespaces, and running it again with <code>overwrite: false</code> changes nothing, which is what makes it safe on every boot.</p>
+{{code:examples/49-seed-fixtures.js|examples/49-seed-fixtures.js}}
+{{out:examples/49-seed-fixtures.out|Real output}}
+
+<h2>A test setup that proves it only reads</h2>
+<p>An in-memory database, fixtures seeded once, and <code>assertNoWrite</code> around the code path you believe is read-only. If a helper quietly writes, the test says so instead of passing.</p>
+{{code:examples/50-test-setup.js|examples/50-test-setup.js}}
+{{out:examples/50-test-setup.out|Real output}}
+
+<h2>Keep two processes off the same key</h2>
+<p>A lock is a row with a ttl and a token, so the second process finds it held rather than writing over the first. <code>acquireLock</code> returns a handle you release when the work is done.</p>
+{{code:examples/22-multiprocess.js|examples/22-multiprocess.js}}
+{{out:examples/22-multiprocess.out|Real output}}
+
+<h2>Back up before you migrate</h2>
+<p>Take a verified copy, then change the data. <code>backup</code> opens the copy and runs the integrity check before it reports success, so a backup that says it worked is a backup that can be opened.</p>
+{{code:examples/15-backup-restore.js|examples/15-backup-restore.js}}
+{{out:examples/15-backup-restore.out|Real output}}
+
+<h2>Hand a database to another machine</h2>
+<p>Export writes NDJSON with a checksum footer; import verifies it and refuses a file that was truncated or edited on the way.</p>
+{{code:examples/16-export-import.js|examples/16-export-import.js}}
+{{out:examples/16-export-import.out|Real output}}

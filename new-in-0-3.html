@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's New in 0.3 · Qeed</title>
+<meta name="description" content="Bulk loading, prepared queries, a query hook, a file ceiling, bracketed condition groups, typed keys and an event recorder, each with an executed example.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="new-in-0-3">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>What's New in 0.3</h1>
+
+<div class="callout">
+  <span class="callout-icon">i</span>
+  <div><p>This page covers the 0.3.0 release and is kept as it was written. The current release is 0.39.3: see the <a href="release-notes.html">release notes</a>.</p></div>
+</div>
+
+<p class="lead">Seven additions from this release: a fast way to fill a database, prepared queries, a query hook, a ceiling on the file, bracketed condition groups, typed keys, and a recorder for when something goes wrong. Each one is here with a runnable example and the limit it actually has.</p>
+
+<h2 id="bulk-loading">Bulk loading</h2>
+<p><code>bulkLoad(entries, options?)</code> fills a database in one transaction with a single upsert per row, instead of the read-then-write that <code>set</code> does. On 5,000 rows it measured 78 ms against 123 ms for <code>mset</code> on the machine this was built on. It takes the same entries as <code>mset</code>, and <code>overwrite: false</code> keeps existing keys and counts them as skipped.</p>
+<figure class="snippet"><div class="block-label">examples/40-bulk-load.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:');
+
+const rows = [];
+for (let index = 0; index &lt; 5000; index += 1) rows.push([`user:${index}`, { index, name: `user-${index}` }]);
+
+const report = db.bulkLoad(rows);
+console.log('count', report.count, 'skipped', report.skipped, 'mode', report.mode);
+console.log('keys', db.stats().keys);
+console.log('one value', JSON.stringify(db.get('user:4999')));
+
+const kept = db.bulkLoad([['user:0', { index: 0, name: 'replaced' }]], { overwrite: false });
+console.log('overwrite false', kept.count, kept.skipped, JSON.stringify(db.get('user:0')));
+
+const replaced = db.bulkLoad([['user:0', { index: 0, name: 'replaced' }]]);
+console.log('overwrite true', replaced.count, JSON.stringify(db.get('user:0')));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>count 5000 skipped 0 mode bulk
+keys 5000
+one value {"index":4999,"name":"user-4999"}
+overwrite false 0 1 {"index":0,"name":"user-0"}
+overwrite true 1 {"index":0,"name":"replaced"}</code></pre></figure>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ count, skipped, mode, durationMs }</code>, where <code>mode</code> is <code>bulk</code> or <code>set</code>.</dd>
+<dt>Limits</dt><dd>No per-key history and no per-namespace byte-budget check on the fast path, so when <code>history</code> or <code>maxNamespaceBytes</code> is on it runs the exact <code>set</code> path and says <code>mode: 'set'</code>. It emits one <code>bulk</code> event for the load rather than a <code>set</code> event per row. Rows still go through key, TTL, schema and size validation, still clear branch tombstones, still update the search index, and a bad row rolls the whole load back.</dd>
+</dl>
+
+<h2 id="prepared-queries">Prepared queries</h2>
+<p><code>prepareQuery(build)</code> builds a query once and runs it with different values. The predicates are rebuilt from the values you pass, and the SQL text is the same every time the shape is the same, so SQLite compiles the statement once and reuses it. <code>preparedStatements()</code> reports how many are cached.</p>
+<figure class="snippet"><div class="block-label">examples/41-prepared-query.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:');
+
+for (let index = 0; index &lt; 60; index += 1) db.set(`key${index}`, { team: ['core', 'design', 'ops'][index % 3], score: index });
+
+const byTeam = db.prepareQuery((query, params) =&gt; query.where('team', 'eq', params.team).sort('score', 'desc').limit(2));
+
+console.log('core', byTeam.all({ team: 'core' }).map((row) =&gt; row.value.score).join(','));
+console.log('design', byTeam.all({ team: 'design' }).map((row) =&gt; row.value.score).join(','));
+console.log('count', byTeam.count({ team: 'ops' }));
+console.log('statements after three calls', db.preparedStatements());
+
+const byPrefix = db.prepareQuery((query) =&gt; query.prefix('key1'));
+byPrefix.all();
+console.log('statements after a different shape', db.preparedStatements());
+console.log('sql', byTeam.sql({ team: 'core' }).sql.replace(/\s+/g, ' ').slice(0, 60));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>core 57,54
+design 58,55
+count 20
+statements after three calls 2
+statements after a different shape 3
+sql SELECT key, value, type FROM qeed WHERE qeed.namespace = ? A</code></pre></figure>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ all(params), get(params), first(params), count(params), sql(params) }</code>.</dd>
+<dt>Limits</dt><dd>The cache holds 100 statements and drops the oldest first, so a loop that changes the shape of its query on every pass compiles each time rather than growing memory. Values are still validated on every call.</dd>
+</dl>
+
+<h2 id="a-hook-on-every-query">A hook on every query</h2>
+<p><code>onQuery</code> is called after every builder run with the SQL, the values actually bound, the namespace or namespaces, the row count and the duration. Key reads and writes are not queries and are not reported. It is how you find the slow query without a profiler.</p>
+<figure class="snippet"><div class="block-label">examples/42-query-hook.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const seen = [];
+const db = new Qeed(':memory:', {
+  onQuery: (entry) =&gt; seen.push({ kind: entry.kind, rows: entry.rows, ns: entry.namespace })
+});
+
+for (let index = 0; index &lt; 20; index += 1) db.set(`key${index}`, { team: index % 2, score: index });
+
+db.query().where('team', 'eq', 1).get();
+db.query().count();
+db.query().sample(3);
+db.get('key0');
+
+console.log('entries', seen.length);
+console.log(JSON.stringify(seen));
+
+const broken = new Qeed(':memory:', { onQuery: () =&gt; { throw new Error('boom'); } });
+broken.on('hookError', (event) =&gt; console.log('hookError', event.hook, event.message));
+broken.set('a', 1);
+console.log('query still works', broken.query().get().length);
+
+db.close();
+broken.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>entries 3
+[{"kind":"all","rows":10,"ns":"default"},{"kind":"count","rows":20,"ns":"default"},{"kind":"sample","rows":3,"ns":"default"}]
+hookError onQuery boom
+query still works 1</code></pre></figure>
+<dl class="kv">
+<dt>Limits</dt><dd>A hook that throws does not break the query: it is counted as <code>error.QEED_HOOK</code> and emitted as <code>hookError</code> on the event bus. The hook runs in the same thread as the query, so keep it cheap.</dd>
+</dl>
+
+<h2 id="a-ceiling-on-the-file">A ceiling on the file</h2>
+<p><code>maxFileBytes</code> stops the database file growing past a size you choose. It is set as SQLite's own <code>max_page_count</code>, so the ceiling holds on every write path, including <code>import</code> and <code>bulkLoad</code>. A refused write reports <code>QEED_DISK_FULL</code> with <code>reason: 'file-size'</code>, and <code>fileBudget()</code> tells you where you stand.</p>
+<figure class="snippet"><div class="block-label">examples/43-file-budget.js</div><pre class="code" data-lang="js"><code>const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-budget-'));
+const file = path.join(dir, 'budget.sqlite');
+
+const db = new Qeed(file, { maxFileBytes: 200_000 });
+const before = db.fileBudget();
+console.log('limit', before.limit, 'maxPages', before.maxPages, 'remaining starts above zero', before.remaining &gt; 0);
+
+let written = 0;
+try {
+  for (; written &lt; 20_000; written += 1) db.set(`key${written}`, { text: 'x'.repeat(200) });
+} catch (error) {
+  console.log('stopped', error.code, error.details.reason);
+}
+console.log('wrote', written, 'rows');
+console.log('remaining now', db.fileBudget().remaining);
+console.log('file size under limit', fs.statSync(file).size &lt;= 200_000);
+console.log('still readable', db.get('key0').text.length);
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>limit 200000 maxPages 48 remaining starts above zero true
+stopped QEED_DISK_FULL file-size
+wrote 370 rows
+remaining now 0
+file size under limit true
+still readable 200</code></pre></figure>
+<dl class="kv">
+<dt>Returns</dt><dd><code>fileBudget()</code> gives <code>{ limit, bytes, remaining, pages, maxPages }</code>, or <code>null</code> when no ceiling is set.</dd>
+<dt>Limits</dt><dd>The ceiling is on the database file, not the WAL: a checkpoint or a vacuum moves bytes between the two rather than removing them. The error keeps the <code>QEED_DISK_FULL</code> code so a handler that already deals with a full disk keeps working.</dd>
+</dl>
+
+<h2 id="bracketed-condition-groups">Bracketed condition groups</h2>
+<p><code>whereGroup(build)</code> and <code>orWhereGroup(build)</code> add a bracketed group, and a group can hold another group, so <code>(a OR b) AND (c OR d)</code> is writable. Inside a group the methods are <code>where</code>, <code>whereMeta</code>, <code>orWhere</code>, <code>whereGroup</code> and <code>orWhereGroup</code>, and every value is still bound as a parameter.</p>
+<figure class="snippet"><div class="block-label">examples/44-condition-groups.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:');
+
+const rows = [
+  { team: 'core', score: 12, tag: 'pinned' },
+  { team: 'core', score: 3, tag: 'plain' },
+  { team: 'design', score: 7, tag: 'plain' },
+  { team: 'ops', score: 20, tag: 'plain' },
+  { team: 'ops', score: 2, tag: 'pinned' }
+];
+rows.forEach((row, index) =&gt; db.set(`key${index}`, row));
+
+const grouped = db.query()
+  .whereGroup((group) =&gt; group.where('team', 'eq', 'core').orWhere('team', 'eq', 'design'))
+  .whereGroup((group) =&gt; group.where('score', 'gte', 10).orWhere('tag', 'eq', 'plain'))
+  .get();
+console.log('(core or design) and (score&gt;=10 or pinned/plain)', grouped.map((row) =&gt; row.key).join(','));
+
+const nested = db.query()
+  .whereGroup((group) =&gt; group
+    .where('team', 'eq', 'ops')
+    .whereGroup((inner) =&gt; inner.where('score', 'lt', 5).orWhere('tag', 'eq', 'pinned')))
+  .get();
+console.log('ops and (score&lt;5 or pinned)', nested.map((row) =&gt; row.key).join(','));
+
+const either = db.query().where('team', 'eq', 'design').orWhereGroup((group) =&gt; group.where('tag', 'eq', 'pinned')).get();
+console.log('design or pinned', either.map((row) =&gt; row.key).join(','));
+
+try {
+  db.query().whereGroup(() =&gt; {}).get();
+} catch (error) {
+  console.log('empty group', error.code);
+}
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>(core or design) and (score&gt;=10 or pinned/plain) key0,key1,key2
+ops and (score&lt;5 or pinned) key4
+design or pinned key0,key2,key4
+empty group QEED_QUERY</code></pre></figure>
+<dl class="kv">
+<dt>Limits</dt><dd>A group with no conditions is refused rather than rendered as nothing, because an empty group would quietly widen the query. There is no NOT group, and a group cannot point at another namespace.</dd>
+</dl>
+
+<h2 id="typed-keys">Typed keys</h2>
+<p><code>defineKeySchema(pattern, types)</code> types the variable segments of a key. The types are <code>int</code>, <code>uuid</code>, <code>date</code> (<code>YYYY-MM-DD</code>), <code>string</code> and <code>RegExp</code>. A key that matches the shape with a segment of the wrong type is refused with <code>QEED_INVALID_KEY</code> before anything is written, and a key whose segment count or literal segments do not match passes untouched, so a schema constrains only the keys it describes.</p>
+<figure class="snippet"><div class="block-label">examples/45-key-schema.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:');
+
+db.defineKeySchema('user/:id/:field', { id: 'int', field: 'string' });
+db.defineKeySchema('order/:id', { id: /^ORD-\d+$/ });
+
+db.set('user/42/name', 'Ada');
+db.set('order/ORD-1001', { total: 20 });
+console.log('accepted', db.get('user/42/name'), JSON.stringify(db.get('order/ORD-1001')));
+
+try {
+  db.set('user/abc/name', 'Ada');
+} catch (error) {
+  console.log('refused', error.code, error.details.segment, error.details.pattern);
+}
+
+db.set('anything/at/all', true);
+console.log('a key that fits no schema passes', db.get('anything/at/all'));
+
+console.log('schemas', db.keySchemas().join(' '));
+console.log('removed', db.removeKeySchema('order/:id'), 'left', db.keySchemas().join(' '));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>accepted Ada {"total":20}
+refused QEED_INVALID_KEY id user/:id/:field
+a key that fits no schema passes true
+schemas user/:id/:field order/:id
+removed true left user/:id/:field</code></pre></figure>
+<dl class="kv">
+<dt>Limits</dt><dd>One type per segment: no optional segments and no alternatives. A declaration naming a segment the pattern does not contain, or a type that does not exist, is refused when you make it rather than ignored. Every write path enforces it, because the check runs at the top of the value check that <code>set</code>, <code>mset</code>, <code>bulkLoad</code>, <code>setIf</code>, <code>inc</code> and <code>import</code> all call.</dd>
+</dl>
+
+<h2 id="an-event-recorder">An event recorder</h2>
+<p><code>db.record({ max, types })</code> keeps the last events in a bounded in-memory buffer, so a handle that misbehaved can be inspected without writing listeners first. It taps the emitter alongside normal <code>on</code> listeners rather than replacing them.</p>
+<figure class="snippet"><div class="block-label">examples/46-event-recorder.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:');
+
+const recorder = db.record({ max: 5, types: ['set', 'delete'] });
+
+for (let index = 0; index &lt; 8; index += 1) db.set(`key${index}`, { index });
+db.delete('key0');
+
+console.log('kept', recorder.entries().length);
+console.log('types', recorder.entries().map((entry) =&gt; entry.type).join(','));
+console.log('counts', JSON.stringify(recorder.counts()));
+console.log('oldest kept', recorder.entries()[0].payload.key);
+
+recorder.clear();
+console.log('after clear', recorder.entries().length, JSON.stringify(recorder.counts()));
+
+db.set('key9', { index: 9 });
+console.log('still attached', recorder.entries().length);
+
+recorder.stop();
+db.set('key10', { index: 10 });
+console.log('after stop', recorder.entries().length);
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>kept 5
+types set,set,set,set,delete
+counts {"set":8,"delete":1}
+oldest kept key4
+after clear 0 {}
+still attached 1
+after stop 1</code></pre></figure>
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ startedAt, entries(), counts(), clear(), stop() }</code>.</dd>
+<dt>Limits</dt><dd>The buffer lives in the process: it does not survive a restart and does not see events another process wrote. <code>stop()</code> detaches the tap and leaves the entries already kept readable.</dd>
+</dl>
+
+<h2 id="where-these-are-documented">Where these are documented</h2>
+<p>The API reference carries each signature with its throws; the <a href="query-builder.html">Query Builder</a> page covers groups, prepared queries and the hook in context; the <a href="configuration.html">Configuration</a> page has <code>maxFileBytes</code> and <code>onQuery</code> beside the other options. The library's README runs its own snippets in its test suite, so the examples on this page and the ones there are both executed.</p>
+
+    </article>
+    
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

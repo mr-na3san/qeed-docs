@@ -1,0 +1,7 @@
+kept 5
+types set,set,set,set,delete
+counts {"set":8,"delete":1}
+oldest kept key4
+after clear 0 {}
+still attached 1
+after stop 1

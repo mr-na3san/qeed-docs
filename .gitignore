@@ -1,0 +1,5 @@
+node_modules/
+*.log
+search.qeed
+search.qeed-shm
+search.qeed-wal

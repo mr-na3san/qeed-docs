@@ -1,0 +1,8 @@
+stored: 4 memories, 4 vectors
+hit: the deploy key rotates every friday at 09:00 | score 0.13887 | lexical 0.0495 | semantic 0.0167
+hit: lunch with Sam on Tuesday about the Cairo office | score 0.03794 | lexical 0.0164 | semantic 0.0161
+sources: {"lexical":5,"semantic":3}
+reranked first hit: the office wifi password is on the fridge
+after capacity: three, two
+prune: {"expired":0,"evicted":0,"kept":2}
+external recall: 1

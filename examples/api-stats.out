@@ -1,0 +1,10 @@
+whole database: {"keys":2,"bytes":18,"expired":0,"oldestAt":"object","newestAt":"object","schemaVersion":3,"inMemory":false}
+namespaces: [{"namespace":"default","keys":1},{"namespace":"other","keys":1}]
+scoped: 1 key in "other"
+cache: {"enabled":true,"entries":2,"bytes":160,"maxEntries":1000,"maxBytes":0,"hits":2,"misses":1,"hitRate":0.6667,"namespaces":{"default":{"hits":2,"misses":1,"hitRate":0.6667},"other":{"hits":0,"misses":0,"hitRate":0}}}
+counters: {"cache.misses":3,"set":2,"cache.hits":2,"get":2,"hit":2,"miss":1}
+timings present: true
+uptime is a number: true
+optimize -> true
+vacuum -> true
+data survives both -> {"hello":"world"}

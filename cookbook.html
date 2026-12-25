@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookbook · Qeed</title>
+<meta name="description" content="Recipes with runnable examples: counters, cache-aside, sessions, fixtures, a test setup, locks, backups and export.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cookbook">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link is-current" href="cookbook.html" aria-current="page">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Cookbook</h1>
+<p class="lead">Recipes for the jobs people actually use Qeed for. Each one is a complete, runnable example: the code on this page is the file in <code>examples/</code>, and its output is captured from a real run.</p>
+
+<h2 id="a-counter-that-survives-a-crash">A counter that survives a crash</h2>
+<p>Counters are values, so they live in the same transaction as everything else. <code>inc</code> is atomic per key, and a process that dies mid-batch leaves the count where the last committed transaction put it.</p>
+<figure class="snippet"><div class="block-label">examples/06-counters-lists.js</div><pre class="code" data-lang="js"><code>'use strict';
+// inc, dec, push and pull, and the numbers they return.
+const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+console.log('inc on a missing key:', db.inc('visits'));
+console.log('inc by 5:', db.inc('visits', 5));
+console.log('dec by 2:', db.dec('visits', 2));
+console.log('inc by -10:', db.inc('visits', -10));
+console.log('stored value:', db.get('visits'));
+
+db.set('temp', 0, { ttl: 60000 });
+db.inc('temp');
+console.log('inc keeps the existing expiry:', db.query().where('key', 'temp').select('expiresAt').get()[0].expiresAt !== null);
+
+db.set('queue', ['job-1']);
+console.log('push one:', db.push('queue', 'job-2'));
+console.log('push several:', db.push('queue', ['job-3', 'job-4']));
+console.log('queue:', JSON.stringify(db.get('queue')));
+console.log('pull by value:', db.pull('queue', 'job-2'));
+console.log('pull by predicate:', db.pull('queue', (item) =&gt; item.endsWith('4')));
+console.log('queue now:', JSON.stringify(db.get('queue')));
+console.log('pull on a missing key:', db.pull('nothing', 1));
+
+db.set('objects', [{ id: 1 }, { id: 2 }, { id: 1 }]);
+console.log('pull compares objects deeply:', db.pull('objects', { id: 1 }), JSON.stringify(db.get('objects')));
+
+for (const [label, fn] of [
+  ['inc on a string', () =&gt; { db.set('s', 'x'); db.inc('s'); }],
+  ['push on an object', () =&gt; { db.set('o', {}); db.push('o', 1); }],
+  ['pull on an object', () =&gt; { db.set('o2', {}); db.pull('o2', 1); }],
+  ['inc past the safe range', () =&gt; { db.set('big', Number.MAX_SAFE_INTEGER); db.inc('big'); }],
+  ['inc with a non-number amount', () =&gt; db.inc('visits', 'two')]
+]) {
+  try {
+    fn();
+    console.log(label, '-&gt; no error');
+  } catch (error) {
+    console.log(label, '-&gt;', error.code + ':', error.message);
+  }
+}
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>inc on a missing key: 1
+inc by 5: 6
+dec by 2: 4
+inc by -10: -6
+stored value: -6
+inc keeps the existing expiry: true
+push one: 2
+push several: 4
+queue: ["job-1","job-2","job-3","job-4"]
+pull by value: 3
+pull by predicate: 2
+queue now: ["job-1","job-3"]
+pull on a missing key: 0
+pull compares objects deeply: 1 [{"id":2}]
+inc on a string -&gt; QEED_INVALID_VALUE: inc requires the existing value to be a number
+push on an object -&gt; QEED_INVALID_VALUE: push requires the existing value to be an array
+pull on an object -&gt; QEED_INVALID_VALUE: pull requires the existing value to be an array
+inc past the safe range -&gt; QEED_INVALID_VALUE: inc result is outside the safe integer range
+inc with a non-number amount -&gt; QEED_INVALID_VALUE: inc amount must be a finite number</code></pre></figure>
+
+<h2 id="cache-an-expensive-result">Cache an expensive result</h2>
+<p>Read, miss, compute, write with a ttl. The cache is the database, so the cached values are shared by every process that opens the file and they disappear when the ttl does, with no separate cache server to run. The read cache in front of them is per process; this recipe does not depend on it.</p>
+<figure class="snippet"><div class="block-label">examples/47-cache-aside.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:', { namespace: 'cache' });
+const calls = [];
+
+function expensive(id) {
+  calls.push(id);
+  return { id, answer: id * 2 };
+}
+
+function cached(id, ttl) {
+  const hit = db.get(`report:${id}`);
+  if (hit !== undefined) return hit;
+  const value = expensive(id);
+  db.set(`report:${id}`, value, { ttl });
+  return value;
+}
+
+console.log('first', JSON.stringify(cached(7, 60_000)));
+console.log('second', JSON.stringify(cached(7, 60_000)));
+console.log('computed', calls.length, 'times for two reads');
+console.log('keys in the cache', db.keys().length);
+
+db.delete('report:7');
+console.log('after invalidating', JSON.stringify(cached(7, 60_000)), 'computed', calls.length, 'times');
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>first {"id":7,"answer":14}
+second {"id":7,"answer":14}
+computed 1 times for two reads
+keys in the cache 1
+after invalidating {"id":7,"answer":14} computed 2 times</code></pre></figure>
+
+<h2 id="sessions-with-an-expiry">Sessions with an expiry</h2>
+<p>A session is a value with a ttl and a <code>meta</code> owner, which is enough to list live sessions by prefix, find them by owner through a meta index, and end one securely.</p>
+<figure class="snippet"><div class="block-label">examples/48-sessions.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:', { namespace: 'sessions' });
+const THIRTY_MINUTES = 30 * 60_000;
+
+function startSession(user, id) {
+  db.set(`session:${id}`, { user, seenAt: Date.now() }, { ttl: THIRTY_MINUTES, meta: { user } });
+  return id;
+}
+
+function touch(id) {
+  const session = db.get(`session:${id}`);
+  if (session === undefined) return null;
+  db.set(`session:${id}`, { ...session, seenAt: Date.now() }, { ttl: THIRTY_MINUTES, meta: { user: session.user } });
+  return session.user;
+}
+
+function endSession(id) {
+  return db.delete(`session:${id}`, { secure: true });
+}
+
+startSession('ada', 'abc');
+startSession('grace', 'def');
+console.log('touch', touch('abc'));
+console.log('live sessions', db.keys({ prefix: 'session:' }).length);
+console.log('ended', endSession('abc'), 'again', endSession('abc'));
+console.log('live sessions now', db.keys({ prefix: 'session:' }).length);
+console.log('a session that is gone', touch('abc'));
+console.log('meta index sees the owner', db.query().whereMeta('user', 'eq', 'grace').count());
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>touch ada
+live sessions 2
+ended true again false
+live sessions now 1
+a session that is gone null
+meta index sees the owner 1</code></pre></figure>
+
+<h2 id="seed-fixtures-at-startup">Seed fixtures at startup</h2>
+<p>One call fills several namespaces, and running it again with <code>overwrite: false</code> changes nothing, which is what makes it safe on every boot.</p>
+<figure class="snippet"><div class="block-label">examples/49-seed-fixtures.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:');
+
+const fixtures = {
+  users: {
+    ada: { name: 'Ada', role: 'admin' },
+    grace: { name: 'Grace', role: 'engineer' }
+  },
+  flags: {
+    'checkout-v2': { enabled: false, rollout: 0 },
+    'search-rerank': { enabled: true, rollout: 50 }
+  }
+};
+
+const first = db.seed(fixtures);
+console.log('seeded', first.count, 'rows into', first.namespaces.join(', '));
+
+const second = db.seed(fixtures, { overwrite: false });
+console.log('second run wrote', second.count, 'and skipped', second.skipped);
+
+db.seed({ flags: { 'checkout-v2': { enabled: true, rollout: 25 } } });
+console.log('a flag can be changed on its own', JSON.stringify(db.get('checkout-v2', { namespace: 'flags' })));
+
+console.log('users', db.keys({ namespace: 'users' }).join(','));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>seeded 4 rows into users, flags
+second run wrote 0 and skipped 4
+a flag can be changed on its own {"enabled":true,"rollout":25}
+users ada,grace</code></pre></figure>
+
+<h2 id="a-test-setup-that-proves-it-only-reads">A test setup that proves it only reads</h2>
+<p>An in-memory database, fixtures seeded once, and <code>assertNoWrite</code> around the code path you believe is read-only. If a helper quietly writes, the test says so instead of passing.</p>
+<figure class="snippet"><div class="block-label">examples/50-test-setup.js</div><pre class="code" data-lang="js"><code>const Qeed = require('@na3san/qeed');
+
+function freshDatabase() {
+  const db = new Qeed(':memory:');
+  db.seed({
+    users: { ada: { name: 'Ada', team: 'core' }, grace: { name: 'Grace', team: 'design' } },
+    config: { theme: 'dark' }
+  });
+  return db;
+}
+
+const db = freshDatabase();
+
+const readOnlyPath = db.assertNoWrite(() =&gt; db.query().whereMeta('user', 'eq', 'grace').count());
+console.log('reading writes nothing', readOnlyPath &gt;= 0);
+
+try {
+  db.assertNoWrite(() =&gt; db.set('surprise', 1));
+} catch (error) {
+  console.log('a write is caught', error.code, error.details.writes[0].type);
+}
+
+console.log('fixtures are there', db.get('ada', { namespace: 'users' }).name, db.get('theme', { namespace: 'config' }));
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>reading writes nothing true
+a write is caught QEED_UNEXPECTED_WRITE set
+fixtures are there Ada dark</code></pre></figure>
+
+<h2 id="keep-two-processes-off-the-same-key">Keep two processes off the same key</h2>
+<p>A lock is a row with a ttl and a token, so the second process finds it held rather than writing over the first. <code>acquireLock</code> returns a handle you release when the work is done.</p>
+<figure class="snippet"><div class="block-label">examples/22-multiprocess.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Two processes, one file: since 0.2.0 a read-modify-write holds the write lock for
+// its whole span, so counters add up instead of overwriting each other.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-mp-'));
+const file = path.join(dir, 'shared.sqlite');
+
+const child = (mode) =&gt; `
+  const Qeed = require('@na3san/qeed');
+  const db = new Qeed(${JSON.stringify(file)}, { sweeperInterval: 0, busyTimeout: 10000 });
+  for (let i = 0; i &lt; 200; i += 1) {
+    if (${JSON.stringify(mode)} === 'loose') db.inc('counter');
+    else db.transaction(() =&gt; db.inc('counter'));
+  }
+  db.close();
+`;
+
+const run = (mode) =&gt; {
+  const writer = new Qeed(file, { sweeperInterval: 0 });
+  writer.set('counter', 0);
+  writer.close();
+  const started = Date.now();
+  const kids = [0, 1].map(() =&gt; new Promise((resolve, reject) =&gt; {
+    const p = spawn(process.execPath, ['-e', child(mode)], { cwd: __dirname });
+    p.on('exit', (code) =&gt; (code === 0 ? resolve() : reject(new Error('child exited ' + code))));
+  }));
+  return Promise.all(kids).then(() =&gt; {
+    const check = new Qeed(file, { sweeperInterval: 0 });
+    const value = check.get('counter');
+    check.close();
+    return { value, ms: Date.now() - started };
+  });
+};
+
+run('loose').then((loose) =&gt; {
+  console.log('200 + 200 bare inc() calls -&gt; counter =', loose.value, 'in', loose.ms, 'ms');
+  return run('transactional').then((tx) =&gt; {
+    console.log('200 + 200 inc() inside transaction() -&gt; counter =', tx.value, 'in', tx.ms, 'ms');
+    console.log('expected value in both runs:', 400);
+    const reader = new Qeed(file, { readonly: true, sweeperInterval: 0 });
+    console.log('a reader in a third process sees:', reader.get('counter'));
+    reader.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+}).catch((error) =&gt; {
+  console.log('failed:', error.message);
+  fs.rmSync(dir, { recursive: true, force: true });
+});</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 218 ms
+200 + 200 inc() inside transaction() -&gt; counter = 400 in 229 ms
+expected value in both runs: 400
+a reader in a third process sees: 400</code></pre></figure>
+
+<h2 id="back-up-before-you-migrate">Back up before you migrate</h2>
+<p>Take a verified copy, then change the data. <code>backup</code> opens the copy and runs the integrity check before it reports success, so a backup that says it worked is a backup that can be opened.</p>
+<figure class="snippet"><div class="block-label">examples/15-backup-restore.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Backup is a verified copy; restore swaps the file back in.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-backup-'));
+const file = path.join(dir, 'app.sqlite');
+const db = new Qeed(file, { sweeperInterval: 0 });
+
+for (let i = 0; i &lt; 500; i += 1) db.set(`row:${i}`, { i });
+console.log('rows before backup:', db.stats().keys);
+
+const report = db.backup(path.join(dir, 'backups', 'app-01.sqlite'));
+console.log('backup report:', JSON.stringify({
+  verified: report.verified, schemaVersion: report.schemaVersion, bytes: report.size
+}));
+
+try {
+  db.backup(report.path);
+} catch (error) {
+  console.log('backup over an existing file:', error.code + ':', error.message);
+}
+console.log('overwrite works:', db.backup(report.path, { overwrite: true }).verified);
+
+db.clear();
+console.log('rows after clear:', db.stats().keys);
+
+const restored = db.restore(report.path);
+console.log('restore report:', JSON.stringify({ verified: restored.verified, bytes: restored.size }));
+console.log('rows after restore:', db.stats().keys);
+console.log('sample row after restore:', JSON.stringify(db.get('row:250')));
+console.log('handle is still open and writable:', db.set('after', 'restore').created);
+
+const memory = new Qeed(':memory:');
+for (const [label, fn] of [
+  ['backup of :memory:', () =&gt; memory.backup(path.join(dir, 'x.sqlite'))],
+  ['restore of :memory:', () =&gt; memory.restore(report.path)]
+]) {
+  try {
+    fn();
+  } catch (error) {
+    console.log(label, '-&gt;', error.code + ':', error.message);
+  }
+}
+memory.close();
+
+fs.writeFileSync(path.join(dir, 'garbage.sqlite'), 'this is not sqlite');
+try {
+  db.restore(path.join(dir, 'garbage.sqlite'));
+} catch (error) {
+  console.log('restore from a non-database:', error.code + ':', error.message);
+}
+console.log('database still readable after a failed restore:', db.stats().keys);
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>rows before backup: 500
+backup report: {"verified":true,"schemaVersion":3,"bytes":122880}
+backup over an existing file: QEED_BACKUP: Backup destination already exists
+overwrite works: true
+rows after clear: 0
+restore report: {"verified":true,"bytes":122880}
+rows after restore: 500
+sample row after restore: {"i":250}
+handle is still open and writable: true
+backup of :memory: -&gt; QEED_BACKUP: In-memory databases cannot be backed up to a file
+restore of :memory: -&gt; QEED_BACKUP: In-memory databases cannot be restored from a file
+restore from a non-database: QEED_BACKUP: Backup could not be opened or verified
+database still readable after a failed restore: 501</code></pre></figure>
+
+<h2 id="hand-a-database-to-another-machine">Hand a database to another machine</h2>
+<p>Export writes NDJSON with a checksum footer; import verifies it and refuses a file that was truncated or edited on the way.</p>
+<figure class="snippet"><div class="block-label">examples/16-export-import.js</div><pre class="code" data-lang="js"><code>'use strict';
+// NDJSON export and import, with namespaces, prefixes and a rollback on bad input.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-dump-'));
+const dump = path.join(dir, 'dump.ndjson');
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+db.set('user:1', { name: 'Ada' });
+db.set('user:2', { name: 'Grace' });
+db.set('blob', Buffer.from('binary payload'));
+db.set('other', 1, { namespace: 'reports' });
+
+const exported = db.export(dump);
+console.log('export:', JSON.stringify({ count: exported.count, bytes: exported.bytes &gt; 0 }));
+console.log('lines in the file:', fs.readFileSync(dump, 'utf8').trim().split('\n').length);
+console.log('first line:', fs.readFileSync(dump, 'utf8').split('\n')[0]);
+
+const target = new Qeed(':memory:', { sweeperInterval: 0 });
+console.log('import:', JSON.stringify(target.import(dump)));
+console.log('imported binary survives:', Buffer.isBuffer(target.get('blob')), target.get('blob').toString());
+console.log('imported other namespace:', target.get('other', { namespace: 'reports' }));
+
+console.log('import again with overwrite false:', JSON.stringify(target.import(dump, { overwrite: false })));
+console.log('import into a forced namespace:', JSON.stringify(target.import(dump, { namespace: 'archive' })));
+console.log('archive keys:', target.keys({ namespace: 'archive' }).length);
+
+const filtered = path.join(dir, 'users.ndjson');
+const onlyUsers = db.export(filtered, { namespace: 'default', prefix: 'user:' });
+console.log('prefix export count:', onlyUsers.count);
+
+const broken = path.join(dir, 'broken.ndjson');
+fs.writeFileSync(broken, '{"namespace":"default","key":"ok","type":"json","value":1}\n{"namespace":"default","key":\n');
+const before = target.stats().keys;
+try {
+  target.import(broken);
+} catch (error) {
+  console.log('bad line:', error.code + ':', error.message);
+}
+console.log('whole import rolled back:', target.stats().keys === before);
+console.log('the good line did not land:', target.has('ok') === false);
+
+db.close();
+target.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>export: {"count":4,"bytes":true}
+lines in the file: 5
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798240448763,"updatedAt":1798240448763}
+import: {"count":4,"skipped":0,"verified":true,"durationMs":1}
+imported binary survives: true binary payload
+imported other namespace: 1
+import again with overwrite false: {"count":0,"skipped":4,"verified":true,"durationMs":1}
+import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":0}
+archive keys: 4
+prefix export count: 2
+bad line: QEED_VALIDATION: Import line 2 is not valid JSON
+whole import rolled back: true
+the good line did not land: true</code></pre></figure>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="adapters.html"><span class="pager-dir">Previous</span><span class="pager-title">Adapters</span></a><a class="pager-link next" href="api.html"><span class="pager-dir">Next</span><span class="pager-title">API Reference</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

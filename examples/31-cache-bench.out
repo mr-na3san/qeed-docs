@@ -1,0 +1,4 @@
+hot keys, cache on (1000)       200000 reads    356.7 ms    560692 reads/s  hitRate 0.9975  sum 49900000
+hot keys, cache off             200000 reads   1149.4 ms    174003 reads/s  hitRate      0  sum 49900000
+cold keys, cache on (1000)       50000 reads    316.8 ms    157837 reads/s  hitRate 0.0196  sum 1249975000
+cold keys, cache off             50000 reads    265.2 ms    188517 reads/s  hitRate      0  sum 1249975000

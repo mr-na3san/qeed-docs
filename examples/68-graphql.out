@@ -1,0 +1,10 @@
+set: {"key":"user:1","value":{"id":1,"name":"ada"}}
+get: {"id":1,"name":"ada"}
+a missing key answers null: null
+list: [{"key":"user:1","value":{"id":1,"name":"ada"}},{"key":"user:2","value":{"id":2,"name":"grace"}}]
+count: 2
+the context namespace wins: in another namespace
+and the default namespace is untouched: {"id":1,"name":"ada"}
+delete: true again: false
+a missing argument throws: QEED_VALIDATION
+an out of range limit throws: QEED_VALIDATION

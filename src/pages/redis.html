@@ -1,0 +1,38 @@
+<h1>Redis-Style Facade</h1>
+<p class="lead">The commands you already know, over the store you already have, with the answers Redis gives: a string <code>OK</code>, an integer count, <code>null</code> for a missing key, and TTLs in seconds.</p>
+
+<h2>Overview</h2>
+<p>The facade is a subpath and holds no state of its own. It reads and writes one namespace of the store:</p>
+<pre class="code" data-lang="js"><code>const { createRedisFacade } = require('@na3san/qeed/redis');
+const r = createRedisFacade(db, { namespace: 'cache' });</code></pre>
+<p>It is a facade, not a server. There is no wire protocol, no <code>RESP</code>, and it is not a drop-in replacement for a redis client. What it is: the small set of commands that a cache, a session store or a rate limiter actually uses, spelled the way Redis spells them.</p>
+
+<h2>Walking through it</h2>
+{{code:examples/67-redis-facade.js|examples/67-redis-facade.js}}
+{{out:examples/67-redis-facade.out|Real output}}
+
+<h2>The commands</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Command</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td><code>get</code>, <code>mget</code></td><td>The value, or <code>null</code> when the key is not there.</td></tr>
+    <tr><td><code>set</code>, <code>setex</code>, <code>mset</code></td><td><code>'OK'</code>. A third argument to <code>set</code> is a TTL in seconds.</td></tr>
+    <tr><td><code>del</code></td><td>How many keys it removed.</td></tr>
+    <tr><td><code>exists</code></td><td>How many of the keys are there.</td></tr>
+    <tr><td><code>incr</code>, <code>decr</code>, <code>incrby</code>, <code>decrby</code></td><td>The new value. A missing key starts at zero, and a key that does not hold a number is refused.</td></tr>
+    <tr><td><code>expire</code>, <code>persist</code></td><td><code>1</code> when it changed something, <code>0</code> when the key was not there.</td></tr>
+    <tr><td><code>ttl</code></td><td>Seconds left, <code>-1</code> for a key with no expiry, <code>-2</code> for a key that is not there.</td></tr>
+    <tr><td><code>keys</code>, <code>scan</code></td><td>Keys, or a page of them with the next cursor. <code>scan</code> takes <code>{ count, pattern }</code>.</td></tr>
+    <tr><td><code>dbsize</code>, <code>flushdb</code></td><td>How many keys this namespace holds, and how many <code>flushdb</code> removed.</td></tr>
+    <tr><td><code>ping</code></td><td><code>'PONG'</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Where it differs from Redis</h2>
+<ul>
+  <li><strong>Values are not strings.</strong> A value goes in and comes out as the object you stored, because the store encodes it. There is no <code>GETSET</code> and no string protocol to speak.</li>
+  <li><strong>TTLs are seconds at the facade, milliseconds underneath.</strong> The conversion is the facade's whole job, so a <code>ttl</code> call answers what a Redis client would.</li>
+  <li><strong>One namespace, not sixteen databases.</strong> <code>flushdb</code> empties the facade's namespace and nothing else, which is safer than Redis' <code>FLUSHDB</code> and worth knowing before you call it.</li>
+</ul>

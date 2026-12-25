@@ -1,0 +1,103 @@
+<h1>Job Queue</h1>
+<p class="lead">A durable queue that lives in the same file as the data it changes, so a job and its side effects commit together. Priorities, delays, expiring leases, backoff and cron, with no extra dependency and no second process to run.</p>
+
+<h2>Why it exists</h2>
+<p>The usual reason to reach for a queue is that something slow or unreliable has to happen outside the request that triggered it: sending mail, calling a flaky API, resizing an image. Putting that in a separate service means two systems that can disagree, and a window where the database changed but the job never ran.</p>
+<p>Qeed's queue is a set of rows in the same SQLite file. A job that is written in the same transaction as the change it describes cannot be lost, and a job that runs cannot see a half-committed world. The trade is the one Qeed already makes: one writer at a time, synchronous, embedded.</p>
+
+<h2>Adding work</h2>
+<pre class="code" data-lang="js"><code>const queue = db.queue('email', { lease: 60_000 });
+
+queue.add({ to: 'ada@example.com', subject: 'Welcome' });
+queue.add({ to: 'grace@example.com' }, { priority: 10 });        // jumps the line
+queue.add({ to: 'linus@example.com' }, { delay: 5 * 60_000 });   // due in five minutes
+queue.add({ to: 'ken@example.com' }, { maxAttempts: 3, ttl: 86_400_000 });</code></pre>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>delay</code></td><td><code>0</code></td><td>Milliseconds before the job is due.</td></tr>
+<tr><td><code>priority</code></td><td><code>0</code></td><td>Higher runs first. Ties run in the order they were added.</td></tr>
+<tr><td><code>maxAttempts</code></td><td><code>5</code></td><td>Attempts before the job is marked <code>failed</code>.</td></tr>
+<tr><td><code>id</code></td><td>generated</td><td>Your own id, which makes <code>add</code> idempotent when you can derive one.</td></tr>
+<tr><td><code>ttl</code></td><td>none</td><td>Expiry for the job row itself.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Claiming and completing</h2>
+<p>A worker claims one job at a time. Claiming is a transaction, so two processes, or two threads, never take the same job.</p>
+<pre class="code" data-lang="js"><code>const job = queue.claim({ worker: 'mailer-1' });
+if (job === null) {
+  // nothing is due
+} else {
+  try {
+    send(job.payload);
+    queue.complete(job.id);
+  } catch (error) {
+    queue.fail(job.id, error);
+  }
+}</code></pre>
+<p>Or let the queue drive the loop. <code>process</code> claims until nothing is due, calls your handler, and completes or fails each job:</p>
+<pre class="code" data-lang="js"><code>queue.process((job) =&gt; send(job.payload), { max: 100 });
+// { done: 98, failed: 0, retried: 2 }</code></pre>
+<p>A job that just failed is left for the next drain, so a short backoff cannot burn every attempt of the same job in one run.</p>
+
+<h2>Leases, dead workers and retries</h2>
+<p>A claimed job carries a lease. If the process dies, the lease runs out and the next <code>claim</code> picks the job up again; the attempt count is not incremented for a reclaimed lease, so a crash loop does not silently consume the retry budget.</p>
+<pre class="code" data-lang="js"><code>const queue = db.queue('email', {
+  lease: 60_000,        // a claimed job stays claimed this long
+  backoff: 'exponential', // or 'fixed'
+  delay: 1_000,         // first retry after 1s
+  factor: 2,            // then 2s, 4s, 8s...
+  maxDelay: 60_000,
+  jitter: 0.2           // spread by +/- 20% so retries do not synchronise
+});</code></pre>
+<p><code>fail()</code> returns the job's new state: <code>{ state: 'pending', attempts, runAt }</code> when it will be retried, <code>{ state: 'failed', attempts, runAt: null }</code> when the attempts are spent. The last error is kept on the job, truncated to 2 KB.</p>
+
+<h2>Cron</h2>
+<p>A schedule is a row too. <code>tick()</code> turns due schedules into jobs and moves each schedule to its next matching minute.</p>
+<pre class="code" data-lang="js"><code>const schedule = queue.cron('0 3 * * *', { kind: 'nightly-report' });
+// { id: 'cron-1a2b3c4d5e6f', nextRunAt: 1797898800000 }
+
+setInterval(() =&gt; queue.tick(), 60_000).unref();
+
+queue.schedules();        // [{ id, expression, payload, nextRunAt }]
+queue.unschedule(schedule.id);</code></pre>
+<p>Expressions are the usual five fields: minute, hour, day of month, month, day of week. Each accepts <code>*</code>, a number, a range <code>1-5</code>, a list <code>1,3,5</code> and a step <code>*/15</code> or <code>0-30/10</code>. Next times are computed to the minute. An expression that can never match throws <code>QueueError</code> instead of silently never firing.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Expression</th><th>Means</th></tr></thead>
+<tbody>
+<tr><td><code>*/5 * * * *</code></td><td>every five minutes</td></tr>
+<tr><td><code>0 3 * * *</code></td><td>03:00 every day</td></tr>
+<tr><td><code>30 9 * * 1-5</code></td><td>09:30 Monday to Friday</td></tr>
+<tr><td><code>0 0 1 * *</code></td><td>midnight on the first of the month</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Inspecting and repairing</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Call</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>stats()</code></td><td><code>{ pending, active, failed, due, cron }</code></td></tr>
+<tr><td><code>list({ state, limit })</code></td><td>Jobs, in queue order. <code>state</code> must be one of <code>pending</code>, <code>active</code>, <code>done</code>, <code>failed</code> or <code>dead</code>; anything else is refused with <code>QEED_VALIDATION</code> rather than answered as an empty list.</td></tr>
+<tr><td><code>remove(id)</code></td><td><code>true</code> when the job was there</td></tr>
+<tr><td><code>retryFailed({ limit })</code></td><td>How many failed jobs were put back to pending with a fresh attempt count</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Several workers</h2>
+<p>Every claim is a transaction against the same file, so any number of processes can share one queue and each job still runs once. The test suite runs three child processes draining 40 jobs and checks that 40 distinct ids were claimed.</p>
+<p>What that does not buy you: throughput. Every claim takes the write lock, so a queue with thousands of jobs a second belongs in a real broker. A Qeed queue is the right size for background work that runs in the tens or hundreds per minute next to the data it touches.</p>
+
+<h2>What it is not</h2>
+<ul>
+  <li>No dashboard and no admin UI: <code>stats()</code> and <code>list()</code> are the interface, and the rows are ordinary Qeed keys you can query yourself.</li>
+  <li>No dead-letter table: a failed job stays in the queue as <code>failed</code> until you <code>retryFailed()</code> or <code>remove()</code> it.</li>
+  <li>No rate limits, no per-queue concurrency caps, no priorities across queues.</li>
+  <li>No delivery guarantee beyond the transaction: a job that was claimed and then crashed mid-handler runs again after its lease expires, so handlers should be idempotent.</li>
+</ul>

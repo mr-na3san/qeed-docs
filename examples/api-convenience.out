@@ -1,0 +1,18 @@
+rename -> true draft still there -> false
+renamed value -> {"title":"Notes"}
+copy -> true both -> true true
+rename onto a taken key -> QEED_EXISTS
+rename with overwrite -> true
+move to another namespace -> true here -> false
+there -> {"title":"Notes"}
+inspect -> {"key":"refuse","namespace":"app","type":"json","value":{"title":"Notes"},"meta":{"owner":"ada"},"hasTtl":true,"timestamps":true}
+touch -> true ttl now -> true
+persist -> true ttl now -> null
+deleteMany -> 2
+deletePrefix -> 1
+keys left -> ["backup","config","refuse"]
+setPath -> {"db":{"host":"localhost"}}
+setPath again -> {"db":{"host":"localhost","port":5432}}
+stored -> {"db":{"host":"localhost","port":5432}}
+swap -> true ["R","L"]
+forEach -> 1 ["settings"]

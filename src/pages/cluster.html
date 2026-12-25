@@ -1,0 +1,41 @@
+<h1>Consensus Clustering</h1>
+<p class="lead">One file, one writer at a time: a lease based leader, a fence for every term, and an append-only log the leader writes in the same transaction as the change. This coordinates the handles on a single Qeed file. It is not Raft, and it does not talk to another machine.</p>
+
+<h2>Why it exists</h2>
+<p>Several workers often share one Qeed file: a web process, a cron job, a background worker. Qeed's read-modify-write operations are already atomic across processes, but a multi-step decision ("if this job is unclaimed, claim it and charge it") is not, and two workers that both decide they are in charge will both write.</p>
+<p>A leader lease gives that decision one owner. The fence makes a stale owner harmless: once another node holds a newer term, the old node's writes are refused instead of applied late.</p>
+{{code:examples/34-cluster.js|examples/34-cluster.js}}
+{{out:examples/34-cluster.out|Real output}}
+
+<h2>The pieces</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>join</code> / <code>heartbeat</code> / <code>leave</code></td><td>Membership with an expiring lease per node. <code>members()</code> reports who is alive now.</td></tr>
+<tr><td><code>campaign</code></td><td>Takes leadership in a new term when no live lease is held. Returns <code>{ elected, term, fence, leader }</code>.</td></tr>
+<tr><td><code>renew</code> / <code>resign</code></td><td>Extends the lease while it is still yours, or gives it up so another node can take over immediately.</td></tr>
+<tr><td><code>write</code></td><td>Runs your callback as the leader and appends a numbered log entry in the same transaction. Refused with <code>QEED_NOT_LEADER</code> when this node does not hold the lease, or when the fence you pass is stale.</td></tr>
+<tr><td><code>log</code> / <code>lastIndex</code> / <code>exportLog</code></td><td>The append-only log: entries in index order, paged by <code>since</code> and <code>limit</code>.</td></tr>
+<tr><td><code>applyLog</code> / <code>appliedIndex</code></td><td>A follower consumes entries in order. A resend is skipped, a hole is refused with <code>QEED_CLUSTER</code>.</td></tr>
+<tr><td><code>status</code></td><td>Leader, term, fence, member counts and log length in one object, for a health check.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>What the fence protects</h2>
+<p>A term is monotonic and changes on every leadership change, so the term doubles as the fence. A node whose lease expired, and whose cluster has moved on, still believes it leads; if it writes, either the lease check or the fence check refuses it. A callback that throws leaves no log entry and burns no index, so the log stays dense.</p>
+
+<h2>What this does not do</h2>
+<p>The ceiling, plainly:</p>
+<ul>
+<li><strong>No transport.</strong> Nothing here sends a message to another machine. A follower reads <code>exportLog()</code> and applies it; how those bytes travel, and whether they arrive at all, is yours to arrange.</li>
+<li><strong>No quorum.</strong> One file is one copy of the truth, so there is nothing to vote on: no majority, no replicated log across machines, no election among hosts, no partition tolerance. A machine that cannot reach the file is simply not in the cluster.</li>
+<li><strong>Leases ride on the host clock.</strong> A lease that expires early or late is leadership that ends early or late. Clock skew between hosts sharing a network file will misbehave and nothing here detects it.</li>
+<li><strong>The file is still one writer.</strong> Leadership serialises the code that goes through <code>write()</code>; it does not make SQLite concurrent.</li>
+<li><strong>No compaction, snapshots or membership change protocol.</strong> The log grows forever, a slow follower is caught up by replaying it, and removing a node is <code>leave()</code> plus your own bookkeeping.</li>
+<li><strong>Not Raft.</strong> No randomised election timeouts, no log matching invariant across peers, no pre-vote, no persistent per-node vote state. If you need agreement across machines, run a real consensus system and use Qeed as local storage.</li>
+</ul>
+
+<h2>What is tested</h2>
+<p><code>test/cluster.test.js</code> covers a lone campaign, a refused second campaign, takeover after a lease expires, renew and its failure, leader-only writes, stale fences, log paging, follower catch-up, hole rejection, member expiry, resign, leave, two connections on one file agreeing on one leader, and survival across a reopen. <code>test/fuzz.test.js</code> adds 60 cases: leadership churn over four nodes checking that at most one node ever leads, that the fence never goes backwards and that the log has no holes, plus follower catch-up through duplicates and rejection of corrupted streams. <code>test/hostile.test.js</code> adds 49 attack cases: bad names, ids and leases, writes from a follower that must not reach the callback, stale fences, malformed log entries and prototype pollution through a log payload.</p>

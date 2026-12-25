@@ -1,0 +1,34 @@
+<h1>GraphQL Resolvers</h1>
+<p class="lead">A resolver map over the store, so a schema has something to resolve against without an ORM in between: a missing key answers <code>null</code>, and a bad argument throws so GraphQL reports a field error.</p>
+
+<h2>Overview</h2>
+<p>The helper is a subpath and adds no dependency:</p>
+<pre class="code" data-lang="js"><code>const { createResolvers } = require('@na3san/qeed/graphql');
+const resolvers = createResolvers(db, { namespace: 'app' });</code></pre>
+<p>The namespace can also come from the context, which is how a resolver map serves more than one tenant from one handle. <code>context.namespace</code> wins when it is there, and the option is the fallback.</p>
+
+<h2>Walking through it</h2>
+{{code:examples/68-graphql.js|examples/68-graphql.js}}
+{{out:examples/68-graphql.out|Real output}}
+
+<h2>The resolvers</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resolver</th><th>Arguments</th><th>Answers</th></tr></thead>
+  <tbody>
+    <tr><td><code>Query.get</code></td><td><code>{ key }</code></td><td>The value, or <code>null</code> when the key is not there.</td></tr>
+    <tr><td><code>Query.list</code></td><td><code>{ prefix?, limit? }</code></td><td>Keys and values, up to <code>limit</code> (100 by default, at most 1000).</td></tr>
+    <tr><td><code>Query.count</code></td><td><code>{ prefix? }</code></td><td>How many keys the prefix matches. A <code>prefix</code> that is not a string is refused with <code>QEED_VALIDATION</code> rather than counted as no filter.</td></tr>
+    <tr><td><code>Mutation.set</code></td><td><code>{ key, value }</code></td><td>What it stored. A missing value is refused rather than stored as undefined.</td></tr>
+    <tr><td><code>Mutation.delete</code></td><td><code>{ key }</code></td><td>Whether the key was there.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>What it does not do</h2>
+<ul>
+  <li><strong>No batching and no DataLoader.</strong> Each resolver reads what it was asked for. A synchronous store makes a per-field read cheap, but a resolver map that fans out is still a fan-out, so there is no half-built loader here pretending otherwise.</li>
+  <li><strong>No schema and no types.</strong> This is the resolver half only. Write the SDL yourself, or generate it from something else.</li>
+  <li><strong>No pagination cursors.</strong> <code>Query.list</code> takes a prefix and a limit. Cursors belong to a query layer, and this package has no query language by decision.</li>
+</ul>
+<p>A missing key answers <code>null</code> because that is what GraphQL means by absent. A bad argument throws <code>QEED_VALIDATION</code>, which GraphQL surfaces as a field error with a path, so a typo in a resolver call is visible rather than silently empty.</p>

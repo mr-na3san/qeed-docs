@@ -1,0 +1,33 @@
+<h1>Resource Routes</h1>
+<p class="lead">Four routes for one resource, described rather than bound to a framework: a handler takes <code>{ params, query, body }</code> and returns <code>{ status, body }</code>, so adapting it to Express, Fastify or a fetch handler is a few lines.</p>
+
+<h2>Overview</h2>
+<p>The generator is a subpath and depends on nothing:</p>
+<pre class="code" data-lang="js"><code>const { createRoutes } = require('@na3san/qeed/routes');
+const router = createRoutes(db, { resource: 'users', basePath: '/users' });</code></pre>
+<p>It answers one question: what are the routes for this collection, and what does each one do with a request. It does not start a server, and it does not know what a framework is.</p>
+
+<h2>Walking through it</h2>
+{{code:examples/69-routes.js|examples/69-routes.js}}
+{{out:examples/69-routes.out|Real output}}
+
+<h2>The routes</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Route</th><th>Answers</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /users</code></td><td>200 with <code>{ items }</code>, filtered by <code>?prefix=</code> and capped by <code>?limit=</code> (100 by default, at most 1000).</td></tr>
+    <tr><td><code>GET /users/:key</code></td><td>200 with <code>{ key, value }</code>, or 404.</td></tr>
+    <tr><td><code>PUT /users/:key</code></td><td>201 the first time, 200 when it replaces, 400 when there is no body.</td></tr>
+    <tr><td><code>DELETE /users/:key</code></td><td>204, or 404 when the key was not there.</td></tr>
+  </tbody>
+</table>
+</div>
+<p><code>match(method, path)</code> returns the handler, the path parameters and the route it matched, or <code>null</code> when nothing does. A handler treats a <code>null</code> request like <code>{}</code>, so a caller with nothing to pass does not get a <code>TypeError</code>. A query string is ignored by the match, so the caller passes it in as <code>query</code>.</p>
+
+<h2>What it does not do</h2>
+<ul>
+  <li><strong>No server and no middleware.</strong> There is no listening socket, no body parsing and no auth. A handler receives a body that the caller already parsed.</li>
+  <li><strong>No nested resources or relations.</strong> One resource, one collection of keys. Relations between keys are a different row in this project and are not a router's job.</li>
+  <li><strong>No framework adapter in the package.</strong> The shape is deliberately plain so an adapter is a dozen lines in your codebase, where its error conventions belong.</li>
+</ul>

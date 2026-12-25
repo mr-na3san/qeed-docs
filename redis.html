@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis-Style Facade · Qeed</title>
+<meta name="description" content="The Redis commands a cache or a session store actually uses, over a namespace, with the answers Redis gives.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="redis">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link is-current" href="redis.html" aria-current="page">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Redis-Style Facade</h1>
+<p class="lead">The commands you already know, over the store you already have, with the answers Redis gives: a string <code>OK</code>, an integer count, <code>null</code> for a missing key, and TTLs in seconds.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The facade is a subpath and holds no state of its own. It reads and writes one namespace of the store:</p>
+<pre class="code" data-lang="js"><code>const { createRedisFacade } = require('@na3san/qeed/redis');
+const r = createRedisFacade(db, { namespace: 'cache' });</code></pre>
+<p>It is a facade, not a server. There is no wire protocol, no <code>RESP</code>, and it is not a drop-in replacement for a redis client. What it is: the small set of commands that a cache, a session store or a rate limiter actually uses, spelled the way Redis spells them.</p>
+
+<h2 id="walking-through-it">Walking through it</h2>
+<figure class="snippet"><div class="block-label">examples/67-redis-facade.js</div><pre class="code" data-lang="js"><code>'use strict';
+// A Redis-style facade: the same commands and the same answers, over the store.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+const { createRedisFacade } = require('@na3san/qeed/redis');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-redis-'));
+const db = new Qeed(path.join(dir, 'app.sqlite'));
+const r = createRedisFacade(db, { namespace: 'cache' });
+
+console.log('ping:', r.ping());
+console.log('set:', r.set('visits', 1), 'get:', r.get('visits'), 'missing:', r.get('nothing'));
+console.log('incr:', r.incr('visits'), 'incrby 10:', r.incrby('visits', 10), 'decr:', r.decr('visits'));
+console.log('exists:', r.exists('visits', 'nothing'), 'del:', r.del('visits'), 'del again:', r.del('visits'));
+
+r.mset({ 'user:1': 'ada', 'user:2': 'grace' });
+console.log('mget:', JSON.stringify(r.mget('user:1', 'user:2', 'user:3')));
+console.log('keys:', r.keys('user:*').join(', '));
+
+r.set('session', { token: 'abc' }, 60);
+console.log('ttl of a key set with 60 seconds:', r.ttl('session'));
+console.log('ttl of a key without one:', r.ttl('user:1'), 'of a missing key:', r.ttl('nothing'));
+console.log('expire:', r.expire('user:1', 30), 'ttl now:', r.ttl('user:1'), 'persist:', r.persist('user:1'), 'ttl:', r.ttl('user:1'));
+
+const [cursor, page] = r.scan(0, { count: 2 });
+console.log('first page:', page.join(', '), 'cursor:', cursor);
+console.log('dbsize:', r.dbsize(), 'flushdb removed:', r.flushdb(), 'dbsize now:', r.dbsize());
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>ping: PONG
+set: OK get: 1 missing: null
+incr: 2 incrby 10: 12 decr: 11
+exists: 1 del: 1 del again: 0
+mget: ["ada","grace",null]
+keys: user:1, user:2
+ttl of a key set with 60 seconds: 60
+ttl of a key without one: -1 of a missing key: -2
+expire: 1 ttl now: 30 persist: 1 ttl: -1
+first page: session, user:1 cursor: 2
+dbsize: 3 flushdb removed: 3 dbsize now: 0</code></pre></figure>
+
+<h2 id="the-commands">The commands</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Command</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td><code>get</code>, <code>mget</code></td><td>The value, or <code>null</code> when the key is not there.</td></tr>
+    <tr><td><code>set</code>, <code>setex</code>, <code>mset</code></td><td><code>'OK'</code>. A third argument to <code>set</code> is a TTL in seconds.</td></tr>
+    <tr><td><code>del</code></td><td>How many keys it removed.</td></tr>
+    <tr><td><code>exists</code></td><td>How many of the keys are there.</td></tr>
+    <tr><td><code>incr</code>, <code>decr</code>, <code>incrby</code>, <code>decrby</code></td><td>The new value. A missing key starts at zero, and a key that does not hold a number is refused.</td></tr>
+    <tr><td><code>expire</code>, <code>persist</code></td><td><code>1</code> when it changed something, <code>0</code> when the key was not there.</td></tr>
+    <tr><td><code>ttl</code></td><td>Seconds left, <code>-1</code> for a key with no expiry, <code>-2</code> for a key that is not there.</td></tr>
+    <tr><td><code>keys</code>, <code>scan</code></td><td>Keys, or a page of them with the next cursor. <code>scan</code> takes <code>{ count, pattern }</code>.</td></tr>
+    <tr><td><code>dbsize</code>, <code>flushdb</code></td><td>How many keys this namespace holds, and how many <code>flushdb</code> removed.</td></tr>
+    <tr><td><code>ping</code></td><td><code>'PONG'</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="where-it-differs-from-redis">Where it differs from Redis</h2>
+<ul>
+  <li><strong>Values are not strings.</strong> A value goes in and comes out as the object you stored, because the store encodes it. There is no <code>GETSET</code> and no string protocol to speak.</li>
+  <li><strong>TTLs are seconds at the facade, milliseconds underneath.</strong> The conversion is the facade's whole job, so a <code>ttl</code> call answers what a Redis client would.</li>
+  <li><strong>One namespace, not sixteen databases.</strong> <code>flushdb</code> empties the facade's namespace and nothing else, which is safer than Redis' <code>FLUSHDB</code> and worth knowing before you call it.</li>
+</ul>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="flags.html"><span class="pager-dir">Previous</span><span class="pager-title">Feature Flags</span></a><a class="pager-link next" href="graphql.html"><span class="pager-dir">Next</span><span class="pager-title">GraphQL Resolvers</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

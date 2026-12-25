@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Memory · Qeed</title>
+<meta name="description" content="Text plus a vector, recalled by words and by meaning in one query, reranked, and forgotten on a policy. The embedder is yours.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="memory">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link is-current" href="memory.html" aria-current="page">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Agent Memory</h1>
+<p class="lead">A memory an agent writes to and recalls from: text stored with a vector, one query that searches by words and by vector together, a reranking step, and a policy for what is forgotten. Nothing here calls a vendor; the embedder is yours to plug in.</p>
+
+<h2 id="what-it-is">What it is</h2>
+<p><code>db.memory()</code> keeps each memory as a record plus a vector. <code>recall()</code> runs the query down both paths at once - the full text index and the vector store - fuses the two rankings, weights them by importance and recency, then reranks. The result tells you which path contributed what, so a ranking you did not expect is explainable.</p>
+<figure class="snippet"><div class="block-label">examples/35-memory.js</div><pre class="code" data-lang="js"><code>'use strict';
+
+const Qeed = require('@na3san/qeed');
+const { hashingEmbedder } = require('@na3san/qeed');
+
+const db = new Qeed(':memory:', { fts: true });
+const memory = db.memory('notes', {
+  embedder: hashingEmbedder({ dims: 128 }),
+  halfLife: 7 * 24 * 60 * 60 * 1000,
+  maxItems: 4
+});
+
+memory.remember('the deploy key rotates every friday at 09:00', { importance: 0.9, meta: { topic: 'ops' } });
+memory.remember('lunch with Sam on Tuesday about the Cairo office');
+memory.remember('Ada prefers dark mode and short replies', { importance: 0.7 });
+memory.remember('the staging cluster runs on the old laptop', { importance: 0.3 });
+
+console.log('stored:', memory.stats().items, 'memories,', memory.stats().vectors, 'vectors');
+
+const result = memory.recall('when does the deploy key rotate', { k: 2 });
+for (const hit of result.hits) {
+  console.log('hit:', hit.text, '| score', hit.score.toFixed(5), '| lexical', hit.lexical.toFixed(4), '| semantic', hit.semantic.toFixed(4));
+}
+console.log('sources:', JSON.stringify(result.sources));
+
+const byImportance = db.memory('by-importance', {
+  rerank: (query, candidates) =&gt; candidates.slice().sort((a, b) =&gt; b.importance - a.importance)
+});
+byImportance.remember('the deploy key rotates every friday', { importance: 0.2 });
+byImportance.remember('the office wifi password is on the fridge', { importance: 0.95 });
+console.log('reranked first hit:', byImportance.recall('deploy key office', { k: 1 }).hits[0].text);
+
+const small = db.memory('small', { maxItems: 2 });
+small.remember('one', { importance: 0.1 });
+small.remember('two', { importance: 0.9 });
+small.remember('three', { importance: 0.5 });
+console.log('after capacity:', small.list().map((record) =&gt; record.text).sort().join(', '));
+console.log('prune:', JSON.stringify(small.prune()));
+
+const external = db.memory('external', { embedder: () =&gt; [1, 0, 0, 0, 0, 0, 0, 0] });
+external.remember('a fact embedded by another service', { vector: [1, 0, 0, 0, 0, 0, 0, 0] });
+console.log('external recall:', external.recall('a fact').hits.length);
+
+db.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>stored: 4 memories, 4 vectors
+hit: the deploy key rotates every friday at 09:00 | score 0.13887 | lexical 0.0495 | semantic 0.0167
+hit: lunch with Sam on Tuesday about the Cairo office | score 0.03794 | lexical 0.0164 | semantic 0.0161
+sources: {"lexical":5,"semantic":3}
+reranked first hit: the office wifi password is on the fridge
+after capacity: three, two
+prune: {"expired":0,"evicted":0,"kept":2}
+external recall: 1</code></pre></figure>
+
+<h2 id="how-a-recall-is-scored">How a recall is scored</h2>
+<ol>
+<li><strong>Lexical.</strong> Each term of the query is searched in the full text index on its own, because the index matches every term at once and a natural language question rarely does. Hits are ranked per term.</li>
+<li><strong>Semantic.</strong> The query is embedded and compared with every stored vector by cosine similarity; only positive similarity counts.</li>
+<li><strong>Fusion.</strong> The two rankings are combined with reciprocal rank fusion, weighted by <code>lexicalWeight</code> and <code>semanticWeight</code>. Rank matters, not the raw score, so a bm25 value and a cosine value never have to be comparable.</li>
+<li><strong>Importance and recency.</strong> The fused score is multiplied by <code>0.5 + importance</code> and by a decay that halves every <code>halfLife</code> milliseconds since the memory was last updated.</li>
+<li><strong>Reranking.</strong> The default reranker adds token overlap, so an exact word match beats a vector neighbour that shares nothing with the query. <code>rerank(query, candidates)</code> replaces it.</li>
+</ol>
+<p>Without a full text index the vector path still answers and <code>sources.lexical</code> is <code>0</code>.</p>
+
+<h2 id="the-provider-is-pluggable">The provider is pluggable</h2>
+<p><code>embedder</code> is any synchronous <code>(text) =&gt; vector</code>, or an object with an <code>embed(text)</code> method. The bundled <code>hashingEmbedder({ dims })</code> hashes tokens into buckets and normalises: it is <strong>lexical, not semantic</strong>, so "car" and "automobile" do not land near each other. That is the honest default, not a stand-in for a model.</p>
+<p>Because this library is synchronous, an asynchronous provider is used out of band: compute the vector in your own pipeline and pass it with <code>remember(text, { vector })</code>. <code>recall</code> then uses it like any other.</p>
+
+<h2 id="what-is-remembered-what-is-forgotten">What is remembered, what is forgotten</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Control</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>importance</code> (0 to 1)</td><td>Raises a memory in the ranking and protects it from capacity eviction.</td></tr>
+<tr><td><code>lastAccessAt</code>, <code>hits</code></td><td>Every recall counts as use, so recency follows what is actually retrieved. <code>touch: false</code> opts out.</td></tr>
+<tr><td><code>ttl</code></td><td>Memories older than this are removed by <code>prune()</code>.</td></tr>
+<tr><td><code>maxItems</code></td><td>Capacity, enforced as memories are added: the lowest scoring ones (importance x recency x hits) go.</td></tr>
+<tr><td><code>forget(id)</code>, <code>prune()</code></td><td>Explicit removal, and the policy run on demand.</td></tr>
+<tr><td><code>dedupe</code></td><td>A cosine threshold: a near duplicate is folded into the memory it matches instead of stored twice. The higher importance wins, metadata is merged, the creation time is kept, and <code>remember</code> returns <code>merged: true</code> with the id it landed on.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="what-this-does-not-do">What this does not do</h2>
+<ul>
+<li><strong>No model is bundled.</strong> The default embedder is lexical hashing. Semantic recall across synonyms needs a model you provide.</li>
+<li><strong>No extraction or summarisation.</strong> Nothing reads a conversation and decides what to remember, and nothing rewrites a memory shorter. You call <code>remember</code> with the text.</li>
+<li><strong>Dedupe is a threshold, not a judgement.</strong> With <code>dedupe</code> set, a vector that is close enough is treated as the same memory. Two memories that mean the same thing in different words are only folded if your embedder puts them close, and nothing decides which of the two texts to keep.</li>
+<li><strong>The vector search is a full scan.</strong> It rides on <code>db.vectors()</code>, so cost grows linearly with the number of memories and there is no approximate index.</li>
+<li><strong>No cross-process coordination.</strong> Two processes writing the same memory name share the file, and the usual single-writer rules apply.</li>
+</ul>
+
+<h2 id="what-is-tested">What is tested</h2>
+<p><code>test/memory.test.js</code> covers the embedder, storing and re-storing, recall through both paths, the fallback without a full text index, a custom reranker, importance in the ranking, a pluggable provider, a pre-computed vector, access counting, forget, ttl expiry, capacity, isolation by name and namespace, survival across a reopen, and the validation surface. <code>test/fuzz.test.js</code> adds 30 cases: random remember/prune/recall churn checking that items and vectors never drift apart, that capacity always holds, that no hit is a memory that is not stored, and that the same query ranks the same way twice. <code>test/hostile.test.js</code> adds 52 attack cases over names, options, texts, importances, queries, k values, a reranker that returns nonsense, mismatched vector sizes and a value JSON cannot hold.</p>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="cluster.html"><span class="pager-dir">Previous</span><span class="pager-title">Consensus Clustering</span></a><a class="pager-link next" href="flags.html"><span class="pager-dir">Next</span><span class="pager-title">Feature Flags</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

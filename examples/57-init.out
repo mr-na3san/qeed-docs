@@ -1,0 +1,12 @@
+created notes in <dir>/notes
+  package.json
+  src/store.js
+  src/main.js
+  test/store.test.js
+  README.md
+  .gitignore
+
+next: cd there, npm install, npm test
+store module written: true
+manifest written: true
+second run exits 1 and says: QeedError: Every file this project needs already exists; nothing was written

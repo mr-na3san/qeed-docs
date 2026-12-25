@@ -1,0 +1,6 @@
+core 57,54
+design 58,55
+count 20
+statements after three calls 2
+statements after a different shape 3
+sql SELECT key, value, type FROM qeed WHERE qeed.namespace = ? A

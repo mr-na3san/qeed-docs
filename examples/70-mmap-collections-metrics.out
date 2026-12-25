@@ -1,0 +1,16 @@
+mmap asked for: 67108864 granted a number: true active: true
+limits source is one of the three: true
+limits fields: cpus, memoryBytes, source
+a memory limit is a number or null: true
+cache entries in use: true
+collection get: {"id":1,"name":"ada"}
+collection count: 2
+collection keys: u:1, u:2
+it is the same storage, under a namespace: true ada
+a bad shape is refused: QEED_VALIDATION
+nothing was stored for it: true
+no snapshot before a flush: true
+after a flush, counters are stored: true
+and the snapshot has a time: true
+after close, the stored snapshot is still there: true
+and the collection still has its two rows: 2

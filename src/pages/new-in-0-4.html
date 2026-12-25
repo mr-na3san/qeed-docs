@@ -1,0 +1,97 @@
+<h1>What's New in 0.4</h1>
+
+<div class="callout">
+  <span class="callout-icon">i</span>
+  <div><p>This page covers the 0.4.0 release and is kept as it was written. The current release is {{version}}: see the <a href="release-notes.html">release notes</a>.</p></div>
+</div>
+
+<p class="lead">Ten additions from this release: a handle that reaches only part of a database, keys you build and parse in one place, shapes written as type names, fixture seeding, a migration runner, a debug channel, a deprecation channel, an assertion that a read path only reads, a starter project from the CLI, and a benchmark method instead of published numbers. Then four defects an audit found before release, each fixed with a test.</p>
+
+<p>Everything here is additive: every call that worked in 0.3.0 keeps its signature. The four fixes at the end of this page refuse things 0.3.0 let through, so they are the part to read before you upgrade. The schema is still version 3, so a 0.3.0 file opens in 0.4.0 with no migration, and a 0.4.0 file opens in 0.3.0.</p>
+
+<h2>Handing code a smaller handle</h2>
+<p><code>db.scope({ namespace, prefix, readonly })</code> returns a handle that reaches one namespace, one key prefix, or reads only. A key outside the boundary throws <code>QEED_SCOPE</code> instead of answering <code>undefined</code>, because a silent miss is a lie about the database, and a write on a read-only handle throws <code>QEED_READONLY</code>.</p>
+{{code:examples/51-scope.js|examples/51-scope.js}}
+{{out:examples/51-scope.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd>A handle with the same reads and writes, limited to what it was given. <code>describe()</code> says what that is.</dd>
+<dt>Limits</dt><dd>This is a boundary for code, not a security boundary: whoever holds the parent handle still has the parent handle. <code>clear()</code> and <code>close()</code> are not on a scoped handle, since neither takes a key. The boundary holds at every entry point, including <code>mget</code>, a per-entry <code>options.namespace</code> in <code>mset</code>, <code>bulkLoad</code> or <code>seed</code>, and a <code>query()</code> whose <code>prefix()</code> or <code>namespaces()</code> would widen it.</dd>
+</dl>
+
+<h2>Keys you can build and parse in one place</h2>
+<p><code>Qeed.keyTemplate(pattern, types)</code> is the key schema with the other half attached: it builds a key from typed values and parses one back, so the shape of a key is written once. <code>build</code> refuses a value of the wrong type, <code>parse</code> returns <code>null</code> rather than throwing, and a template and a schema take the same pattern and types.</p>
+{{code:examples/52-key-template.js|examples/52-key-template.js}}
+{{out:examples/52-key-template.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ pattern, types, build(values), parse(key), matches(key) }</code>.</dd>
+<dt>Limits</dt><dd>One type per segment: no optional segments and no alternatives. A template only describes keys of its own shape; anything else parses to <code>null</code> and passes a schema untouched.</dd>
+</dl>
+
+<h2>Shapes written as type names</h2>
+<p><code>Qeed.shape({ name: 'string', age: 'int?' })</code> writes a validator without a function per field. A field is a type name, a validator you already built, or a nested shape; <code>?</code> makes it optional, <code>|null</code> nullable, and both together either.</p>
+{{code:examples/53-shape.js|examples/53-shape.js}}
+{{out:examples/53-shape.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd>A validator in the same form as the rest of the library: <code>null</code> when the value is valid, a message when it is not.</dd>
+<dt>Limits</dt><dd>The type names are <code>string</code>, <code>number</code>, <code>int</code>, <code>boolean</code>, <code>date</code>, <code>buffer</code>, <code>array</code>, <code>object</code> and <code>any</code>. A shape validates the fields it names; <code>object(shape, { strict: true })</code> is what refuses extra ones.</dd>
+</dl>
+
+<h2>Filling a database on purpose</h2>
+<p><code>seed(fixtures, { overwrite })</code> writes several namespaces in one transaction, from an object of namespace to key/value pairs or from rows that need a <code>meta</code> or a <code>ttl</code>. Running it twice with <code>overwrite: false</code> changes nothing, which is what makes it safe on every boot.</p>
+{{code:examples/49-seed-fixtures.js|examples/49-seed-fixtures.js}}
+{{out:examples/49-seed-fixtures.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ count, skipped, namespaces, durationMs }</code>.</dd>
+<dt>Limits</dt><dd>A bad row rolls the whole seed back. Every row goes through the same key, value, ttl and size checks as <code>set</code>, because a fixture that could bypass them would be a way to write a row the schema forbids.</dd>
+</dl>
+
+<h2>Migrations that run once</h2>
+<p><code>migrate(name, fn)</code> runs a function once and records that it ran, in the same transaction, so a migration that throws leaves nothing behind and can be retried. The record lives in the reserved <code>qeed_migrations</code> namespace; <code>migrations()</code> lists what has run.</p>
+{{code:examples/54-migrate.js|examples/54-migrate.js}}
+{{out:examples/54-migrate.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ name, applied }</code>, where <code>applied</code> is <code>false</code> when the name was already recorded.</dd>
+<dt>Limits</dt><dd>The function has to be synchronous. An <code>async</code> one is refused before it runs, because its writes would land after the transaction had already committed without them: that is the last defect in the audit list below.</dd>
+</dl>
+
+<h2>Watching what a handle does, and what your callers still use</h2>
+<p><code>debug: true</code> emits a <code>debug</code> event for an export, an import, a backup, a transaction rollback and a close. <code>Qeed.deprecate(name, message)</code> is the matching channel for your own code: the first use writes one line to stderr, every use is counted, and <code>QEED_SUPPRESS_DEPRECATIONS=1</code> silences the line without losing the count.</p>
+{{code:examples/55-debug-deprecate.js|examples/55-debug-deprecate.js}}
+{{out:examples/55-debug-deprecate.out|Real output}}
+<dl class="kv">
+<dt>Limits</dt><dd><code>debug</code> does not log every write: that is what <code>onQuery</code>, <code>record()</code> and the change log are for. It cannot report the open itself, because the handle does not exist until the constructor returns. The deprecation line goes to stderr, which is why the captured output above does not contain it.</dd>
+</dl>
+
+<h2>Asserting that a read path only reads</h2>
+<p><code>assertNoWrite(fn)</code> runs a function and throws <code>QEED_UNEXPECTED_WRITE</code> if anything wrote during it, naming what wrote. It is the test for the claim that a cache miss does not fill the cache, or that a render does not touch the database.</p>
+{{code:examples/56-assert-no-write.js|examples/56-assert-no-write.js}}
+{{out:examples/56-assert-no-write.out|Real output}}
+<dl class="kv">
+<dt>Limits</dt><dd>It watches this process and does not undo the write, so it fails the test rather than protecting the data. Another process writing the same file is invisible to it.</dd>
+</dl>
+
+<h2>A project to start from</h2>
+<p><code>qeed init &lt;directory&gt;</code> writes a runnable project: a store module, a command line front end, a test, a README and a <code>.gitignore</code>. It refuses a directory that is not empty unless you pass <code>--force</code>, and it never overwrites a file that is already there: an existing <code>package.json</code> or <code>README.md</code> is kept and reported as kept.</p>
+{{code:examples/57-init.js|examples/57-init.js}}
+{{out:examples/57-init.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd>A list of the files written and the files kept, and the next command to run.</dd>
+<dt>Limits</dt><dd>The project it writes depends on Qeed the way any other project would, so it is a starting point rather than a copy of this repository. A target that is a file, or a <code>src/</code> that is a file or a symlink out of the directory, is refused before anything is written.</dd>
+</dl>
+
+<h2>Benchmarks are a method, not a table</h2>
+<p>The published throughput table is gone from the README. <code>bench/report.mjs</code> runs a preset several times and reports the median, minimum and maximum per scenario with the machine it ran on, and <code>bench/method.md</code> states the protocol: at least five repeats, and no comparison across machines or SQLite builds.</p>
+<pre class="code" data-lang="bash"><code>node bench/report.mjs --preset mixed --repeats 5     # median of five runs, with machine details
+node bench/bench.js --list                           # the presets</code></pre>
+<p>The <a href="benchmarks.html">Benchmarks</a> page covers the presets and the protocol. The bench also had a measurement bug: it rounded a duration before dividing, so a fast scenario reported inflated throughput. Each scenario now times its own call.</p>
+
+<h2>What the pre-release audit found</h2>
+<p>An independent audit of the release found four defects, all of them silent wrongs rather than crashes. Each one is fixed here, with a test per entry point, and each test fails on 0.3.0 code.</p>
+<dl class="kv">
+<dt>A scoped handle leaked five ways</dt><dd><code>mget</code> never checked its keys, a per-entry <code>options.namespace</code> in <code>mset</code>, <code>bulkLoad</code> or <code>seed</code> was honoured, and <code>query()</code> on a scoped handle accepted a <code>prefix()</code> or <code>namespaces()</code> that widened it. All five now throw <code>QEED_SCOPE</code>. A read-only scope can also use <code>mget</code>, which it refused before.</dd>
+<dt><code>import</code> skipped the schemas</dt><dd>Rows went straight to the store without the key schema or the value schema, while this page and the README both said import validated. The check now runs inside the import transaction, so a bad row refuses the whole import and names the line. The documents were wrong when the audit read them and are right now; they were not corrected downward.</dd>
+<dt><code>qeed init --force</code> overwrote files</dt><dd>It replaced an existing <code>package.json</code> and <code>README.md</code>. It keeps them now and says so, and refuses a target that is a file or a <code>src/</code> that is a symlink out of the directory.</dd>
+<dt><code>migrate</code> with an <code>async</code> function</dt><dd>The writes landed after the transaction had closed, so they survived a migration that was never recorded. An <code>async</code> function is refused before it runs.</dd>
+</dl>
+
+<p>The API reference carries each signature with its throws; the <a href="cookbook.html">Cookbook</a> has runnable recipes that use several of these together; the <a href="api.html">API Reference</a> is the place to look up a limit. Every JavaScript block on this page is a real file under <code>examples/</code>, executed against this release before the site is built, so the output above is what the code prints.</p>

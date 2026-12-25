@@ -1,0 +1,4 @@
+entries 3
+[{"kind":"all","rows":10,"ns":"default"},{"kind":"count","rows":20,"ns":"default"},{"kind":"sample","rows":3,"ns":"default"}]
+hookError onQuery boom
+query still works 1

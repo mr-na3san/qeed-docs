@@ -1,0 +1,13 @@
+default row shape: {"key":"order:1","value":{"id":1,"total":25,"status":"open"}}
+select projects: {"key":"order:1","id":1,"total":25}
+select meta: {"key":"order:1","meta":{"source":"import"}}
+pluck returns bare values: [50,100,150]
+sort by a value field: [6,5,4,3,2,1]
+sort by key: ["order:6","order:5","order:4"]
+limit and offset: [3,4]
+count ignores limit: 6
+exists: true false
+SQL: SELECT key, value, type FROM qeed WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.status') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.status') END) = ? AND (CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.total') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.total') END) >= ?)) ORDER BY (CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.total') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.total') END) DESC, qeed.key ASC LIMIT ? OFFSET ?
+params: ["default",1798240918653,"paid",50,10,0]
+default limit is 100: 100
+rows come back as copies: 25

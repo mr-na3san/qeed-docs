@@ -1,0 +1,24 @@
+{
+  "name": "qeed-docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Documentation site for Qeed",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "release-notes": "node scripts/release-notes.mjs",
+    "validate": "node scripts/validate.mjs",
+    "examples": "node scripts/run-examples.mjs",
+    "visual": "node scripts/visual-check.mjs",
+    "check": "node scripts/check-registry.mjs && node scripts/build.mjs && node scripts/validate.mjs && node scripts/run-examples.mjs && node scripts/build-search-db.mjs && node scripts/search-test.mjs",
+    "overflow": "node scripts/check-overflow.mjs",
+    "registry": "node scripts/check-registry.mjs --strict",
+    "search:db": "node scripts/build-search-db.mjs",
+    "search:serve": "node scripts/search-server.mjs",
+    "search:test": "node scripts/search-test.mjs"
+  },
+  "devDependencies": {
+    "@na3san/qeed": "file:../../tmp/na3san-qeed-0.39.3.tgz",
+    "better-sqlite3": "^13.2.0",
+    "puppeteer-core": "^23.11.1"
+  }
+}

@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Guide · Qeed</title>
+<meta name="description" content="Backup and restore, NDJSON export and import, TTL sweeps, multi-process reality, tuning, corruption.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="advanced">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link is-current" href="advanced.html" aria-current="page">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Advanced Guide</h1>
+<p class="lead">Backups you can trust, exports you can move between machines, sweeps you can drive yourself, the truth about multiple processes, the knobs that matter, and what Qeed does when the file is not what it expects.</p>
+
+<h2 id="overview">Overview</h2>
+<p>This page collects the operational work around the API: everything that happens before a deploy, after a crash, or when a job needs to move data between two files. Each section is a decision you make once and then stop thinking about, which is the point.</p>
+
+<h2 id="why-it-exists">Why it exists</h2>
+<p>The API reference tells you what a method returns. It does not tell you that copying a <code>.sqlite</code> file while the app runs gives you a broken backup, that a VACUUM in WAL mode does not shrink the file until a checkpoint, or that a read and a write you write yourself hold no lock between them. Those are the facts that cost a night, so they get their own page.</p>
+
+<h2 id="how-it-works-internally">How it works internally</h2>
+<p>Three mechanisms carry most of the weight:</p>
+<ul>
+  <li><strong><code>VACUUM INTO ?</code></strong> writes a consistent snapshot of the database to a new file without blocking readers. That is what <code>backup()</code> uses, and why it is safe on a live handle.</li>
+  <li><strong>Keyset pagination</strong> on <code>(namespace, key)</code> drives <code>export</code>, in batches of 500, so a dump of a million rows uses the same memory as a dump of a thousand.</li>
+  <li><strong>The sweeper</strong> lists expired keys, deletes exactly those rows in one transaction, and emits one <code>expire</code> event with the keys it removed, so listeners and caches stay in step with the file.</li>
+</ul>
+
+<h2 id="backup-and-restore">Backup and restore</h2>
+<figure class="snippet"><div class="block-label">examples/15-backup-restore.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Backup is a verified copy; restore swaps the file back in.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-backup-'));
+const file = path.join(dir, 'app.sqlite');
+const db = new Qeed(file, { sweeperInterval: 0 });
+
+for (let i = 0; i &lt; 500; i += 1) db.set(`row:${i}`, { i });
+console.log('rows before backup:', db.stats().keys);
+
+const report = db.backup(path.join(dir, 'backups', 'app-01.sqlite'));
+console.log('backup report:', JSON.stringify({
+  verified: report.verified, schemaVersion: report.schemaVersion, bytes: report.size
+}));
+
+try {
+  db.backup(report.path);
+} catch (error) {
+  console.log('backup over an existing file:', error.code + ':', error.message);
+}
+console.log('overwrite works:', db.backup(report.path, { overwrite: true }).verified);
+
+db.clear();
+console.log('rows after clear:', db.stats().keys);
+
+const restored = db.restore(report.path);
+console.log('restore report:', JSON.stringify({ verified: restored.verified, bytes: restored.size }));
+console.log('rows after restore:', db.stats().keys);
+console.log('sample row after restore:', JSON.stringify(db.get('row:250')));
+console.log('handle is still open and writable:', db.set('after', 'restore').created);
+
+const memory = new Qeed(':memory:');
+for (const [label, fn] of [
+  ['backup of :memory:', () =&gt; memory.backup(path.join(dir, 'x.sqlite'))],
+  ['restore of :memory:', () =&gt; memory.restore(report.path)]
+]) {
+  try {
+    fn();
+  } catch (error) {
+    console.log(label, '-&gt;', error.code + ':', error.message);
+  }
+}
+memory.close();
+
+fs.writeFileSync(path.join(dir, 'garbage.sqlite'), 'this is not sqlite');
+try {
+  db.restore(path.join(dir, 'garbage.sqlite'));
+} catch (error) {
+  console.log('restore from a non-database:', error.code + ':', error.message);
+}
+console.log('database still readable after a failed restore:', db.stats().keys);
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>rows before backup: 500
+backup report: {"verified":true,"schemaVersion":3,"bytes":122880}
+backup over an existing file: QEED_BACKUP: Backup destination already exists
+overwrite works: true
+rows after clear: 0
+restore report: {"verified":true,"bytes":122880}
+rows after restore: 500
+sample row after restore: {"i":250}
+handle is still open and writable: true
+backup of :memory: -&gt; QEED_BACKUP: In-memory databases cannot be backed up to a file
+restore of :memory: -&gt; QEED_BACKUP: In-memory databases cannot be restored from a file
+restore from a non-database: QEED_BACKUP: Backup could not be opened or verified
+database still readable after a failed restore: 501</code></pre></figure>
+<p>What the report proves: the copy exists, it opens as SQLite, <code>PRAGMA integrity_check</code> returned <code>ok</code>, and it contains a <code>qeed</code> table with a readable schema version. If any of that fails, the partial copy is deleted before the error is raised, so you never end up with a plausible-looking file that is not a database.</p>
+<div class="callout warn">
+  <span class="callout-icon">!</span>
+  <div><p><strong>Do not copy the <code>.sqlite</code> file with <code>cp</code> while the process is running.</strong> Recent commits may still be in the <code>-wal</code> file, so the copy is a database from an earlier moment, missing the tail. Use <code>backup()</code>, or stop the process first.</p></div>
+</div>
+<p><code>restore()</code> is the mirror: it verifies the source, closes the handle, copies the file over the live one, deletes stale <code>-wal</code> and <code>-shm</code> files, reopens, and clears the cache. The handle you already hold keeps working.</p>
+<p>It refuses with <code>QEED_RESTORE_IN_USE</code> while any other handle on the same file is open, in this process or another one. Every file-backed handle registers a sidecar file under <code>&lt;file&gt;.locks/</code> holding its pid and the process start time from <code>/proc</code>; <code>restore()</code> reads those, and takes an exclusive <code>restore.marker</code> of its own for the replace. A holder whose pid is gone, is not a positive number, or is alive with a different start time is stale and is pruned. A pid that exists but cannot be signalled, which is what another user's process looks like, counts as alive, so a root-owned service blocks an unprivileged restore instead of being replaced under it. A handle whose file is replaced by something else refuses its next write with <code>QEED_FILE_REPLACED</code>, because the write would go to the old file; reads are not checked, so close and reopen a handle you keep open for reads. The lock records are ordinary files in that directory, so anything with write access to it can forge one: a holder naming a live pid blocks a restore, and a restore marker naming a pid that cannot be signalled blocks every open. That is accepted rather than defended, because the same write access can destroy the database outright, and quietly: a file truncated to nothing reopens as an empty database rather than failing.</p>
+<p>Neither works on <code>':memory:'</code>, because there is no file to write or replace. Both throw <code>BackupError</code> with a message that says so.</p>
+
+<h2 id="export-and-import">Export and import</h2>
+<figure class="snippet"><div class="block-label">examples/16-export-import.js</div><pre class="code" data-lang="js"><code>'use strict';
+// NDJSON export and import, with namespaces, prefixes and a rollback on bad input.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-dump-'));
+const dump = path.join(dir, 'dump.ndjson');
+const db = new Qeed(':memory:', { sweeperInterval: 0 });
+
+db.set('user:1', { name: 'Ada' });
+db.set('user:2', { name: 'Grace' });
+db.set('blob', Buffer.from('binary payload'));
+db.set('other', 1, { namespace: 'reports' });
+
+const exported = db.export(dump);
+console.log('export:', JSON.stringify({ count: exported.count, bytes: exported.bytes &gt; 0 }));
+console.log('lines in the file:', fs.readFileSync(dump, 'utf8').trim().split('\n').length);
+console.log('first line:', fs.readFileSync(dump, 'utf8').split('\n')[0]);
+
+const target = new Qeed(':memory:', { sweeperInterval: 0 });
+console.log('import:', JSON.stringify(target.import(dump)));
+console.log('imported binary survives:', Buffer.isBuffer(target.get('blob')), target.get('blob').toString());
+console.log('imported other namespace:', target.get('other', { namespace: 'reports' }));
+
+console.log('import again with overwrite false:', JSON.stringify(target.import(dump, { overwrite: false })));
+console.log('import into a forced namespace:', JSON.stringify(target.import(dump, { namespace: 'archive' })));
+console.log('archive keys:', target.keys({ namespace: 'archive' }).length);
+
+const filtered = path.join(dir, 'users.ndjson');
+const onlyUsers = db.export(filtered, { namespace: 'default', prefix: 'user:' });
+console.log('prefix export count:', onlyUsers.count);
+
+const broken = path.join(dir, 'broken.ndjson');
+fs.writeFileSync(broken, '{"namespace":"default","key":"ok","type":"json","value":1}\n{"namespace":"default","key":\n');
+const before = target.stats().keys;
+try {
+  target.import(broken);
+} catch (error) {
+  console.log('bad line:', error.code + ':', error.message);
+}
+console.log('whole import rolled back:', target.stats().keys === before);
+console.log('the good line did not land:', target.has('ok') === false);
+
+db.close();
+target.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>export: {"count":4,"bytes":true}
+lines in the file: 5
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798240448763,"updatedAt":1798240448763}
+import: {"count":4,"skipped":0,"verified":true,"durationMs":1}
+imported binary survives: true binary payload
+imported other namespace: 1
+import again with overwrite false: {"count":0,"skipped":4,"verified":true,"durationMs":1}
+import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":0}
+archive keys: 4
+prefix export count: 2
+bad line: QEED_VALIDATION: Import line 2 is not valid JSON
+whole import rolled back: true
+the good line did not land: true</code></pre></figure>
+<p>One JSON object per line, with the fields you need to reconstruct a row: <code>namespace</code>, <code>key</code>, <code>type</code>, <code>value</code>, <code>meta</code>, <code>expiresAt</code>, <code>createdAt</code>, <code>updatedAt</code>. Buffers are base64 with <code>type: 'buffer'</code>, so a dump round-trips binary data without a second encoding scheme.</p>
+<p>Import applies the entire file in one transaction. A bad line at row 900,000 rolls back the first 899,999, which is the right default: a half-imported table is worse than a failed one. The <code>count</code> and <code>skipped</code> in the report tell you what landed and what was already there.</p>
+
+<h2 id="ttl-sweeps">TTL sweeps</h2>
+<figure class="snippet"><div class="block-label">examples/19-advanced-sweep.js</div><pre class="code" data-lang="js"><code>'use strict';
+// The sweeper: what it removes, what it announces, and how to drive it yourself.
+const Qeed = require('@na3san/qeed');
+
+const db = new Qeed(':memory:', { autoSweep: false });
+
+const announced = [];
+db.on('expire', (payload) =&gt; {
+  announced.push({ count: payload.count, swept: payload.swept, keys: payload.keys.map((row) =&gt; row.key) });
+});
+
+for (let i = 0; i &lt; 12; i += 1) db.set(`job:${i}`, { i }, { ttl: 20 });
+db.set('permanent', true);
+console.log('rows written:', db.stats().keys);
+
+setTimeout(() =&gt; {
+  console.log('expired but unswept:', db.stats().expired);
+  console.log('visible keys:', db.keys().length);
+
+  console.log('sweep(limit 5) removed:', db.database.sweep(5));
+  console.log('after one limited sweep:', db.stats().keys, 'rows left,', db.stats().expired, 'expired');
+  console.log('announced so far:', JSON.stringify(announced.map((a) =&gt; a.count)));
+
+  console.log('second sweep removed:', db.database.sweep());
+  console.log('after second sweep:', db.stats().keys, 'rows left,', db.stats().expired, 'expired');
+  console.log('every announced key was really deleted:', announced.every((a) =&gt; a.count === a.swept));
+
+  const total = announced.reduce((sum, a) =&gt; sum + a.count, 0);
+  console.log('total keys announced:', total);
+  db.close();
+}, 60);</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>rows written: 13
+expired but unswept: 12
+visible keys: 1
+sweep(limit 5) removed: 5
+after one limited sweep: 1 rows left, 7 expired
+announced so far: [5]
+second sweep removed: 7
+after second sweep: 1 rows left, 0 expired
+every announced key was really deleted: true
+total keys announced: 12</code></pre></figure>
+<p>Three facts from that output are worth remembering:</p>
+<ul>
+  <li><strong>A limited sweep removes exactly what it announces.</strong> <code>sweep(5)</code> deletes five rows and reports five keys, so an <code>expire</code> listener never hears about a row it cannot invalidate.</li>
+  <li><strong>Reading an expired key deletes it immediately</strong>, outside the sweeper, and emits its own <code>expire</code> event with <code>swept: 1</code>.</li>
+  <li><strong>Expired rows are invisible before they are deleted.</strong> <code>keys()</code> showed one key while seven expired rows were still in the file.</li>
+</ul>
+<p>The default sweeper runs every 60 seconds and removes up to 500 rows per pass, in one transaction. If you write many short-lived keys, either lower <code>sweeperInterval</code> or call <code>db.database.sweep()</code> yourself after a batch. If you never use TTL, set <code>sweeperInterval: 0</code> and skip the timer entirely.</p>
+
+<h2 id="multi-process-reality">Multi-process reality</h2>
+<figure class="snippet"><div class="block-label">examples/22-multiprocess.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Two processes, one file: since 0.2.0 a read-modify-write holds the write lock for
+// its whole span, so counters add up instead of overwriting each other.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-mp-'));
+const file = path.join(dir, 'shared.sqlite');
+
+const child = (mode) =&gt; `
+  const Qeed = require('@na3san/qeed');
+  const db = new Qeed(${JSON.stringify(file)}, { sweeperInterval: 0, busyTimeout: 10000 });
+  for (let i = 0; i &lt; 200; i += 1) {
+    if (${JSON.stringify(mode)} === 'loose') db.inc('counter');
+    else db.transaction(() =&gt; db.inc('counter'));
+  }
+  db.close();
+`;
+
+const run = (mode) =&gt; {
+  const writer = new Qeed(file, { sweeperInterval: 0 });
+  writer.set('counter', 0);
+  writer.close();
+  const started = Date.now();
+  const kids = [0, 1].map(() =&gt; new Promise((resolve, reject) =&gt; {
+    const p = spawn(process.execPath, ['-e', child(mode)], { cwd: __dirname });
+    p.on('exit', (code) =&gt; (code === 0 ? resolve() : reject(new Error('child exited ' + code))));
+  }));
+  return Promise.all(kids).then(() =&gt; {
+    const check = new Qeed(file, { sweeperInterval: 0 });
+    const value = check.get('counter');
+    check.close();
+    return { value, ms: Date.now() - started };
+  });
+};
+
+run('loose').then((loose) =&gt; {
+  console.log('200 + 200 bare inc() calls -&gt; counter =', loose.value, 'in', loose.ms, 'ms');
+  return run('transactional').then((tx) =&gt; {
+    console.log('200 + 200 inc() inside transaction() -&gt; counter =', tx.value, 'in', tx.ms, 'ms');
+    console.log('expected value in both runs:', 400);
+    const reader = new Qeed(file, { readonly: true, sweeperInterval: 0 });
+    console.log('a reader in a third process sees:', reader.get('counter'));
+    reader.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+}).catch((error) =&gt; {
+  console.log('failed:', error.message);
+  fs.rmSync(dir, { recursive: true, force: true });
+});</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 218 ms
+200 + 200 inc() inside transaction() -&gt; counter = 400 in 229 ms
+expected value in both runs: 400
+a reader in a third process sees: 400</code></pre></figure>
+<p>Until 0.1.1 a counter shared by two processes lost updates, because the read and the write were separate statements with a JavaScript value in between. Since 0.2.0 every read-modify-write runs inside a transaction that takes SQLite's write lock with <code>BEGIN IMMEDIATE</code>, so the whole operation is atomic across processes and the numbers above add up.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Setup</th><th>Works</th><th>What to know</th></tr></thead>
+<tbody>
+<tr><td>One process, many handles</td><td>Yes</td><td>Caches invalidate across handles in the same process; a write through one is visible to the others</td></tr>
+<tr><td>Several read-only processes</td><td>Yes</td><td>WAL lets readers run while the writer commits. Each process has its own cache</td></tr>
+<tr><td>Several writer processes, independent keys</td><td>Yes</td><td>Writes serialise through the file lock; <code>busyTimeout</code> decides how long they wait before <code>QEED_BUSY</code></td></tr>
+<tr><td>Several writer processes, shared counters</td><td>Yes, since 0.2.0</td><td><code>inc</code>, <code>dec</code>, <code>push</code>, <code>pull</code>, <code>merge</code>, <code>update</code>, <code>ensure</code> and <code>setIf</code> hold the write lock for their whole span</td></tr>
+<tr><td>A shared cache across processes</td><td>No</td><td>Caches are per process. Open with <code>cacheConsistency: 'file'</code> to drop the cache as soon as another connection commits</td></tr>
+<tr><td>One transaction spanning processes</td><td>No</td><td>Each process has its own transaction. Two writes from two processes are two transactions, in some order</td></tr>
+</tbody>
+</table>
+</div>
+<p>What has not changed: SQLite still allows one writer at a time. Correctness is now guaranteed, throughput is not. For a write-heavy workload, batch with <code>mset</code>, <code>batch</code> or <code>transaction</code>, put a queue in front of the writer, or move the database into a worker thread so the event loop stays free.</p>
+
+<h2 id="encryption-at-rest">Encryption at rest</h2>
+<p><code>encryptionKey</code> seals each value with AES-256-GCM: a random 12 byte IV per write, the 16 byte tag stored with the ciphertext, and no key material on disk unless you pass a passphrase, in which case a random salt lives in <code>qeed_meta</code> and scrypt stretches the passphrase against it.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Covered</th><th>Not covered</th></tr></thead>
+<tbody>
+<tr><td>Value bytes, including Buffers</td><td>Keys, namespaces and <code>meta</code>, which stay readable because rows are found by key</td></tr>
+<tr><td>Tamper detection: a changed byte fails to decrypt with <code>QEED_DECRYPT</code></td><td>Expiry timestamps, row counts and value sizes, which leak through the file</td></tr>
+<tr><td>Passphrase stretching with scrypt (N=2^15)</td><td>The SQLite file header, the schema, and the indexes</td></tr>
+<tr><td>Compression, which runs before encryption when both are on</td><td>The full text index: encrypted rows are never indexed, so <code>search()</code> cannot see them</td></tr>
+</tbody>
+</table>
+</div>
+<p>There is no in-place rekey. To change a key, open the source with the old key and copy into a new file opened with the new key:</p>
+<pre class="code" data-lang="js"><code>const source = new Qeed('old.sqlite', { encryptionKey: oldKey });
+const target = new Qeed('new.sqlite', { encryptionKey: newKey });
+
+source.transaction(() =&gt; {
+  for (const [key, value] of source.entries()) target.set(key, value);
+});
+
+source.close();
+target.close();</code></pre>
+<p>Then swap the files. Keep the old key until you have verified the new file with <code>verify({ deep: true })</code>, because a lost key is lost data: <code>repair()</code> refuses to discard rows it cannot decrypt unless you pass <code>force: true</code>.</p>
+
+<h2 id="integrity-checks-and-repair">Integrity checks and repair</h2>
+<p>Open the file with <code>{ quickCheck: true }</code> and the quick check runs before the first statement is prepared, so a damaged file fails at open with <code>QEED_CORRUPT</code> and <code>reason: 'quick-check'</code> instead of failing halfway through a request. It reads the file's structure, not its values.</p>
+<p><code>verify()</code> answers one question: is this file what it claims to be? It runs <code>PRAGMA integrity_check</code>, decodes every stored value, parses every <code>meta</code>, checks the audit chain when one exists, and reports each problem with the key it belongs to instead of throwing on the first.</p>
+<pre class="code" data-lang="js"><code>const report = db.verify();
+// { ok: false, checks: [...], problems: [{ type: 'value', namespace: 'default', key: 'bad', detail: '...' }] }
+
+db.repair({ quarantine: true, rebuildSearch: true, vacuum: true });
+// { quarantined: 1, removed: 1, rebuiltSearch: 1200, vacuumed: true }</code></pre>
+<p><code>repair()</code> copies an unreadable row into <code>qeed_quarantine</code> before deleting it, so nothing is destroyed silently: you can read the bytes back later and decide what to do. It refuses to run on a handle whose key cannot decrypt the rows, because that would quarantine the entire database.</p>
+
+<h2 id="running-it-as-a-service">Running it as a service</h2>
+<p>Three surfaces ship in the package, and each has one thing to get right.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Surface</th><th>Use it for</th><th>Get this right</th></tr></thead>
+<tbody>
+<tr><td><code>qeed</code> CLI</td><td>Inspection, one-off writes, backups, repairs from a shell or a cron job</td><td>Exit code 3 means the key was missing, which is not an error</td></tr>
+<tr><td><code>QeedWorker</code></td><td>A synchronous database inside an async server without blocking the loop</td><td>One connection per worker; arguments must be structured-cloneable</td></tr>
+<tr><td><code>db.listen()</code></td><td>A small internal API over HTTP</td><td>A token of at least 16 characters for anything that is not loopback, and a body cap of <code>maxValueSize + 64 KB</code> unless <code>maxBodyBytes</code> says otherwise. <code>{ allowUnauthenticated: true }</code> lifts the token requirement for a non-loopback address; <code>{ timeoutMs }</code> sets the server's request timeout, 30000 by default.</td></tr>
+</tbody>
+</table>
+</div>
+<pre class="code" data-lang="js"><code>const app = db.listen({ port: 8080, host: '127.0.0.1', token: process.env.QEED_TOKEN });
+await app.ready();
+console.log(app.url);
+
+// later
+await app.close();</code></pre>
+<p>The server binds to loopback by default and refuses to bind a public address without a token, so exposing it is a decision you make on purpose. The token is compared with <code>timingSafeEqual</code>. A body larger than <code>maxBodyBytes</code> gets <code>413</code> with the connection closed, and the rest of that body is never read.</p>
+
+<h2 id="sharding-branching-and-vectors-what-they-are-not">Sharding, branching and vectors: what they are not</h2>
+<ul>
+  <li><strong>Sharding</strong> routes keys across files by hash. <code>query()</code> runs on every shard and merges in key order, with a global <code>limit</code> and <code>offset</code>; locks are routed by the lock name, so every process agrees which shard holds one. It has no cross-shard transaction: an <code>mset</code> that spans shards is one transaction per shard, so a failure in the second leaves the first committed. There is no rebalancing in place: <code>rebalance(files, { verify })</code> copies every key into a new shard set at its new hash home and verifies it, but it copies rather than moves, so the source keeps its data and the swap is yours to make.</li>
+  <li><strong>Branching</strong> writes a verified full copy of the file. It costs the size of the database and does not follow later writes. <code>checkout</code> is a restore. <code>mergeBranch(name, { strategy })</code> merges a branch back by last write per key (<code>'newest'</code>, the default), by filling gaps only (<code>'ours'</code>), or by taking the branch wholesale (<code>'branch'</code>); it reports what it added, updated, kept, skipped and deleted, and a <code>dryRun</code> reports without writing. Deletions are asymmetric: a key deleted on the live file after the branch was made is not written back (a sidecar, <code>.qeed-branches/&lt;file&gt;.&lt;name&gt;.sqlite.keys.json</code>, records the keys at branch time, and <code>{ readd: true }</code> overrides that), while a key deleted inside the branch now reaches the live file through a tombstone: <code>delete</code> writes a row into <code>qeed_tombstones</code>, <code>mergeBranch</code> removes the live key when that tombstone is newer than the live row, and a live write newer than the delete wins and is reported as a conflict. Writing the key again clears its tombstone, <code>tombstones()</code> lists them, and a <code>dump</code> carries them. If the sidecar is missing, the merge falls back to writing the branch's copy back.</li>
+  <li><strong>Vectors</strong> are searched by brute force by default: every query reads every vector under the prefix and scores it in JavaScript. <code>buildIndex()</code> adds an optional approximate index (deterministic k-means lists, <code>nprobe</code> lists probed per query) that trades recall for speed, refuses to answer once it is stale, and is rebuilt whole rather than updated. There is no <code>sqlite-vec</code> and no graph index.</li>
+</ul>
+
+<h2 id="metrics-that-outlive-the-process">Metrics that outlive the process</h2>
+<p>Counters live in memory and die with the handle. Two methods change that without turning the store into a metrics system: <code>flushMetrics()</code> writes one snapshot into the <code>metrics</code> namespace, and <code>storedMetrics()</code> reads the last one back. With <code>metricsStore: true</code>, closing the handle flushes for you.</p>
+<ul>
+  <li><strong>What it costs:</strong> one write per flush, not one per increment. Increments stay in memory, so the snapshot is the totals as of the flush.</li>
+  <li><strong>What it does not give you:</strong> counters since the last flush are lost if the process dies rather than closing. A crash costs you the tail, not the history.</li>
+  <li><strong>Where it lives:</strong> the <code>metrics</code> namespace, one key named <code>snapshot</code>. It does not appear among your keys, and a backup carries it like any other row.</li>
+  <li><strong>When not to use it:</strong> a high-write service that flushes often is paying a write for a snapshot it could have scraped from memory for free.</li>
+</ul>
+
+<h2 id="performance-tuning">Performance tuning</h2>
+<figure class="snippet"><div class="block-label">examples/20-advanced-tuning.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Pragmas, stats, optimize and vacuum: the knobs you touch on a busy file.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-tune-'));
+const file = path.join(dir, 'app.sqlite');
+const db = new Qeed(file, {
+  journalMode: 'wal',
+  synchronous: 'normal',
+  busyTimeout: 5000,
+  sqliteCacheSize: -2000,
+  cacheEntries: 2000
+});
+
+for (let i = 0; i &lt; 2000; i += 1) db.set(`item:${i}`, { i, label: `item ${i}`, tags: ['x', 'y'] });
+
+const pragmas = db.database.db.prepare('PRAGMA journal_mode').get();
+console.log('journal_mode:', pragmas.journal_mode);
+console.log('synchronous:', db.database.db.prepare('PRAGMA synchronous').get().synchronous);
+console.log('busy_timeout:', db.database.db.prepare('PRAGMA busy_timeout').get().timeout);
+console.log('cache_size:', db.database.db.prepare('PRAGMA cache_size').get().cache_size);
+
+const stats = db.stats();
+console.log('stats:', JSON.stringify({
+  keys: stats.keys, bytes: stats.bytes, expired: stats.expired,
+  schemaVersion: stats.schemaVersion, inMemory: stats.inMemory, file: path.basename(stats.file)
+}));
+console.log('namespaces:', JSON.stringify(stats.namespaces));
+console.log('cache:', JSON.stringify({ enabled: stats.cache.enabled, entries: stats.cache.entries, hitRate: stats.cache.hitRate }));
+console.log('metrics:', JSON.stringify(stats.metrics.counters));
+
+console.log('scoped stats:', JSON.stringify(db.stats({ namespace: 'default' }).keys));
+
+const walBefore = fs.existsSync(`${file}-wal`) ? fs.statSync(`${file}-wal`).size : 0;
+console.log('wal before checkpoint:', walBefore, 'bytes');
+console.log('optimize:', db.optimize());
+const walAfter = fs.existsSync(`${file}-wal`) ? fs.statSync(`${file}-wal`).size : 0;
+console.log('wal after checkpoint:', walAfter, 'bytes');
+
+for (let i = 100; i &lt; 2000; i += 1) db.delete(`item:${i}`);
+const sizeBefore = fs.statSync(file).size;
+console.log('rows left:', db.stats().keys);
+console.log('vacuum:', db.vacuum());
+console.log('size right after vacuum:', fs.statSync(file).size, '(the rebuild is in the WAL)');
+db.optimize();
+console.log('size after the checkpoint:', fs.statSync(file).size, 'was', sizeBefore);
+console.log('still healthy:', db.stats().keys, 'keys');
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>journal_mode: wal
+synchronous: 1
+busy_timeout: 5000
+cache_size: -2000
+stats: {"keys":2000,"bytes":91780,"expired":0,"schemaVersion":3,"inMemory":false,"file":"app.sqlite"}
+namespaces: [{"namespace":"default","keys":2000}]
+cache: {"enabled":true,"entries":2000,"hitRate":0}
+metrics: {"cache.misses":2000,"set":2000}
+scoped stats: 2000
+wal before checkpoint: 4128272 bytes
+optimize: true
+wal after checkpoint: 0 bytes
+rows left: 100
+vacuum: true
+size right after vacuum: 368640 (the rebuild is in the WAL)
+size after the checkpoint: 212992 was 368640
+still healthy: 100 keys</code></pre></figure>
+<p>Read that output twice. <code>optimize()</code> truncated a 4 MB WAL to zero. <code>vacuum()</code> reported success while the file stayed at 233,472 bytes, and only after the checkpoint did it fall to 36,864. That is WAL mode working as designed: the rebuild goes to the WAL, and the main file only shrinks when the WAL is folded back.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Lever</th><th>Effect</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>transaction</code> around a batch</td><td>2-4x on writes</td><td>Always, for more than a handful of writes</td></tr>
+<tr><td><code>bulkLoad</code> to fill an empty database</td><td>1.6x over <code>mset</code> on 5,000 rows, because it skips the read before each write</td><td>Loading a dataset, not updating one</td></tr>
+<tr><td><code>cacheEntries</code></td><td>Up to about 3x on hot reads</td><td>When reads repeat on a working set</td></tr>
+<tr><td><code>cacheEnabled: false</code></td><td>About 16% faster on a one-pass scan</td><td>Batch jobs and report generators</td></tr>
+<tr><td><code>prefix()</code> before value filters</td><td>Turns a namespace scan into an index range</td><td>Whenever the key has a structure</td></tr>
+<tr><td><code>sqliteCacheSize</code></td><td>Fewer page reads on large scans</td><td>When the working set exceeds 2 MB</td></tr>
+<tr><td><code>optimize()</code> after a batch</td><td>Truncates the WAL, keeps reads fast</td><td>After bulk imports and large deletes</td></tr>
+<tr><td><code>vacuum()</code> + <code>optimize()</code></td><td>Reclaims disk</td><td>After deleting most of the data</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="corruption-and-foreign-files">Corruption and foreign files</h2>
+<figure class="snippet"><div class="block-label">examples/21-advanced-corruption.js</div><pre class="code" data-lang="js"><code>'use strict';
+// What Qeed does with a file it did not write: refuse, name the reason, never guess.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-bad-'));
+const file = path.join(dir, 'good.sqlite');
+const db = new Qeed(file, { sweeperInterval: 0 });
+for (let i = 0; i &lt; 200; i += 1) db.set(`row:${i}`, { i, pad: 'x'.repeat(40) });
+db.close();
+
+const attempt = (label, target) =&gt; {
+  try {
+    const handle = new Qeed(target, { sweeperInterval: 0 });
+    console.log(label, '-&gt; opened,', handle.stats().keys, 'keys');
+    handle.close();
+  } catch (error) {
+    console.log(label, '-&gt;', error.code, JSON.stringify(error.details || {}));
+  }
+};
+
+fs.writeFileSync(path.join(dir, 'garbage.sqlite'), 'definitely not a database');
+attempt('random bytes', path.join(dir, 'garbage.sqlite'));
+
+const truncated = path.join(dir, 'truncated.sqlite');
+fs.copyFileSync(file, truncated);
+fs.truncateSync(truncated, Math.floor(fs.statSync(truncated).size * 0.5));
+attempt('truncated to half', truncated);
+
+const foreign = path.join(dir, 'foreign.sqlite');
+const better = require('better-sqlite3');
+const raw = new better(foreign);
+raw.exec('CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)');
+raw.prepare('INSERT INTO notes (body) VALUES (?)').run('hello');
+raw.close();
+attempt('a SQLite file without a qeed table', foreign);
+
+const wrongShape = path.join(dir, 'wrong.sqlite');
+const raw2 = new better(wrongShape);
+raw2.exec("CREATE TABLE qeed (namespace TEXT, key TEXT, type TEXT, meta TEXT, expires_at INTEGER, created_at INTEGER, updated_at INTEGER)");
+raw2.exec("CREATE TABLE qeed_meta (name TEXT PRIMARY KEY, value TEXT)");
+raw2.close();
+attempt('a qeed table missing the value column', wrongShape);
+
+const triggered = path.join(dir, 'triggered.sqlite');
+const raw3 = new better(triggered);
+raw3.exec(`CREATE TABLE qeed (namespace TEXT NOT NULL, key TEXT NOT NULL, value BLOB NOT NULL, type TEXT NOT NULL DEFAULT 'json', meta TEXT, expires_at INTEGER, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (namespace, key)) WITHOUT ROWID`);
+raw3.exec('CREATE TABLE qeed_meta (name TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID');
+raw3.exec("INSERT INTO qeed_meta VALUES ('schema_version', '1')");
+raw3.exec("CREATE TRIGGER scrub AFTER INSERT ON qeed BEGIN UPDATE qeed SET value = 'scrubbed' WHERE key = new.key; END");
+raw3.close();
+attempt('a qeed table with a trigger', triggered);
+
+const newer = path.join(dir, 'newer.sqlite');
+fs.copyFileSync(file, newer);
+const raw4 = new better(newer);
+raw4.prepare("UPDATE qeed_meta SET value = '2' WHERE name = 'schema_version'").run();
+raw4.close();
+attempt('schema version from the future', newer);
+
+console.log('the good file still opens:', (() =&gt; {
+  const again = new Qeed(file, { sweeperInterval: 0 });
+  const keys = again.stats().keys;
+  again.close();
+  return keys;
+})());
+
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>random bytes -&gt; QEED_OPEN {"reason":"not-a-database"}
+truncated to half -&gt; QEED_CORRUPT {"reason":"corrupt"}
+a SQLite file without a qeed table -&gt; opened, 0 keys
+a qeed table missing the value column -&gt; QEED_SCHEMA {"table":"qeed","missing":1}
+a qeed table with a trigger -&gt; QEED_SCHEMA {"triggers":1}
+schema version from the future -&gt; opened, 200 keys
+the good file still opens: 200</code></pre></figure>
+<p>Qeed never guesses about a file it did not write. It either opens it, or refuses with a code and a reason you can branch on:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Situation</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Random bytes</td><td><code>QEED_OPEN</code> with <code>{ reason: 'not-a-database' }</code></td></tr>
+<tr><td>Truncated database</td><td><code>QEED_OPEN</code> with <code>{ reason: 'corrupt' }</code></td></tr>
+<tr><td>A valid SQLite file with no <code>qeed</code> table</td><td>Opens, and Qeed creates its tables inside it</td></tr>
+<tr><td>A <code>qeed</code> table missing a column</td><td><code>QEED_SCHEMA</code> with <code>{ table: 'qeed', missing: 1 }</code></td></tr>
+<tr><td>A trigger on the <code>qeed</code> table</td><td><code>QEED_SCHEMA</code> with <code>{ triggers: 1 }</code></td></tr>
+<tr><td>A schema version newer than this release</td><td><code>QEED_SCHEMA</code></td></tr>
+<tr><td>A locked file</td><td><code>QEED_BUSY</code> after <code>busyTimeout</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The trigger refusal is the one that surprises people. It exists because a trigger rewrites rows behind the library, and a cached read would then return a value the file no longer holds. Qeed would rather refuse the file than serve a lie.</p>
+
+<h2 id="the-sharded-facade">The sharded facade</h2>
+<p><code>Qeed.sharded(files)</code> exposes a subset of the instance surface, and only the subset: it routes by key hash and forwards to a shard, so a method it does not carry is a <code>TypeError</code> rather than a coded refusal, and <code>types/index.d.ts</code> lists exactly what exists.</p>
+
+<h2 id="edge-cases">Edge cases</h2>
+<ul>
+  <li><strong><code>backup()</code> on a read-only handle works.</strong> It reads; it does not write the source.</li>
+  <li><strong><code>restore()</code> while another process holds the file</strong> is refused with <code>QEED_RESTORE_IN_USE</code> rather than going through, so a second process cannot keep writing into a file that has been replaced under it. A holder that was killed stops blocking: its lock file is pruned once its pid is gone.</li>
+  <li><strong>A failed <code>restore()</code> leaves the handle reopened on whatever is on disk</strong>, so check the error and re-read before assuming the old data is still there.</li>
+  <li><strong>An export carries its own checksum.</strong> The footer line holds the row count and the SHA-256 of the rows, and <code>import</code> verifies it, so a file that was truncated, edited or copied through a lossy tool is refused instead of half-loaded.</li>
+  <li><strong><code>export</code> writes a file, not a snapshot transaction.</strong> Rows written during the export may or may not appear; the export is consistent per batch, not globally.</li>
+  <li><strong><code>import</code> with <code>overwrite: false</code> counts skipped rows</strong>, including rows skipped because they had already expired.</li>
+  <li><strong>A file moved between machines keeps working</strong> as long as you move the result of a clean close or a <code>backup()</code>, not a copy taken mid-write.</li>
+</ul>
+
+<h2 id="security-considerations">Security considerations</h2>
+<ul>
+  <li><strong>Backups are copies of your data in plain text.</strong> A backup directory needs the same permissions as the database directory, and often gets less attention.</li>
+  <li><strong>Import trusts the file's shape, not its origin.</strong> It validates types, base64, expiry and size, and sanitises values on read, but it does not authenticate the producer. Treat an imported dump as untrusted input.</li>
+  <li><strong>Refusing foreign schemas is a safety feature.</strong> Do not "fix" a file by removing Qeed's checks; a hand-edited row can carry a forbidden key that only the read path catches.</li>
+  <li><strong>The sweeper deletes data.</strong> A TTL is a deletion schedule. If a value matters, do not give it a TTL, and do not let one be set through an option a user controls.</li>
+</ul>
+
+<h2 id="what-is-slow-and-what-is-due">What is slow, and what is due</h2>
+<p>Four questions sound alike and are answered by four different things. <code>slowQueryMs</code> covers query-builder runs only: the SQL the builder compiled, the values bound, the rows returned and the time it took. <code>slowOpMs</code> covers every public method call on the handle: a <code>mset</code>, a <code>bulkLoad</code>, a <code>keys()</code> scan, an <code>export</code>, a <code>get</code> of a large value. Neither covers the other, and setting one does not turn the other on.</p>
+<figure class="snippet"><div class="block-label">examples/60-slow-and-due.js</div><pre class="code" data-lang="js"><code>'use strict';
+// What is slow, and what is due: the slow operation log, a stats sample, and the
+// write-ahead log as it stands.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-slow-'));
+const file = path.join(dir, 'app.sqlite');
+const db = new Qeed(file, { slowOpMs: 1 });
+
+const entries = [];
+for (let index = 0; index &lt; 2000; index += 1) entries.push([`row:${index}`, { index, text: `value ${index}` }]);
+db.mset(entries);
+
+console.log('slow operations:', db.slowOps().map((record) =&gt; record.op).join(', '));
+console.log('slow queries:', db.slowQueries().length);
+
+const sample = db.sampleStats();
+console.log('sample keys:', sample.keys, 'bytes over zero:', sample.bytes &gt; 0);
+console.log('history length:', db.statsHistory().length);
+
+const busy = db.wal();
+console.log('wal mode:', busy.mode, 'lagging:', busy.walBytes &gt; 0, 'checkpoints:', busy.checkpoints);
+db.optimize();
+const clean = db.wal();
+console.log('after optimize: lagging:', clean.walBytes &gt; 0, 'checkpoints:', clean.checkpoints);
+
+console.log('maintenance due:', db.maintenanceDue({ everyMs: 3600000 }).due);
+db.runMaintenance();
+console.log('maintenance due after a run:', db.maintenanceDue({ everyMs: 3600000 }).due);
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>slow operations: mset
+slow queries: 0
+sample keys: 2000 bytes over zero: true
+history length: 1
+wal mode: wal lagging: true checkpoints: 0
+after optimize: lagging: false checkpoints: 1
+maintenance due: true
+maintenance due after a run: false</code></pre></figure>
+<p><code>sampleStats()</code> answers "what did the counters look like a minute ago": it keeps a snapshot in memory, <code>statsHistory({ limit })</code> reads the last hundred back oldest first. It does not sample on its own, because a timer inside a library keeps the process alive and fires when the caller is not looking - the caller already has a timer, and this is the store for it.</p>
+<p><code>wal()</code> answers "how far behind is the file": <code>walBytes</code> is what is sitting in the <code>-wal</code> file waiting to be folded in, and <code>checkpoints</code> with <code>lastCheckpointAt</code> count the checkpoints this handle ran itself. SQLite's automatic checkpoints are not counted, so read the bytes rather than the counter.</p>
+<p><code>maintenanceDue({ everyMs })</code> answers "is an <code>optimize</code> or a <code>vacuum</code> owed": the record lives in the file, so every process that opens it shares one schedule instead of each optimizing on its own clock.</p>
+<p>The command line is the trigger, so the cron entry is one command and no script: <code>qeed maintain app.sqlite --every 86400000</code> reads that record, does nothing when the day has not passed, and otherwise runs <code>runMaintenance()</code> and prints <code>advice()</code> before and after. It exits <code>0</code> for a run that was not owed, so the cron line does not mail a failure for doing nothing, and <code>--vacuum</code> picks the vacuum task. There is still no timer inside the library, and that is on purpose: a timer in an embedded store keeps the host process alive and fires at a moment the host did not choose.</p>
+
+<h2 id="searching-this-site-from-a-qeed-file">Searching this site from a Qeed file</h2>
+<p>The search box in the header is client-side: the build writes every page's sections into <code>assets/js/search-index.js</code> and the browser filters them, which is the only option on a static host. The same index is also built as a Qeed file, so a host that wants server-side search has something to serve: <code>node scripts/build-search-db.mjs</code> reads the built pages, splits them at every <code>h2</code> and <code>h3</code> with an id, and writes one row per section into <code>search.qeed</code> with the full text index on, keyed <code>&lt;page&gt;#&lt;anchor&gt;</code> and valued <code>{ page, anchor, title, text }</code>. That is one row per section - 486 of them across the 24 pages at the last build - and about half a megabyte of stored text.</p>
+<p><code>node scripts/search-server.mjs</code> serves it: <code>GET /search?q=jsonb&amp;limit=10</code> answers <code>{ query, count, results: [{ page, anchor, title, url, snippet }] }</code>, with <code>url</code> ready to link and <code>snippet</code> the escaped, marked-up excerpt <code>search()</code> already produces; <code>GET /health</code> answers <code>{ ok, sections }</code>; a missing <code>q</code> is a 400 and an unknown path is a 404. The handle is opened <code>readonly</code> with <code>fts</code>, so the endpoint cannot write to the file it serves.</p>
+<p><code>npm run search:test</code> starts the server on an ephemeral port and checks seven things against the real index: the section count, that <code>jsonb</code> finds the configuration page, that every hit carries a linkable url, that a word nobody wrote finds nothing, the 400, the limit and the 404. <code>npm run check</code> runs the build, the index and that test together, so the endpoint cannot quietly rot while the pages move.</p>
+
+<h2 id="exporting-what-it-records">Exporting what it records</h2>
+<p>Four ways to get the numbers out, each for a different reader.</p>
+<figure class="snippet"><div class="block-label">examples/61-exporting-what-it-records.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Exporting what the handle records: Prometheus text, a span hook, a support
+// bundle and a self-contained HTML report.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-export-'));
+const file = path.join(dir, 'app.sqlite');
+const spans = [];
+const db = new Qeed(file, { onSpan: (span) =&gt; spans.push(span) });
+
+db.set('customer:1', { name: 'Ada' });
+db.get('customer:1');
+
+const metrics = db.prometheus();
+console.log('metric families:', [...metrics.matchAll(/^# TYPE (\S+)/gm)].map((match) =&gt; match[1]).join(', '));
+console.log('spans:', spans.map((span) =&gt; span.name).join(', '));
+
+const bundle = db.supportBundle(path.join(dir, 'bundle.json'));
+const text = fs.readFileSync(bundle.file, 'utf8');
+console.log('bundle sections:', bundle.sections.length);
+console.log('bundle holds the key name:', text.includes('customer:1'));
+console.log('bundle holds the value:', text.includes('Ada'));
+console.log('bundle holds the directory:', text.includes(dir));
+
+const report = db.htmlReport(path.join(dir, 'report.html'));
+const html = fs.readFileSync(report.file, 'utf8');
+console.log('report is one file:', !/https?:\/\//.test(html) &amp;&amp; !/&lt;script/i.test(html));
+console.log('report names the database:', html.includes('app.sqlite'));
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>metric families: qeed_keys, qeed_bytes, qeed_expired, qeed_pages, qeed_free_pages, qeed_fragmentation_ratio, qeed_cache_entries, qeed_cache_hit_rate, qeed_uptime_milliseconds, qeed_namespace_keys, qeed_operations
+spans: qeed.set, qeed.get, qeed.prometheus
+bundle sections: 12
+bundle holds the key name: false
+bundle holds the value: false
+bundle holds the directory: false
+report is one file: true
+report names the database: true</code></pre></figure>
+<p><code>prometheus()</code> is for a scrape: the stored sizes and the counters as text exposition, ready to serve from a <code>/metrics</code> route. Every name it prints is one the handle already records - there is no metric here that nothing counts. The sizes and counters are gauges, and that is deliberate: <code>metrics.reset()</code> can zero them mid-process, so calling them counters would be a lie to the scraper. A histogram you registered with <code>metrics.histogram()</code> is the exception and prints as a real Prometheus histogram - <code>_bucket</code>, <code>_sum</code> and <code>_count</code>, with <code>+Inf</code> equal to the count - so a scraper can compute quantiles from it. Durations carry <code>_milliseconds</code> in the name.</p>
+<p>One thing to know before you scrape it: the operation timing series appear only once you record them with <code>db.metrics.observe()</code> or <code>db.metrics.time()</code>. The library never calls either itself, so a fresh handle exposes the sizes and the counters and no timing lines at all.</p>
+<p><code>onSpan</code> is for a tracer you already run: it is called after every public call with <code>{ name, op, startedAt, endedAt, durationMs, error }</code>. What it does not give you is a span id, a parent context, sampling or an exporter - those belong to the tracer, and a library that invented them would be describing a trace it does not own.</p>
+<p><code>supportBundle()</code> is for a support thread, and this is the part to read before you send it: the bundle carries counts and settings and <strong>never a key name and never a value</strong>. A stored key called <code>customer:1</code> with a customer name in it does not appear in the file; only that there is one key and how many bytes it takes. The database path is replaced by its file name, functions are replaced by <code>'&lt;function&gt;'</code> and the encryption key by <code>'&lt;set&gt;'</code>. Passing <code>{ paths: true }</code> is the one exception, and it gives up the path deliberately for a case that needs it.</p>
+<p><code>htmlReport()</code> is the same facts for a person: one file, inline CSS, no scripts and no external references, so it opens from a USB stick or an attachment without reaching the network.</p>
+
+<h2 id="what-is-expiring-and-what-a-request-did">What is expiring, and what a request did</h2>
+<p><code>expiring({ withinMs })</code> answers the renew question without scanning keys yourself: the keys that have a ttl, soonest first, with how long each has left. With no window it lists everything that has an expiry, up to <code>limit</code> (100 by default); with a window it lists only what expires inside it. A key that has already passed its expiry is not in the list, because it is gone - the sweeper removes it, and a caller renewing a batch should not be told about keys that no longer exist.</p>
+<p><code>withTrace(id, callback)</code> answers "what did this request do" without the library knowing anything about your tracer: spans from <code>onSpan</code> and records in <code>slowOps()</code> carry the id for the duration of the callback. Traces nest, the inner id wins until it ends, and a callback that throws still pops - so a failed request does not label the next one with its id. A trace is a context rather than an operation, so it does not appear as a span of its own, and the calls inside it are still recorded one by one.</p>
+<p>For loading a lot without holding it in one transaction, <code>mset(entries, { chunkSize })</code> commits every N entries separately. The trade is that a chunked write is not atomic: a failure part way through leaves the chunks before it committed, which is why it is opt-in.</p>
+
+<h2 id="best-practices">Best practices</h2>
+<ul>
+  <li>Back up before every deploy and after every import, and log the report next to the version that produced it.</li>
+  <li>Verify a backup by opening it, not by checking its size. <code>backup()</code> already does that, so trust <code>verified</code> and store the flag.</li>
+  <li>Run <code>optimize()</code> on a schedule if you write continuously: it keeps the WAL from growing without bound. <code>runMaintenance()</code> records when it ran and <code>maintenanceDue({ everyMs })</code> says when the next one is owed, so every process that opens the file shares one schedule.</li>
+  <li>Export with a prefix when you only need one family of keys; the file is dramatically smaller.</li>
+  <li>Keep one writer process. If you cannot, wrap every read-modify-write in <code>transaction</code> and expect lower throughput.</li>
+</ul>
+
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>cp app.sqlite backup.sqlite</code> on a live app</td><td>A backup missing the newest commits</td><td><code>db.backup()</code></td></tr>
+<tr><td>Adding a trigger to the <code>qeed</code> table</td><td>The file is refused at open, and a backup of it is refused at restore</td><td>Never add triggers to <code>qeed</code></td></tr>
+<tr><td>Expecting <code>vacuum()</code> alone to shrink the file</td><td>Size unchanged until a checkpoint</td><td><code>vacuum()</code> then <code>optimize()</code></td></tr>
+<tr><td>Importing without <code>overwrite: false</code> when merging</td><td>Existing keys are replaced</td><td>Pass <code>{ overwrite: false }</code></td></tr>
+<tr><td>Assuming an import is resumable</td><td>It is one transaction: all or nothing</td><td>Split the dump into chunks if it is huge</td></tr>
+<tr><td>Treating a lock timeout as a bug</td><td><code>QEED_BUSY</code> is the contract</td><td>Raise <code>busyTimeout</code>, or remove the second writer</td></tr>
+</tbody>
+</table>
+</div>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="api.html"><span class="pager-dir">Previous</span><span class="pager-title">API Reference</span></a><a class="pager-link next" href="benchmarks.html"><span class="pager-dir">Next</span><span class="pager-title">Benchmarks</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

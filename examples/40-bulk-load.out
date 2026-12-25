@@ -1,0 +1,5 @@
+count 5000 skipped 0 mode bulk
+keys 5000
+one value {"index":4999,"name":"user-4999"}
+overwrite false 0 1 {"index":0,"name":"user-0"}
+overwrite true 1 {"index":0,"name":"replaced"}

@@ -1,0 +1,5 @@
+a valid user is stored
+a missing field: Value for key "default/user/grace" does not match "user/*": name must be a string, received undefined
+a wrong type: Value for key "default/user/linus" does not match "user/*": age must be a finite number, received string
+a good order returns null
+a bad one returns id must be a finite number, received string

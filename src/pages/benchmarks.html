@@ -1,0 +1,36 @@
+<h1>Benchmarks</h1>
+<p class="lead">Qeed publishes a method, not a table of numbers. A number from this machine says nothing about yours, and the one time this project published numbers they were wrong in the direction that flattered it. Here is how to measure it yourself, and what the measurement does and does not cover.</p>
+
+<h2>Run it</h2>
+<pre class="code" data-lang="bash"><code>node bench/report.mjs --preset mixed --repeats 5     # median of five runs, with machine details
+node bench/report.mjs --preset smoke --repeats 3     # about a minute
+node bench/bench.js --list                           # the presets
+node bench/bench.js --preset write-heavy --json      # one run, machine readable</code></pre>
+<p>The reporter writes a JSON file next to the script: the median, minimum and maximum ops/s for each scenario, with the CPU model, core count, memory, platform, kernel and Node version it ran on. It prints the machine and one line of warning at the end of every report, on purpose: these numbers are yours, and a comparison across machines or SQLite builds is not a comparison.</p>
+
+<h2>The protocol</h2>
+<ol>
+  <li>Use a machine you are willing to describe. The report records what it was.</li>
+  <li>Close everything else. A shared CI runner, a laptop on battery saver and a machine running a build all produce numbers that are true and useless.</li>
+  <li>Run at least five repeats.</li>
+  <li>Quote the median, and keep the spread as the caveat.</li>
+  <li>Say which preset, how many keys and how many repeats. <code>smoke</code> at a thousand keys and <code>scan</code> at two hundred thousand are different questions.</li>
+  <li>Never compare across machines, SQLite builds or load. For a comparison, run both on one machine, one after the other.</li>
+</ol>
+
+<h2>What it measures</h2>
+<p>Each scenario is a tight loop over one database file in a temporary directory, timed around the loop only. The value is a fixed object of about 200 bytes with a nested profile, an array and a string; keys are <code>user:&lt;n&gt;</code>. The scenarios are: <code>set</code> one by one, <code>set</code> inside one transaction, <code>bulkLoad</code>, <code>get</code> on sequential keys, <code>get</code> on scattered uncached keys, <code>has</code>, a filter with a limit, a count with two filters, a sort with a projection, a prefix count, a full key scan, and an export to NDJSON.</p>
+
+<h2>What it does not measure</h2>
+<ul>
+  <li>No concurrency: one process, one thread, one connection.</li>
+  <li>No mixed read and write workload; each scenario runs alone on a warm file.</li>
+  <li>No disk model: the temporary directory may be tmpfs, an SSD or a network mount, and the report names the machine, not the disk.</li>
+  <li>No comparison against another store. A fair one needs their benchmark, their version, and the same machine.</li>
+  <li>No percentiles. The report is throughput of a loop, not a distribution of individual operation times.</li>
+</ul>
+
+<h2>Why a method instead of numbers</h2>
+<p>Because the numbers this project published were once wrong. The first benchmark reported throughput from a duration it had already rounded to one decimal, so a scenario that finished in under a tenth of a millisecond divided by something that had become zero and printed an inflated figure. Nobody was lying; the measurement was simply wrong, and it was wrong in the direction that flatters the project. A method and a script that a reader runs themselves cannot flatter anyone.</p>
+
+<p>The full document, including the JSON shape and the rules, is <code>bench/method.md</code> in the package.</p>

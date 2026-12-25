@@ -1,0 +1,14 @@
+count -> 10
+count prefix -> 9
+count match -> 2
+reverse keys -> ["user:09","user:08","user:07"]
+glob keys -> ["other:1"]
+page 1 -> ["user:01","user:02","user:03","user:04"] cursor -> user:04 more -> true
+page 2 -> ["user:05","user:06","user:07","user:08"] cursor -> user:08 more -> true
+page 3 -> ["user:09"] more -> false
+stat -> {"type":"json","bytes":16,"metaBytes":15,"hasTtl":false}
+stat missing -> undefined
+getMeta -> {"tier":"gold"}
+setMeta -> true
+getMeta after -> {"tier":"platinum"}
+value unchanged -> {"name":"user1"}

@@ -1,0 +1,10 @@
+checkout-v2 in production: true
+checkout-v2 in staging: false
+new-search for 6 subjects: user-1, user-2, user-6
+user-1 twice: true true
+after the kill switch: false
+after restore: true
+every flag for user-1: {"checkout-v2":true,"new-search":true}
+defined flags: checkout-v2, new-search
+an undefined flag throws: QEED_VALIDATION
+changes seen: new-search:killed, new-search:set

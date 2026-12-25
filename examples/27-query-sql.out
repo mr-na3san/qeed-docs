@@ -1,0 +1,72 @@
+eq:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) = ?))
+  params: [30,100,0]
+= (alias):
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) = ?))
+  params: [30,100,0]
+== (alias):
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) = ?))
+  params: [30,100,0]
+ne:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) IS NOT ?))
+  params: [30,100,0]
+!= (alias):
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) IS NOT ?))
+  params: [30,100,0]
+<> (alias):
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) IS NOT ?))
+  params: [30,100,0]
+gt:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) > ?))
+  params: [30,100,0]
+gte:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) >= ?))
+  params: [30,100,0]
+lt:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) < ?))
+  params: [30,100,0]
+lte:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) <= ?))
+  params: [30,100,0]
+in:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.role') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.role') END) IN (?, ?)))
+  params: ["admin","user",100,0]
+between:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.score') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.score') END) BETWEEN ? AND ?))
+  params: [10,20,100,0]
+like:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.name') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.name') END) LIKE ? ESCAPE '\'))
+  params: ["Ada%",100,0]
+isNull:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.deletedAt') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.deletedAt') END) IS NULL))
+  params: [100,0]
+notNull:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.deletedAt') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.deletedAt') END) IS NOT NULL))
+  params: [100,0]
+shorthand equality:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.age') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.age') END) = ?))
+  params: [30,100,0]
+column field:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND ((qeed.created_at > ?))
+  params: [0,100,0]
+dot path:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.profile.city') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.profile.city') END) = ?))
+  params: ["Cairo",100,0]
+or group:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.a') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.a') END) = ? AND (CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.b') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.b') END) = ?) OR ((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.c') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.c') END) = ?))
+  params: [1,2,3,100,0]
+prefix:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?) AND qeed.key GLOB ?
+  params: ["user:*",100,0]
+sort on a value field:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?)
+  params: [100,0]
+sort on a column:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?)
+  params: [100,0]
+two sorts:
+  WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at > ?)
+  params: [100,0]
+limit and offset are bound too:
+  ) > ?)) ORDER BY qeed.key ASC LIMIT ? OFFSET ?
+  [5,10]

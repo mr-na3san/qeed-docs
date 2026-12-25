@@ -1,0 +1,7 @@
+outside a transaction both handles write: true true
+a write from the other handle inside the transaction: QEED_BUSY: Database is busy; another process holds a lock
+the transaction handle rolled back: true
+the other handle wrote nothing: true
+cached read: before
+rolled back: undo
+the rollback cleared the cache, so the value is fresh: before

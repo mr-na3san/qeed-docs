@@ -1,0 +1,5 @@
+first {"id":7,"answer":14}
+second {"id":7,"answer":14}
+computed 1 times for two reads
+keys in the cache 1
+after invalidating {"id":7,"answer":14} computed 2 times

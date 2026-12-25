@@ -1,0 +1,250 @@
+<h1>Advanced Guide</h1>
+<p class="lead">Backups you can trust, exports you can move between machines, sweeps you can drive yourself, the truth about multiple processes, the knobs that matter, and what Qeed does when the file is not what it expects.</p>
+
+<h2>Overview</h2>
+<p>This page collects the operational work around the API: everything that happens before a deploy, after a crash, or when a job needs to move data between two files. Each section is a decision you make once and then stop thinking about, which is the point.</p>
+
+<h2>Why it exists</h2>
+<p>The API reference tells you what a method returns. It does not tell you that copying a <code>.sqlite</code> file while the app runs gives you a broken backup, that a VACUUM in WAL mode does not shrink the file until a checkpoint, or that a read and a write you write yourself hold no lock between them. Those are the facts that cost a night, so they get their own page.</p>
+
+<h2>How it works internally</h2>
+<p>Three mechanisms carry most of the weight:</p>
+<ul>
+  <li><strong><code>VACUUM INTO ?</code></strong> writes a consistent snapshot of the database to a new file without blocking readers. That is what <code>backup()</code> uses, and why it is safe on a live handle.</li>
+  <li><strong>Keyset pagination</strong> on <code>(namespace, key)</code> drives <code>export</code>, in batches of 500, so a dump of a million rows uses the same memory as a dump of a thousand.</li>
+  <li><strong>The sweeper</strong> lists expired keys, deletes exactly those rows in one transaction, and emits one <code>expire</code> event with the keys it removed, so listeners and caches stay in step with the file.</li>
+</ul>
+
+<h2>Backup and restore</h2>
+{{code:examples/15-backup-restore.js|examples/15-backup-restore.js}}
+{{out:examples/15-backup-restore.out|Real output}}
+<p>What the report proves: the copy exists, it opens as SQLite, <code>PRAGMA integrity_check</code> returned <code>ok</code>, and it contains a <code>qeed</code> table with a readable schema version. If any of that fails, the partial copy is deleted before the error is raised, so you never end up with a plausible-looking file that is not a database.</p>
+<div class="callout warn">
+  <span class="callout-icon">!</span>
+  <div><p><strong>Do not copy the <code>.sqlite</code> file with <code>cp</code> while the process is running.</strong> Recent commits may still be in the <code>-wal</code> file, so the copy is a database from an earlier moment, missing the tail. Use <code>backup()</code>, or stop the process first.</p></div>
+</div>
+<p><code>restore()</code> is the mirror: it verifies the source, closes the handle, copies the file over the live one, deletes stale <code>-wal</code> and <code>-shm</code> files, reopens, and clears the cache. The handle you already hold keeps working.</p>
+<p>It refuses with <code>QEED_RESTORE_IN_USE</code> while any other handle on the same file is open, in this process or another one. Every file-backed handle registers a sidecar file under <code>&lt;file&gt;.locks/</code> holding its pid and the process start time from <code>/proc</code>; <code>restore()</code> reads those, and takes an exclusive <code>restore.marker</code> of its own for the replace. A holder whose pid is gone, is not a positive number, or is alive with a different start time is stale and is pruned. A pid that exists but cannot be signalled, which is what another user's process looks like, counts as alive, so a root-owned service blocks an unprivileged restore instead of being replaced under it. A handle whose file is replaced by something else refuses its next write with <code>QEED_FILE_REPLACED</code>, because the write would go to the old file; reads are not checked, so close and reopen a handle you keep open for reads. The lock records are ordinary files in that directory, so anything with write access to it can forge one: a holder naming a live pid blocks a restore, and a restore marker naming a pid that cannot be signalled blocks every open. That is accepted rather than defended, because the same write access can destroy the database outright, and quietly: a file truncated to nothing reopens as an empty database rather than failing.</p>
+<p>Neither works on <code>':memory:'</code>, because there is no file to write or replace. Both throw <code>BackupError</code> with a message that says so.</p>
+
+<h2>Export and import</h2>
+{{code:examples/16-export-import.js|examples/16-export-import.js}}
+{{out:examples/16-export-import.out|Real output}}
+<p>One JSON object per line, with the fields you need to reconstruct a row: <code>namespace</code>, <code>key</code>, <code>type</code>, <code>value</code>, <code>meta</code>, <code>expiresAt</code>, <code>createdAt</code>, <code>updatedAt</code>. Buffers are base64 with <code>type: 'buffer'</code>, so a dump round-trips binary data without a second encoding scheme.</p>
+<p>Import applies the entire file in one transaction. A bad line at row 900,000 rolls back the first 899,999, which is the right default: a half-imported table is worse than a failed one. The <code>count</code> and <code>skipped</code> in the report tell you what landed and what was already there.</p>
+
+<h2>TTL sweeps</h2>
+{{code:examples/19-advanced-sweep.js|examples/19-advanced-sweep.js}}
+{{out:examples/19-advanced-sweep.out|Real output}}
+<p>Three facts from that output are worth remembering:</p>
+<ul>
+  <li><strong>A limited sweep removes exactly what it announces.</strong> <code>sweep(5)</code> deletes five rows and reports five keys, so an <code>expire</code> listener never hears about a row it cannot invalidate.</li>
+  <li><strong>Reading an expired key deletes it immediately</strong>, outside the sweeper, and emits its own <code>expire</code> event with <code>swept: 1</code>.</li>
+  <li><strong>Expired rows are invisible before they are deleted.</strong> <code>keys()</code> showed one key while seven expired rows were still in the file.</li>
+</ul>
+<p>The default sweeper runs every 60 seconds and removes up to 500 rows per pass, in one transaction. If you write many short-lived keys, either lower <code>sweeperInterval</code> or call <code>db.database.sweep()</code> yourself after a batch. If you never use TTL, set <code>sweeperInterval: 0</code> and skip the timer entirely.</p>
+
+<h2>Multi-process reality</h2>
+{{code:examples/22-multiprocess.js|examples/22-multiprocess.js}}
+{{out:examples/22-multiprocess.out|Real output}}
+<p>Until 0.1.1 a counter shared by two processes lost updates, because the read and the write were separate statements with a JavaScript value in between. Since 0.2.0 every read-modify-write runs inside a transaction that takes SQLite's write lock with <code>BEGIN IMMEDIATE</code>, so the whole operation is atomic across processes and the numbers above add up.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Setup</th><th>Works</th><th>What to know</th></tr></thead>
+<tbody>
+<tr><td>One process, many handles</td><td>Yes</td><td>Caches invalidate across handles in the same process; a write through one is visible to the others</td></tr>
+<tr><td>Several read-only processes</td><td>Yes</td><td>WAL lets readers run while the writer commits. Each process has its own cache</td></tr>
+<tr><td>Several writer processes, independent keys</td><td>Yes</td><td>Writes serialise through the file lock; <code>busyTimeout</code> decides how long they wait before <code>QEED_BUSY</code></td></tr>
+<tr><td>Several writer processes, shared counters</td><td>Yes, since 0.2.0</td><td><code>inc</code>, <code>dec</code>, <code>push</code>, <code>pull</code>, <code>merge</code>, <code>update</code>, <code>ensure</code> and <code>setIf</code> hold the write lock for their whole span</td></tr>
+<tr><td>A shared cache across processes</td><td>No</td><td>Caches are per process. Open with <code>cacheConsistency: 'file'</code> to drop the cache as soon as another connection commits</td></tr>
+<tr><td>One transaction spanning processes</td><td>No</td><td>Each process has its own transaction. Two writes from two processes are two transactions, in some order</td></tr>
+</tbody>
+</table>
+</div>
+<p>What has not changed: SQLite still allows one writer at a time. Correctness is now guaranteed, throughput is not. For a write-heavy workload, batch with <code>mset</code>, <code>batch</code> or <code>transaction</code>, put a queue in front of the writer, or move the database into a worker thread so the event loop stays free.</p>
+
+<h2>Encryption at rest</h2>
+<p><code>encryptionKey</code> seals each value with AES-256-GCM: a random 12 byte IV per write, the 16 byte tag stored with the ciphertext, and no key material on disk unless you pass a passphrase, in which case a random salt lives in <code>qeed_meta</code> and scrypt stretches the passphrase against it.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Covered</th><th>Not covered</th></tr></thead>
+<tbody>
+<tr><td>Value bytes, including Buffers</td><td>Keys, namespaces and <code>meta</code>, which stay readable because rows are found by key</td></tr>
+<tr><td>Tamper detection: a changed byte fails to decrypt with <code>QEED_DECRYPT</code></td><td>Expiry timestamps, row counts and value sizes, which leak through the file</td></tr>
+<tr><td>Passphrase stretching with scrypt (N=2^15)</td><td>The SQLite file header, the schema, and the indexes</td></tr>
+<tr><td>Compression, which runs before encryption when both are on</td><td>The full text index: encrypted rows are never indexed, so <code>search()</code> cannot see them</td></tr>
+</tbody>
+</table>
+</div>
+<p>There is no in-place rekey. To change a key, open the source with the old key and copy into a new file opened with the new key:</p>
+<pre class="code" data-lang="js"><code>const source = new Qeed('old.sqlite', { encryptionKey: oldKey });
+const target = new Qeed('new.sqlite', { encryptionKey: newKey });
+
+source.transaction(() =&gt; {
+  for (const [key, value] of source.entries()) target.set(key, value);
+});
+
+source.close();
+target.close();</code></pre>
+<p>Then swap the files. Keep the old key until you have verified the new file with <code>verify({ deep: true })</code>, because a lost key is lost data: <code>repair()</code> refuses to discard rows it cannot decrypt unless you pass <code>force: true</code>.</p>
+
+<h2>Integrity checks and repair</h2>
+<p>Open the file with <code>{ quickCheck: true }</code> and the quick check runs before the first statement is prepared, so a damaged file fails at open with <code>QEED_CORRUPT</code> and <code>reason: 'quick-check'</code> instead of failing halfway through a request. It reads the file's structure, not its values.</p>
+<p><code>verify()</code> answers one question: is this file what it claims to be? It runs <code>PRAGMA integrity_check</code>, decodes every stored value, parses every <code>meta</code>, checks the audit chain when one exists, and reports each problem with the key it belongs to instead of throwing on the first.</p>
+<pre class="code" data-lang="js"><code>const report = db.verify();
+// { ok: false, checks: [...], problems: [{ type: 'value', namespace: 'default', key: 'bad', detail: '...' }] }
+
+db.repair({ quarantine: true, rebuildSearch: true, vacuum: true });
+// { quarantined: 1, removed: 1, rebuiltSearch: 1200, vacuumed: true }</code></pre>
+<p><code>repair()</code> copies an unreadable row into <code>qeed_quarantine</code> before deleting it, so nothing is destroyed silently: you can read the bytes back later and decide what to do. It refuses to run on a handle whose key cannot decrypt the rows, because that would quarantine the entire database.</p>
+
+<h2>Running it as a service</h2>
+<p>Three surfaces ship in the package, and each has one thing to get right.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Surface</th><th>Use it for</th><th>Get this right</th></tr></thead>
+<tbody>
+<tr><td><code>qeed</code> CLI</td><td>Inspection, one-off writes, backups, repairs from a shell or a cron job</td><td>Exit code 3 means the key was missing, which is not an error</td></tr>
+<tr><td><code>QeedWorker</code></td><td>A synchronous database inside an async server without blocking the loop</td><td>One connection per worker; arguments must be structured-cloneable</td></tr>
+<tr><td><code>db.listen()</code></td><td>A small internal API over HTTP</td><td>A token of at least 16 characters for anything that is not loopback, and a body cap of <code>maxValueSize + 64 KB</code> unless <code>maxBodyBytes</code> says otherwise. <code>{ allowUnauthenticated: true }</code> lifts the token requirement for a non-loopback address; <code>{ timeoutMs }</code> sets the server's request timeout, 30000 by default.</td></tr>
+</tbody>
+</table>
+</div>
+<pre class="code" data-lang="js"><code>const app = db.listen({ port: 8080, host: '127.0.0.1', token: process.env.QEED_TOKEN });
+await app.ready();
+console.log(app.url);
+
+// later
+await app.close();</code></pre>
+<p>The server binds to loopback by default and refuses to bind a public address without a token, so exposing it is a decision you make on purpose. The token is compared with <code>timingSafeEqual</code>. A body larger than <code>maxBodyBytes</code> gets <code>413</code> with the connection closed, and the rest of that body is never read.</p>
+
+<h2>Sharding, branching and vectors: what they are not</h2>
+<ul>
+  <li><strong>Sharding</strong> routes keys across files by hash. <code>query()</code> runs on every shard and merges in key order, with a global <code>limit</code> and <code>offset</code>; locks are routed by the lock name, so every process agrees which shard holds one. It has no cross-shard transaction: an <code>mset</code> that spans shards is one transaction per shard, so a failure in the second leaves the first committed. There is no rebalancing in place: <code>rebalance(files, { verify })</code> copies every key into a new shard set at its new hash home and verifies it, but it copies rather than moves, so the source keeps its data and the swap is yours to make.</li>
+  <li><strong>Branching</strong> writes a verified full copy of the file. It costs the size of the database and does not follow later writes. <code>checkout</code> is a restore. <code>mergeBranch(name, { strategy })</code> merges a branch back by last write per key (<code>'newest'</code>, the default), by filling gaps only (<code>'ours'</code>), or by taking the branch wholesale (<code>'branch'</code>); it reports what it added, updated, kept, skipped and deleted, and a <code>dryRun</code> reports without writing. Deletions are asymmetric: a key deleted on the live file after the branch was made is not written back (a sidecar, <code>.qeed-branches/&lt;file&gt;.&lt;name&gt;.sqlite.keys.json</code>, records the keys at branch time, and <code>{ readd: true }</code> overrides that), while a key deleted inside the branch now reaches the live file through a tombstone: <code>delete</code> writes a row into <code>qeed_tombstones</code>, <code>mergeBranch</code> removes the live key when that tombstone is newer than the live row, and a live write newer than the delete wins and is reported as a conflict. Writing the key again clears its tombstone, <code>tombstones()</code> lists them, and a <code>dump</code> carries them. If the sidecar is missing, the merge falls back to writing the branch's copy back.</li>
+  <li><strong>Vectors</strong> are searched by brute force by default: every query reads every vector under the prefix and scores it in JavaScript. <code>buildIndex()</code> adds an optional approximate index (deterministic k-means lists, <code>nprobe</code> lists probed per query) that trades recall for speed, refuses to answer once it is stale, and is rebuilt whole rather than updated. There is no <code>sqlite-vec</code> and no graph index.</li>
+</ul>
+
+<h2>Metrics that outlive the process</h2>
+<p>Counters live in memory and die with the handle. Two methods change that without turning the store into a metrics system: <code>flushMetrics()</code> writes one snapshot into the <code>metrics</code> namespace, and <code>storedMetrics()</code> reads the last one back. With <code>metricsStore: true</code>, closing the handle flushes for you.</p>
+<ul>
+  <li><strong>What it costs:</strong> one write per flush, not one per increment. Increments stay in memory, so the snapshot is the totals as of the flush.</li>
+  <li><strong>What it does not give you:</strong> counters since the last flush are lost if the process dies rather than closing. A crash costs you the tail, not the history.</li>
+  <li><strong>Where it lives:</strong> the <code>metrics</code> namespace, one key named <code>snapshot</code>. It does not appear among your keys, and a backup carries it like any other row.</li>
+  <li><strong>When not to use it:</strong> a high-write service that flushes often is paying a write for a snapshot it could have scraped from memory for free.</li>
+</ul>
+
+<h2>Performance tuning</h2>
+{{code:examples/20-advanced-tuning.js|examples/20-advanced-tuning.js}}
+{{out:examples/20-advanced-tuning.out|Real output}}
+<p>Read that output twice. <code>optimize()</code> truncated a 4 MB WAL to zero. <code>vacuum()</code> reported success while the file stayed at 233,472 bytes, and only after the checkpoint did it fall to 36,864. That is WAL mode working as designed: the rebuild goes to the WAL, and the main file only shrinks when the WAL is folded back.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Lever</th><th>Effect</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>transaction</code> around a batch</td><td>2-4x on writes</td><td>Always, for more than a handful of writes</td></tr>
+<tr><td><code>bulkLoad</code> to fill an empty database</td><td>1.6x over <code>mset</code> on 5,000 rows, because it skips the read before each write</td><td>Loading a dataset, not updating one</td></tr>
+<tr><td><code>cacheEntries</code></td><td>Up to about 3x on hot reads</td><td>When reads repeat on a working set</td></tr>
+<tr><td><code>cacheEnabled: false</code></td><td>About 16% faster on a one-pass scan</td><td>Batch jobs and report generators</td></tr>
+<tr><td><code>prefix()</code> before value filters</td><td>Turns a namespace scan into an index range</td><td>Whenever the key has a structure</td></tr>
+<tr><td><code>sqliteCacheSize</code></td><td>Fewer page reads on large scans</td><td>When the working set exceeds 2 MB</td></tr>
+<tr><td><code>optimize()</code> after a batch</td><td>Truncates the WAL, keeps reads fast</td><td>After bulk imports and large deletes</td></tr>
+<tr><td><code>vacuum()</code> + <code>optimize()</code></td><td>Reclaims disk</td><td>After deleting most of the data</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Corruption and foreign files</h2>
+{{code:examples/21-advanced-corruption.js|examples/21-advanced-corruption.js}}
+{{out:examples/21-advanced-corruption.out|Real output}}
+<p>Qeed never guesses about a file it did not write. It either opens it, or refuses with a code and a reason you can branch on:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Situation</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Random bytes</td><td><code>QEED_OPEN</code> with <code>{ reason: 'not-a-database' }</code></td></tr>
+<tr><td>Truncated database</td><td><code>QEED_OPEN</code> with <code>{ reason: 'corrupt' }</code></td></tr>
+<tr><td>A valid SQLite file with no <code>qeed</code> table</td><td>Opens, and Qeed creates its tables inside it</td></tr>
+<tr><td>A <code>qeed</code> table missing a column</td><td><code>QEED_SCHEMA</code> with <code>{ table: 'qeed', missing: 1 }</code></td></tr>
+<tr><td>A trigger on the <code>qeed</code> table</td><td><code>QEED_SCHEMA</code> with <code>{ triggers: 1 }</code></td></tr>
+<tr><td>A schema version newer than this release</td><td><code>QEED_SCHEMA</code></td></tr>
+<tr><td>A locked file</td><td><code>QEED_BUSY</code> after <code>busyTimeout</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The trigger refusal is the one that surprises people. It exists because a trigger rewrites rows behind the library, and a cached read would then return a value the file no longer holds. Qeed would rather refuse the file than serve a lie.</p>
+
+<h2>The sharded facade</h2>
+<p><code>Qeed.sharded(files)</code> exposes a subset of the instance surface, and only the subset: it routes by key hash and forwards to a shard, so a method it does not carry is a <code>TypeError</code> rather than a coded refusal, and <code>types/index.d.ts</code> lists exactly what exists.</p>
+
+<h2>Edge cases</h2>
+<ul>
+  <li><strong><code>backup()</code> on a read-only handle works.</strong> It reads; it does not write the source.</li>
+  <li><strong><code>restore()</code> while another process holds the file</strong> is refused with <code>QEED_RESTORE_IN_USE</code> rather than going through, so a second process cannot keep writing into a file that has been replaced under it. A holder that was killed stops blocking: its lock file is pruned once its pid is gone.</li>
+  <li><strong>A failed <code>restore()</code> leaves the handle reopened on whatever is on disk</strong>, so check the error and re-read before assuming the old data is still there.</li>
+  <li><strong>An export carries its own checksum.</strong> The footer line holds the row count and the SHA-256 of the rows, and <code>import</code> verifies it, so a file that was truncated, edited or copied through a lossy tool is refused instead of half-loaded.</li>
+  <li><strong><code>export</code> writes a file, not a snapshot transaction.</strong> Rows written during the export may or may not appear; the export is consistent per batch, not globally.</li>
+  <li><strong><code>import</code> with <code>overwrite: false</code> counts skipped rows</strong>, including rows skipped because they had already expired.</li>
+  <li><strong>A file moved between machines keeps working</strong> as long as you move the result of a clean close or a <code>backup()</code>, not a copy taken mid-write.</li>
+</ul>
+
+<h2>Security considerations</h2>
+<ul>
+  <li><strong>Backups are copies of your data in plain text.</strong> A backup directory needs the same permissions as the database directory, and often gets less attention.</li>
+  <li><strong>Import trusts the file's shape, not its origin.</strong> It validates types, base64, expiry and size, and sanitises values on read, but it does not authenticate the producer. Treat an imported dump as untrusted input.</li>
+  <li><strong>Refusing foreign schemas is a safety feature.</strong> Do not "fix" a file by removing Qeed's checks; a hand-edited row can carry a forbidden key that only the read path catches.</li>
+  <li><strong>The sweeper deletes data.</strong> A TTL is a deletion schedule. If a value matters, do not give it a TTL, and do not let one be set through an option a user controls.</li>
+</ul>
+
+<h2>What is slow, and what is due</h2>
+<p>Four questions sound alike and are answered by four different things. <code>slowQueryMs</code> covers query-builder runs only: the SQL the builder compiled, the values bound, the rows returned and the time it took. <code>slowOpMs</code> covers every public method call on the handle: a <code>mset</code>, a <code>bulkLoad</code>, a <code>keys()</code> scan, an <code>export</code>, a <code>get</code> of a large value. Neither covers the other, and setting one does not turn the other on.</p>
+{{code:examples/60-slow-and-due.js|examples/60-slow-and-due.js}}
+{{out:examples/60-slow-and-due.out|Real output}}
+<p><code>sampleStats()</code> answers "what did the counters look like a minute ago": it keeps a snapshot in memory, <code>statsHistory({ limit })</code> reads the last hundred back oldest first. It does not sample on its own, because a timer inside a library keeps the process alive and fires when the caller is not looking - the caller already has a timer, and this is the store for it.</p>
+<p><code>wal()</code> answers "how far behind is the file": <code>walBytes</code> is what is sitting in the <code>-wal</code> file waiting to be folded in, and <code>checkpoints</code> with <code>lastCheckpointAt</code> count the checkpoints this handle ran itself. SQLite's automatic checkpoints are not counted, so read the bytes rather than the counter.</p>
+<p><code>maintenanceDue({ everyMs })</code> answers "is an <code>optimize</code> or a <code>vacuum</code> owed": the record lives in the file, so every process that opens it shares one schedule instead of each optimizing on its own clock.</p>
+<p>The command line is the trigger, so the cron entry is one command and no script: <code>qeed maintain app.sqlite --every 86400000</code> reads that record, does nothing when the day has not passed, and otherwise runs <code>runMaintenance()</code> and prints <code>advice()</code> before and after. It exits <code>0</code> for a run that was not owed, so the cron line does not mail a failure for doing nothing, and <code>--vacuum</code> picks the vacuum task. There is still no timer inside the library, and that is on purpose: a timer in an embedded store keeps the host process alive and fires at a moment the host did not choose.</p>
+
+<h2>Searching this site from a Qeed file</h2>
+<p>The search box in the header is client-side: the build writes every page's sections into <code>assets/js/search-index.js</code> and the browser filters them, which is the only option on a static host. The same index is also built as a Qeed file, so a host that wants server-side search has something to serve: <code>node scripts/build-search-db.mjs</code> reads the built pages, splits them at every <code>h2</code> and <code>h3</code> with an id, and writes one row per section into <code>search.qeed</code> with the full text index on, keyed <code>&lt;page&gt;#&lt;anchor&gt;</code> and valued <code>{ page, anchor, title, text }</code>. That is one row per section - 486 of them across the 24 pages at the last build - and about half a megabyte of stored text.</p>
+<p><code>node scripts/search-server.mjs</code> serves it: <code>GET /search?q=jsonb&amp;limit=10</code> answers <code>{ query, count, results: [{ page, anchor, title, url, snippet }] }</code>, with <code>url</code> ready to link and <code>snippet</code> the escaped, marked-up excerpt <code>search()</code> already produces; <code>GET /health</code> answers <code>{ ok, sections }</code>; a missing <code>q</code> is a 400 and an unknown path is a 404. The handle is opened <code>readonly</code> with <code>fts</code>, so the endpoint cannot write to the file it serves.</p>
+<p><code>npm run search:test</code> starts the server on an ephemeral port and checks seven things against the real index: the section count, that <code>jsonb</code> finds the configuration page, that every hit carries a linkable url, that a word nobody wrote finds nothing, the 400, the limit and the 404. <code>npm run check</code> runs the build, the index and that test together, so the endpoint cannot quietly rot while the pages move.</p>
+
+<h2>Exporting what it records</h2>
+<p>Four ways to get the numbers out, each for a different reader.</p>
+{{code:examples/61-exporting-what-it-records.js|examples/61-exporting-what-it-records.js}}
+{{out:examples/61-exporting-what-it-records.out|Real output}}
+<p><code>prometheus()</code> is for a scrape: the stored sizes and the counters as text exposition, ready to serve from a <code>/metrics</code> route. Every name it prints is one the handle already records - there is no metric here that nothing counts. The sizes and counters are gauges, and that is deliberate: <code>metrics.reset()</code> can zero them mid-process, so calling them counters would be a lie to the scraper. A histogram you registered with <code>metrics.histogram()</code> is the exception and prints as a real Prometheus histogram - <code>_bucket</code>, <code>_sum</code> and <code>_count</code>, with <code>+Inf</code> equal to the count - so a scraper can compute quantiles from it. Durations carry <code>_milliseconds</code> in the name.</p>
+<p>One thing to know before you scrape it: the operation timing series appear only once you record them with <code>db.metrics.observe()</code> or <code>db.metrics.time()</code>. The library never calls either itself, so a fresh handle exposes the sizes and the counters and no timing lines at all.</p>
+<p><code>onSpan</code> is for a tracer you already run: it is called after every public call with <code>{ name, op, startedAt, endedAt, durationMs, error }</code>. What it does not give you is a span id, a parent context, sampling or an exporter - those belong to the tracer, and a library that invented them would be describing a trace it does not own.</p>
+<p><code>supportBundle()</code> is for a support thread, and this is the part to read before you send it: the bundle carries counts and settings and <strong>never a key name and never a value</strong>. A stored key called <code>customer:1</code> with a customer name in it does not appear in the file; only that there is one key and how many bytes it takes. The database path is replaced by its file name, functions are replaced by <code>'&lt;function&gt;'</code> and the encryption key by <code>'&lt;set&gt;'</code>. Passing <code>{ paths: true }</code> is the one exception, and it gives up the path deliberately for a case that needs it.</p>
+<p><code>htmlReport()</code> is the same facts for a person: one file, inline CSS, no scripts and no external references, so it opens from a USB stick or an attachment without reaching the network.</p>
+
+<h2>What is expiring, and what a request did</h2>
+<p><code>expiring({ withinMs })</code> answers the renew question without scanning keys yourself: the keys that have a ttl, soonest first, with how long each has left. With no window it lists everything that has an expiry, up to <code>limit</code> (100 by default); with a window it lists only what expires inside it. A key that has already passed its expiry is not in the list, because it is gone - the sweeper removes it, and a caller renewing a batch should not be told about keys that no longer exist.</p>
+<p><code>withTrace(id, callback)</code> answers "what did this request do" without the library knowing anything about your tracer: spans from <code>onSpan</code> and records in <code>slowOps()</code> carry the id for the duration of the callback. Traces nest, the inner id wins until it ends, and a callback that throws still pops - so a failed request does not label the next one with its id. A trace is a context rather than an operation, so it does not appear as a span of its own, and the calls inside it are still recorded one by one.</p>
+<p>For loading a lot without holding it in one transaction, <code>mset(entries, { chunkSize })</code> commits every N entries separately. The trade is that a chunked write is not atomic: a failure part way through leaves the chunks before it committed, which is why it is opt-in.</p>
+
+<h2>Best practices</h2>
+<ul>
+  <li>Back up before every deploy and after every import, and log the report next to the version that produced it.</li>
+  <li>Verify a backup by opening it, not by checking its size. <code>backup()</code> already does that, so trust <code>verified</code> and store the flag.</li>
+  <li>Run <code>optimize()</code> on a schedule if you write continuously: it keeps the WAL from growing without bound. <code>runMaintenance()</code> records when it ran and <code>maintenanceDue({ everyMs })</code> says when the next one is owed, so every process that opens the file shares one schedule.</li>
+  <li>Export with a prefix when you only need one family of keys; the file is dramatically smaller.</li>
+  <li>Keep one writer process. If you cannot, wrap every read-modify-write in <code>transaction</code> and expect lower throughput.</li>
+</ul>
+
+<h2>Common mistakes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>cp app.sqlite backup.sqlite</code> on a live app</td><td>A backup missing the newest commits</td><td><code>db.backup()</code></td></tr>
+<tr><td>Adding a trigger to the <code>qeed</code> table</td><td>The file is refused at open, and a backup of it is refused at restore</td><td>Never add triggers to <code>qeed</code></td></tr>
+<tr><td>Expecting <code>vacuum()</code> alone to shrink the file</td><td>Size unchanged until a checkpoint</td><td><code>vacuum()</code> then <code>optimize()</code></td></tr>
+<tr><td>Importing without <code>overwrite: false</code> when merging</td><td>Existing keys are replaced</td><td>Pass <code>{ overwrite: false }</code></td></tr>
+<tr><td>Assuming an import is resumable</td><td>It is one transaction: all or nothing</td><td>Split the dump into chunks if it is huge</td></tr>
+<tr><td>Treating a lock timeout as a bug</td><td><code>QEED_BUSY</code> is the contract</td><td>Raise <code>busyTimeout</code>, or remove the second writer</td></tr>
+</tbody>
+</table>
+</div>

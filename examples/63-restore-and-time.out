@@ -1,0 +1,7 @@
+dry run ok: true keys: 2 schema: 3
+namespaces it would create: live, staging
+target written: false
+restored namespaces: live, staging
+session alive: token
+session after the clock moved a minute: undefined
+skew noticed: 1 backwards by: 120000

@@ -1,0 +1,6 @@
+limit 200000 maxPages 48 remaining starts above zero true
+stopped QEED_DISK_FULL file-size
+wrote 370 rows
+remaining now 0
+file size under limit true
+still readable 200

@@ -1,0 +1,7 @@
+keys the handle can see user:1,user:2
+outside the prefix: QEED_SCOPE
+a batch is checked too: QEED_SCOPE
+a read-only handle reads Ada
+a read-only handle refuses a write: QEED_READONLY
+a query cannot widen the prefix: QEED_SCOPE
+rows the scoped query returns 2

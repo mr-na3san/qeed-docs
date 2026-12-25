@@ -1,0 +1,12 @@
+routes: GET /users, GET /users/:key, PUT /users/:key, DELETE /users/:key
+create: 201 {"key":"u:1","value":{"name":"ada"}}
+replace: 200 {"key":"u:1","value":{"name":"ada lovelace"}}
+read: 200 {"key":"u:1","value":{"name":"ada lovelace"}}
+it is a plain key in the namespace: {"name":"ada lovelace"}
+read a missing key: 404 {"error":"not found"}
+write without a body: 400 {"error":"a request body is required"}
+bad limit: 400 {"error":"limit must be a whole number from 1 to 1000"}
+list: 200 {"items":[{"key":"u:1","value":{"name":"ada lovelace"}}]}
+delete: 204 null
+delete again: 404 {"error":"not found"}
+unrouted: no route for POST /users

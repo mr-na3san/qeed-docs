@@ -1,0 +1,7 @@
+first run {"name":"add-roles","applied":true}
+second run {"name":"add-roles","applied":false}
+a migration that throws: half way
+its write was rolled back: member
+an async migration: migrate needs a synchronous function; an async one would write after the transaction closed
+nothing wrote after the transaction: undefined
+migrations that ran add-roles

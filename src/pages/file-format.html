@@ -1,0 +1,23 @@
+<h1>What is guaranteed about the file</h1>
+<p>Qeed stores everything in one SQLite file. This page says what you may rely on and what you may not, and it is deliberately short. There is no table-by-table specification, and that is a decision rather than an omission: a published schema is a promise to every future change, and the promise about the file format belongs to the person who owns the package, not to whoever wrote the last table.</p>
+
+<h2>What you may rely on</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Guarantee</th><th>What it means in practice</th></tr></thead>
+<tbody>
+<tr><td>It is a SQLite file</td><td>Any SQLite tool opens it. <code>sqlite3 app.sqlite ".tables"</code> works, and so does a SQLite viewer. You can copy it, back it up with <code>sqlite3 .backup</code>, and put it on a filesystem that supports locking.</td></tr>
+<tr><td><code>schema_version</code> lives in <code>qeed_meta</code></td><td>One row, <code>SELECT value FROM qeed_meta WHERE name = 'schema_version'</code>. It is the number <code>stats().schemaVersion</code> reports and the number a restore checks; <code>health()</code> reports the package version in <code>version</code>, not the schema version.</td></tr>
+<tr><td>Values are JSON or Buffers</td><td>A stored value is either JSON - anything <code>JSON.stringify</code> accepts, plus what the serialiser handles beyond it - or a <code>Buffer</code>. Nothing else is stored, so nothing else needs decoding.</td></tr>
+<tr><td>Migrations are automatic and one-way</td><td>Opening an older file migrates it forward without a command to run. An older version of Qeed cannot open a newer file, and it refuses rather than guessing.</td></tr>
+<tr><td>The file is self-describing enough to refuse</td><td>A file from another version fails with a clear error instead of half-working. That is what the version row and the migration path are for.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>What you may not rely on</h2>
+<p>The tables, their columns, their indexes and the names of the keys inside <code>qeed_meta</code> are internal. They may change within a major version as long as the library migrates its own files, and anything you write with raw SQL against them is yours to keep working. The same goes for the shape of a stored row and for the order of rows a query returns without an explicit <code>sort</code>.</p>
+<p>If you need to read the file with something other than Qeed, use the exports rather than the tables: <code>export()</code> and <code>exportCSV()</code> write a documented format, <code>dump()</code> writes a SQL script, and <code>supportBundle()</code> writes the diagnostics. Those are the surfaces that carry a promise.</p>
+
+<h2>What would change this page</h2>
+<p>A published specification. If one is ever written, it belongs in a major version with the format frozen from that point, and it would replace this page rather than sit next to it. Until then, this is the honest version: a SQLite file with a version row, opaque values, automatic migration, and internal tables.</p>

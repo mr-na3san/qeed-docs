@@ -1,0 +1,4 @@
+debug transaction - rolled back
+the transaction failed: no
+debug close - database closing
+counted [{"name":"options.cacheTtl","message":"use cacheEntries instead","count":2,"warned":true}]

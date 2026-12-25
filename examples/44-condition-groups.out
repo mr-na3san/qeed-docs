@@ -1,0 +1,4 @@
+(core or design) and (score>=10 or pinned/plain) key0,key1,key2
+ops and (score<5 or pinned) key4
+design or pinned key0,key2,key4
+empty group QEED_QUERY

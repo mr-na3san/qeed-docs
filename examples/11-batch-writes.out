@@ -1,0 +1,5 @@
+one write per key : 208.4 ms 23995 ops/s
+one transaction   : 63.6 ms 78585 ops/s
+speed-up          : 3.27x
+rows after both   : 5000
+read+write batch  : 152.5 ms

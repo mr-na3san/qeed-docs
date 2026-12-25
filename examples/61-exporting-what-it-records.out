@@ -1,0 +1,8 @@
+metric families: qeed_keys, qeed_bytes, qeed_expired, qeed_pages, qeed_free_pages, qeed_fragmentation_ratio, qeed_cache_entries, qeed_cache_hit_rate, qeed_uptime_milliseconds, qeed_namespace_keys, qeed_operations
+spans: qeed.set, qeed.get, qeed.prometheus
+bundle sections: 12
+bundle holds the key name: false
+bundle holds the value: false
+bundle holds the directory: false
+report is one file: true
+report names the database: true

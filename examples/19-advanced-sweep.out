@@ -1,0 +1,10 @@
+rows written: 13
+expired but unswept: 12
+visible keys: 1
+sweep(limit 5) removed: 5
+after one limited sweep: 1 rows left, 7 expired
+announced so far: [5]
+second sweep removed: 7
+after second sweep: 1 rows left, 0 expired
+every announced key was really deleted: true
+total keys announced: 12

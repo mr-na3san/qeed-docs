@@ -1,0 +1,7 @@
+cache entries before warm: 0
+warm: {"warmed":20,"skipped":0,"keys":20}
+cache entries after warm: 20
+first miss: undefined
+second miss: undefined
+negative hits: 1
+after a write: now it exists

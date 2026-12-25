@@ -1,0 +1,10 @@
+advice -> {"freePages":0,"liveKeys":2,"actions":["none"]}
+backupReport -> {"integrity":"ok","keys":2,"namespaces":2}
+exportCSV -> {"rows":2,"lines":3}
+dump -> {"rows":2,"hasMeta":true}
+exportSchema -> {"tables":8}
+restoreTo -> {"n":1}
+refresh before -> false
+refresh after -> true {"n":3}
+optionsFromEnv -> {"namespace":"work","busyTimeout":250,"fts":true}
+reopen -> app true

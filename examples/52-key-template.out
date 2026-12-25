@@ -1,0 +1,7 @@
+built user/42/name
+parsed {"id":42,"field":"name"}
+a wrong type parses to null
+matches true false
+build refuses a wrong type: QEED_VALIDATION
+a built key passes the schema
+a hand-written key does not: QEED_INVALID_KEY

@@ -1,0 +1,9 @@
+members: worker-1, worker-2
+worker-1 campaigns: {"elected":true,"term":1,"fence":1}
+worker-2 campaigns: {"elected":false,"leader":"worker-1"}
+leader write: {"index":1,"term":1,"fence":1,"result":1}
+follower write refused: QEED_NOT_LEADER
+follower applied: {"applied":1,"appliedIndex":1}
+worker-2 takes over: {"term":2,"fence":2}
+stale fence refused: QEED_NOT_LEADER
+status: {"name":"jobs","nodeId":"worker-2","leader":"worker-2","term":2,"fence":2,"isLeader":true,"members":2,"alive":2,"lastIndex":1,"logLength":1}

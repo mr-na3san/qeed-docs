@@ -1,0 +1,5 @@
+(open AND priority >= 5) OR team = web: [ 'a', 'c', 'd' ]
+the condition group as SQL:
+  ((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.status') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.status') END) = ? AND (CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.priority') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.priority') END) >= ?) OR ((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.team') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.team') END) = ?)) ORDER BY qeed.key ASC LIMIT ? OFFSET ?
+open AND priority >= 5: [ 'a' ]
+a leading orWhere still starts one group: [ 'c', 'd' ]

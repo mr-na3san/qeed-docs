@@ -1,0 +1,11 @@
+ping: PONG
+set: OK get: 1 missing: null
+incr: 2 incrby 10: 12 decr: 11
+exists: 1 del: 1 del again: 0
+mget: ["ada","grace",null]
+keys: user:1, user:2
+ttl of a key set with 60 seconds: 60
+ttl of a key without one: -1 of a missing key: -2
+expire: 1 ttl now: 30 persist: 1 ttl: -1
+first page: session, user:1 cursor: 2
+dbsize: 3 flushdb removed: 3 dbsize now: 0

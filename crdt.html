@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRDT Sync · Qeed</title>
+<meta name="description" content="Replicated documents that merge without a server: per-field logical clocks, last-writer-wins scalars, OR-Sets and RGA lists.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="crdt">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link is-current" href="crdt.html" aria-current="page">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>CRDT Sync</h1>
+<p class="lead">Replicated documents that merge without a server: several replicas take writes while apart, exchange operations later, and end up with the same value. The data types and the merge ship here. The transport is yours.</p>
+
+<h2 id="what-it-is">What it is</h2>
+<p><code>db.crdt()</code> keeps a document as a log of operations instead of a single row. Each operation carries a hybrid logical clock: wall clock milliseconds, a counter for events inside the same millisecond, and the replica id as the final tie break. Merging is a pure function of the operation set, so the order operations arrive in does not change the result.</p>
+<figure class="snippet"><div class="block-label">examples/33-crdt.js</div><pre class="code" data-lang="js"><code>'use strict';
+
+const Qeed = require('@na3san/qeed');
+
+const phone = new Qeed(':memory:');
+const laptop = new Qeed(':memory:');
+const onPhone = phone.crdt({ replicaId: 'phone' });
+const onLaptop = laptop.crdt({ replicaId: 'laptop' });
+
+const phoneDoc = onPhone.doc('note');
+const laptopDoc = onLaptop.doc('note');
+const show = (value) =&gt; JSON.stringify(value);
+
+phoneDoc.set('title', 'Groceries');
+phoneDoc.add('tags', 'home');
+phoneDoc.insert('items', 0, 'milk');
+laptopDoc.set('owner', 'ada');
+laptopDoc.add('tags', 'errand');
+laptopDoc.insert('items', 0, 'bread');
+
+console.log('phone before sync:', show(phoneDoc.value()));
+console.log('laptop before sync:', show(laptopDoc.value()));
+
+const result = onPhone.sync(onLaptop);
+console.log('sync:', show(result));
+console.log('phone after sync:', show(phoneDoc.value()));
+console.log('laptop after sync:', show(laptopDoc.value()));
+console.log('the two agree:', show(phoneDoc.value()) === show(laptopDoc.value()));
+
+phoneDoc.set('title', 'Groceries and bread');
+laptopDoc.set('title', 'Weekend list');
+onPhone.sync(onLaptop);
+const winner = phoneDoc.get('title');
+const bothAgree = show(winner) === show(laptopDoc.get('title'));
+const oneOfTheTwo = winner === 'Groceries and bread' || winner === 'Weekend list';
+console.log('both replicas agree on the winner:', bothAgree);
+console.log('the winner is one of the two writes:', oneOfTheTwo);
+
+phoneDoc.remove('tags', 'home');
+onPhone.sync(onLaptop);
+laptopDoc.add('tags', 'home');
+onPhone.sync(onLaptop);
+console.log('tags after a concurrent re-add:', show(phoneDoc.value().tags.sort()));
+
+const fresh = new Qeed(':memory:');
+const replica = fresh.crdt({ replicaId: 'fresh' });
+const applied = replica.applyOps(onPhone.exportOps().reverse());
+console.log('operations replayed backwards:', show(applied));
+const rebuilt = show(replica.doc('note').value());
+console.log('rebuilt state matches:', rebuilt === show(phoneDoc.value()));
+
+phone.close();
+laptop.close();
+fresh.close();</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>phone before sync: {"title":"Groceries","tags":["home"],"items":["milk"]}
+laptop before sync: {"owner":"ada","tags":["errand"],"items":["bread"]}
+sync: {"sent":3,"received":3}
+phone after sync: {"title":"Groceries","owner":"ada","tags":["home","errand"],"items":["bread","milk"]}
+laptop after sync: {"title":"Groceries","owner":"ada","tags":["home","errand"],"items":["bread","milk"]}
+the two agree: true
+both replicas agree on the winner: true
+the winner is one of the two writes: true
+tags after a concurrent re-add: ["errand","home"]
+operations replayed backwards: {"applied":10,"skipped":0}
+rebuilt state matches: true</code></pre></figure>
+
+<h2 id="per-field-clocks-one-rule-per-type">Per-field clocks, one rule per type</h2>
+<p>A document holds three kinds of field, and each has its own merge rule. All of them are deterministic: the same operations in any order give the same value.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Field</th><th>Merge rule</th><th>What a conflict looks like</th></tr></thead>
+<tbody>
+<tr><td>Scalar<br><code>set</code>, <code>get</code></td><td>Last writer wins, decided by the clock.</td><td>The later clock wins everywhere. The earlier value is gone, not kept as a conflict.</td></tr>
+<tr><td>Set<br><code>add</code>, <code>remove</code></td><td>OR-Set: every add carries a tag, a remove drops only the tags it has seen.</td><td>An add the remover never saw survives the remove. Removing an element both sides saw removes it everywhere.</td></tr>
+<tr><td>List<br><code>insert</code>, <code>deleteAt</code></td><td>RGA: each entry names the entry it was inserted after.</td><td>Concurrent inserts at the same position are ordered by clock, newest closest to the anchor. Every replica builds the same list.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>value()</code> returns all three together as one object: scalars as they stand, sets as arrays in insertion order, lists in their merged order.</p>
+
+<h2 id="what-a-merge-discarded">What a merge discarded</h2>
+<p>A scalar resolves by clock, so the losing write leaves the document and the merge reports nothing about it. <code>conflicts()</code> reads the log and says what was lost: one entry per field more than one replica wrote, carrying the winner and every other replica's last write on that field, with the clocks that decided it.</p>
+<figure class="snippet"><div class="block-label">examples/59-crdt-conflicts.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Two replicas write the same field while apart. After the merge, conflicts() says
+// which write won and which one the merge discarded.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-conflicts-'));
+const phone = new Qeed(path.join(dir, 'phone.sqlite')).crdt({ replicaId: 'phone' });
+const laptop = new Qeed(path.join(dir, 'laptop.sqlite')).crdt({ replicaId: 'laptop' });
+
+phone.doc('profile').set('name', 'Ada');
+laptop.doc('profile').set('name', 'Grace');
+phone.doc('profile').set('city', 'Cairo');
+laptop.doc('profile').add('tags', 'work');
+
+phone.sync(laptop);
+
+console.log('value:', JSON.stringify(phone.doc('profile').value()));
+const conflicts = phone.conflicts();
+console.log('contested fields:', conflicts.map((entry) =&gt; entry.field).join(', '));
+console.log('winner:', conflicts[0].winner.replica, JSON.stringify(conflicts[0].winner.value));
+console.log('discarded:', conflicts[0].discarded.map((entry) =&gt; `${entry.replica} ${JSON.stringify(entry.value)}`).join(', '));
+
+phone.compact();
+console.log('after compaction:', phone.conflicts().length);
+console.log('value is still:', phone.doc('profile').get('name'));
+
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>value: {"name":"Grace","city":"Cairo","tags":["work"]}
+contested fields: name
+winner: laptop "Grace"
+discarded: phone "Ada"
+after compaction: 0
+value is still: Grace</code></pre></figure>
+<p>Read it as "these writes lost", not as "these writes were concurrent". Without vector clocks the library cannot tell a write made while disconnected from one made later on another device; the clock only orders them. <code>compact()</code> drops the losing register, so the report empties once the log is compacted - the example shows both, and the suite pins the behaviour.</p>
+
+<h2 id="exchanging-operations">Exchanging operations</h2>
+<pre class="code" data-lang="js"><code>const replica = db.crdt({ replicaId: 'phone' });   // stable per replica; generated when omitted
+const doc = replica.doc('note');
+
+replica.exportOps();                    // everything this replica holds, oldest first
+replica.exportOps({ since: lastSeen }); // only operations newer than a clock timestamp
+replica.exportOps({ doc: 'note' });     // only one document
+
+replica.applyOps(incoming);             // { applied, skipped }
+replica.sync(otherReplica);             // both directions in one call: { sent, received }
+replica.state('note');                  // the merged value without materialising a doc handle
+replica.sequence('note', 'items');      // [{ id, value }, ...] with entry ids
+replica.documents();                    // every document name this replica knows
+replica.size();                         // operations held</code></pre>
+<p>Applying an operation twice is a no-op, so a lost acknowledgement only costs a resend. An operation that fails validation is counted in <code>skipped</code> rather than thrown, so a peer sending garbage cannot take down the receiving replica.</p>
+
+<h2 id="order-of-arrival-does-not-matter">Order of arrival does not matter</h2>
+<p>An insert can arrive before the entry it points at. Until the anchor appears the entry sits at the root of the list; once the anchor arrives both replicas place it the same way. Nothing is dropped, and the last example on this page shows the whole log replayed backwards into a fresh replica and rebuilding the same state.</p>
+
+<h2 id="compaction">Compaction</h2>
+<p>The log is what makes a replica self-describing, and it is also what grows. <code>compact()</code> rewrites it as a smaller equivalent operation set: a register that a later write superseded is dropped and a set add that a remove already suppresses is dropped. Every seq-insert stays, including a deleted one, because a late insert anchored to a dropped entry would land in a different position on each replica; every delete and every remove stays too. No clock changes.</p>
+<pre class="code" data-lang="js"><code>replica.size();                    // operations held
+replica.compact();                 // { documents, kept, dropped }
+replica.compact({ doc: 'note' });  // one document only</code></pre>
+<p>What that buys: a replica that syncs afterwards converges on the same state, and an old operation that arrives late is still suppressed by the tombstone that covered it, because the tombstone is exactly what compaction kept. What it does not buy: a constant size. The live state plus the tombstones is the floor, so a document edited and pruned forever still accumulates deletes. Nothing schedules compaction for you.</p>
+
+<h2 id="moving-operations-between-machines">Moving operations between machines</h2>
+<p>There is a file transport for a shared folder, a synced drive or a USB stick:</p>
+<pre class="code" data-lang="js"><code>replica.exportTo('/shared/phone.ndjson');                   // header plus one operation per line
+replica.exportTo('/shared/phone.ndjson', { append: true });  // accumulate a stream instead
+replica.applyFrom('/shared/laptop.ndjson');                  // { applied, skipped, malformed, headers }</code></pre>
+<p>The file starts with a header naming the format and the version, so a file from another version is refused instead of half-applied, and a line that is not JSON is counted in <code>malformed</code> rather than breaking the import. Reading the same file twice applies nothing the second time.</p>
+
+<h2 id="what-this-does-not-do">What this does not do</h2>
+<p>Read this before planning a sync feature on top of it.</p>
+<ul>
+<li><strong>No network transport.</strong> There are no sockets, no gossip, no presence, no discovery and no authentication of a peer. The file transport assumes the folder is moved by something you trust, and it does not lock or claim files, so two writers on one file will interleave.</li>
+<li><strong>Compaction is manual and bounded by tombstones.</strong> <code>compact()</code> drops superseded registers and suppressed adds, but every seq-insert, delete and remove stays, so a list that is edited and pruned forever still grows. Nothing runs it on a schedule, and there is no snapshot-and-truncate.</li>
+<li><strong>No schema.</strong> Document and field names are validated; their shape is not. One replica can put a string where another put a list, and the merge will not object.</li>
+<li><strong>No authentication of replica ids.</strong> An id is trusted, not verified, and two replicas sharing one id will corrupt each other's sequence numbers.</li>
+<li><strong>Not a distributed database.</strong> The file is still one SQLite file on one disk. <code>crdt()</code> gives you replicated documents inside that file, not a cluster.</li>
+</ul>
+
+<h2 id="what-is-tested">What is tested</h2>
+<p><code>test/crdt.test.js</code> proves convergence two ways, and proves that compaction preserves the state and still converges over 30 randomised seeds: two divergent replicas receive the same operations in opposite orders and must agree, and a randomised test does the same over 100 seeds with three replicas, random edits and a random sync order. <code>test/fuzz.test.js</code> adds 120 cases for shuffled delivery, out-of-order replay and garbage mixed into a valid stream, and <code>test/hostile.test.js</code> adds 74 attack cases over the CRDT surface: bad replica ids, document and field names, malformed operations and clocks, values JSON cannot hold, and floods of junk operations.</p>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="file-format.html"><span class="pager-dir">Previous</span><span class="pager-title">The File Format</span></a><a class="pager-link next" href="cluster.html"><span class="pager-dir">Next</span><span class="pager-title">Consensus Clustering</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

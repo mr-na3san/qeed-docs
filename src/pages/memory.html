@@ -1,0 +1,48 @@
+<h1>Agent Memory</h1>
+<p class="lead">A memory an agent writes to and recalls from: text stored with a vector, one query that searches by words and by vector together, a reranking step, and a policy for what is forgotten. Nothing here calls a vendor; the embedder is yours to plug in.</p>
+
+<h2>What it is</h2>
+<p><code>db.memory()</code> keeps each memory as a record plus a vector. <code>recall()</code> runs the query down both paths at once - the full text index and the vector store - fuses the two rankings, weights them by importance and recency, then reranks. The result tells you which path contributed what, so a ranking you did not expect is explainable.</p>
+{{code:examples/35-memory.js|examples/35-memory.js}}
+{{out:examples/35-memory.out|Real output}}
+
+<h2>How a recall is scored</h2>
+<ol>
+<li><strong>Lexical.</strong> Each term of the query is searched in the full text index on its own, because the index matches every term at once and a natural language question rarely does. Hits are ranked per term.</li>
+<li><strong>Semantic.</strong> The query is embedded and compared with every stored vector by cosine similarity; only positive similarity counts.</li>
+<li><strong>Fusion.</strong> The two rankings are combined with reciprocal rank fusion, weighted by <code>lexicalWeight</code> and <code>semanticWeight</code>. Rank matters, not the raw score, so a bm25 value and a cosine value never have to be comparable.</li>
+<li><strong>Importance and recency.</strong> The fused score is multiplied by <code>0.5 + importance</code> and by a decay that halves every <code>halfLife</code> milliseconds since the memory was last updated.</li>
+<li><strong>Reranking.</strong> The default reranker adds token overlap, so an exact word match beats a vector neighbour that shares nothing with the query. <code>rerank(query, candidates)</code> replaces it.</li>
+</ol>
+<p>Without a full text index the vector path still answers and <code>sources.lexical</code> is <code>0</code>.</p>
+
+<h2>The provider is pluggable</h2>
+<p><code>embedder</code> is any synchronous <code>(text) =&gt; vector</code>, or an object with an <code>embed(text)</code> method. The bundled <code>hashingEmbedder({ dims })</code> hashes tokens into buckets and normalises: it is <strong>lexical, not semantic</strong>, so "car" and "automobile" do not land near each other. That is the honest default, not a stand-in for a model.</p>
+<p>Because this library is synchronous, an asynchronous provider is used out of band: compute the vector in your own pipeline and pass it with <code>remember(text, { vector })</code>. <code>recall</code> then uses it like any other.</p>
+
+<h2>What is remembered, what is forgotten</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Control</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>importance</code> (0 to 1)</td><td>Raises a memory in the ranking and protects it from capacity eviction.</td></tr>
+<tr><td><code>lastAccessAt</code>, <code>hits</code></td><td>Every recall counts as use, so recency follows what is actually retrieved. <code>touch: false</code> opts out.</td></tr>
+<tr><td><code>ttl</code></td><td>Memories older than this are removed by <code>prune()</code>.</td></tr>
+<tr><td><code>maxItems</code></td><td>Capacity, enforced as memories are added: the lowest scoring ones (importance x recency x hits) go.</td></tr>
+<tr><td><code>forget(id)</code>, <code>prune()</code></td><td>Explicit removal, and the policy run on demand.</td></tr>
+<tr><td><code>dedupe</code></td><td>A cosine threshold: a near duplicate is folded into the memory it matches instead of stored twice. The higher importance wins, metadata is merged, the creation time is kept, and <code>remember</code> returns <code>merged: true</code> with the id it landed on.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>What this does not do</h2>
+<ul>
+<li><strong>No model is bundled.</strong> The default embedder is lexical hashing. Semantic recall across synonyms needs a model you provide.</li>
+<li><strong>No extraction or summarisation.</strong> Nothing reads a conversation and decides what to remember, and nothing rewrites a memory shorter. You call <code>remember</code> with the text.</li>
+<li><strong>Dedupe is a threshold, not a judgement.</strong> With <code>dedupe</code> set, a vector that is close enough is treated as the same memory. Two memories that mean the same thing in different words are only folded if your embedder puts them close, and nothing decides which of the two texts to keep.</li>
+<li><strong>The vector search is a full scan.</strong> It rides on <code>db.vectors()</code>, so cost grows linearly with the number of memories and there is no approximate index.</li>
+<li><strong>No cross-process coordination.</strong> Two processes writing the same memory name share the file, and the usual single-writer rules apply.</li>
+</ul>
+
+<h2>What is tested</h2>
+<p><code>test/memory.test.js</code> covers the embedder, storing and re-storing, recall through both paths, the fallback without a full text index, a custom reranker, importance in the ranking, a pluggable provider, a pre-computed vector, access counting, forget, ttl expiry, capacity, isolation by name and namespace, survival across a reopen, and the validation surface. <code>test/fuzz.test.js</code> adds 30 cases: random remember/prune/recall churn checking that items and vectors never drift apart, that capacity always holds, that no hit is a memory that is not stored, and that the same query ranks the same way twice. <code>test/hostile.test.js</code> adds 52 attack cases over names, options, texts, importances, queries, k values, a reranker that returns nonsense, mismatched vector sizes and a value JSON cannot hold.</p>

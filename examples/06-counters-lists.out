@@ -1,0 +1,19 @@
+inc on a missing key: 1
+inc by 5: 6
+dec by 2: 4
+inc by -10: -6
+stored value: -6
+inc keeps the existing expiry: true
+push one: 2
+push several: 4
+queue: ["job-1","job-2","job-3","job-4"]
+pull by value: 3
+pull by predicate: 2
+queue now: ["job-1","job-3"]
+pull on a missing key: 0
+pull compares objects deeply: 1 [{"id":2}]
+inc on a string -> QEED_INVALID_VALUE: inc requires the existing value to be a number
+push on an object -> QEED_INVALID_VALUE: push requires the existing value to be an array
+pull on an object -> QEED_INVALID_VALUE: pull requires the existing value to be an array
+inc past the safe range -> QEED_INVALID_VALUE: inc result is outside the safe integer range
+inc with a non-number amount -> QEED_INVALID_VALUE: inc amount must be a finite number

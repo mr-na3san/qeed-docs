@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Queue · Qeed</title>
+<meta name="description" content="A durable queue in the same file: priorities, leases, backoff, cron schedules and a worker loop.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="queue">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link is-current" href="queue.html" aria-current="page">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Job Queue</h1>
+<p class="lead">A durable queue that lives in the same file as the data it changes, so a job and its side effects commit together. Priorities, delays, expiring leases, backoff and cron, with no extra dependency and no second process to run.</p>
+
+<h2 id="why-it-exists">Why it exists</h2>
+<p>The usual reason to reach for a queue is that something slow or unreliable has to happen outside the request that triggered it: sending mail, calling a flaky API, resizing an image. Putting that in a separate service means two systems that can disagree, and a window where the database changed but the job never ran.</p>
+<p>Qeed's queue is a set of rows in the same SQLite file. A job that is written in the same transaction as the change it describes cannot be lost, and a job that runs cannot see a half-committed world. The trade is the one Qeed already makes: one writer at a time, synchronous, embedded.</p>
+
+<h2 id="adding-work">Adding work</h2>
+<pre class="code" data-lang="js"><code>const queue = db.queue('email', { lease: 60_000 });
+
+queue.add({ to: 'ada@example.com', subject: 'Welcome' });
+queue.add({ to: 'grace@example.com' }, { priority: 10 });        // jumps the line
+queue.add({ to: 'linus@example.com' }, { delay: 5 * 60_000 });   // due in five minutes
+queue.add({ to: 'ken@example.com' }, { maxAttempts: 3, ttl: 86_400_000 });</code></pre>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>delay</code></td><td><code>0</code></td><td>Milliseconds before the job is due.</td></tr>
+<tr><td><code>priority</code></td><td><code>0</code></td><td>Higher runs first. Ties run in the order they were added.</td></tr>
+<tr><td><code>maxAttempts</code></td><td><code>5</code></td><td>Attempts before the job is marked <code>failed</code>.</td></tr>
+<tr><td><code>id</code></td><td>generated</td><td>Your own id, which makes <code>add</code> idempotent when you can derive one.</td></tr>
+<tr><td><code>ttl</code></td><td>none</td><td>Expiry for the job row itself.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="claiming-and-completing">Claiming and completing</h2>
+<p>A worker claims one job at a time. Claiming is a transaction, so two processes, or two threads, never take the same job.</p>
+<pre class="code" data-lang="js"><code>const job = queue.claim({ worker: 'mailer-1' });
+if (job === null) {
+  // nothing is due
+} else {
+  try {
+    send(job.payload);
+    queue.complete(job.id);
+  } catch (error) {
+    queue.fail(job.id, error);
+  }
+}</code></pre>
+<p>Or let the queue drive the loop. <code>process</code> claims until nothing is due, calls your handler, and completes or fails each job:</p>
+<pre class="code" data-lang="js"><code>queue.process((job) =&gt; send(job.payload), { max: 100 });
+// { done: 98, failed: 0, retried: 2 }</code></pre>
+<p>A job that just failed is left for the next drain, so a short backoff cannot burn every attempt of the same job in one run.</p>
+
+<h2 id="leases-dead-workers-and-retries">Leases, dead workers and retries</h2>
+<p>A claimed job carries a lease. If the process dies, the lease runs out and the next <code>claim</code> picks the job up again; the attempt count is not incremented for a reclaimed lease, so a crash loop does not silently consume the retry budget.</p>
+<pre class="code" data-lang="js"><code>const queue = db.queue('email', {
+  lease: 60_000,        // a claimed job stays claimed this long
+  backoff: 'exponential', // or 'fixed'
+  delay: 1_000,         // first retry after 1s
+  factor: 2,            // then 2s, 4s, 8s...
+  maxDelay: 60_000,
+  jitter: 0.2           // spread by +/- 20% so retries do not synchronise
+});</code></pre>
+<p><code>fail()</code> returns the job's new state: <code>{ state: 'pending', attempts, runAt }</code> when it will be retried, <code>{ state: 'failed', attempts, runAt: null }</code> when the attempts are spent. The last error is kept on the job, truncated to 2 KB.</p>
+
+<h2 id="cron">Cron</h2>
+<p>A schedule is a row too. <code>tick()</code> turns due schedules into jobs and moves each schedule to its next matching minute.</p>
+<pre class="code" data-lang="js"><code>const schedule = queue.cron('0 3 * * *', { kind: 'nightly-report' });
+// { id: 'cron-1a2b3c4d5e6f', nextRunAt: 1797898800000 }
+
+setInterval(() =&gt; queue.tick(), 60_000).unref();
+
+queue.schedules();        // [{ id, expression, payload, nextRunAt }]
+queue.unschedule(schedule.id);</code></pre>
+<p>Expressions are the usual five fields: minute, hour, day of month, month, day of week. Each accepts <code>*</code>, a number, a range <code>1-5</code>, a list <code>1,3,5</code> and a step <code>*/15</code> or <code>0-30/10</code>. Next times are computed to the minute. An expression that can never match throws <code>QueueError</code> instead of silently never firing.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Expression</th><th>Means</th></tr></thead>
+<tbody>
+<tr><td><code>*/5 * * * *</code></td><td>every five minutes</td></tr>
+<tr><td><code>0 3 * * *</code></td><td>03:00 every day</td></tr>
+<tr><td><code>30 9 * * 1-5</code></td><td>09:30 Monday to Friday</td></tr>
+<tr><td><code>0 0 1 * *</code></td><td>midnight on the first of the month</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="inspecting-and-repairing">Inspecting and repairing</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Call</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>stats()</code></td><td><code>{ pending, active, failed, due, cron }</code></td></tr>
+<tr><td><code>list({ state, limit })</code></td><td>Jobs, in queue order. <code>state</code> must be one of <code>pending</code>, <code>active</code>, <code>done</code>, <code>failed</code> or <code>dead</code>; anything else is refused with <code>QEED_VALIDATION</code> rather than answered as an empty list.</td></tr>
+<tr><td><code>remove(id)</code></td><td><code>true</code> when the job was there</td></tr>
+<tr><td><code>retryFailed({ limit })</code></td><td>How many failed jobs were put back to pending with a fresh attempt count</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="several-workers">Several workers</h2>
+<p>Every claim is a transaction against the same file, so any number of processes can share one queue and each job still runs once. The test suite runs three child processes draining 40 jobs and checks that 40 distinct ids were claimed.</p>
+<p>What that does not buy you: throughput. Every claim takes the write lock, so a queue with thousands of jobs a second belongs in a real broker. A Qeed queue is the right size for background work that runs in the tens or hundreds per minute next to the data it touches.</p>
+
+<h2 id="what-it-is-not">What it is not</h2>
+<ul>
+  <li>No dashboard and no admin UI: <code>stats()</code> and <code>list()</code> are the interface, and the rows are ordinary Qeed keys you can query yourself.</li>
+  <li>No dead-letter table: a failed job stays in the queue as <code>failed</code> until you <code>retryFailed()</code> or <code>remove()</code> it.</li>
+  <li>No rate limits, no per-queue concurrency caps, no priorities across queues.</li>
+  <li>No delivery guarantee beyond the transaction: a job that was claimed and then crashed mid-handler runs again after its lease expires, so handlers should be idempotent.</li>
+</ul>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="cache.html"><span class="pager-dir">Previous</span><span class="pager-title">Cache System</span></a><a class="pager-link next" href="file-format.html"><span class="pager-dir">Next</span><span class="pager-title">The File Format</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

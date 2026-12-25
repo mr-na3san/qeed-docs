@@ -1,0 +1,7 @@
+expiring inside two minutes: session:1
+everything with a ttl: session:1, session:2
+inside the trace: request-1
+after the trace: null
+cache adjustment: {"from":100,"to":50,"hitRate":1,"entries":3,"targetHitRate":0.9,"changed":true,"reason":"hit rate over target and the cache is mostly empty"}
+statement cache: {"limit":100,"size":1,"hits":1,"misses":1,"evictions":0,"hitRate":0.5}
+bulk keys written: 100

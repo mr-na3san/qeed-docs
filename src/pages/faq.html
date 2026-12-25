@@ -1,0 +1,82 @@
+<h1>FAQ</h1>
+<p class="lead">The questions that come up in the first week, answered with the same bluntness as the rest of this site. Where the answer is "no", it says no and gives the alternative.</p>
+
+<h2>What Qeed is, in one paragraph</h2>
+<p>A synchronous key-value store for Node.js. One SQLite file, JSON and Buffer values, TTL, a query builder, transactions, a read cache, verified backups, and NDJSON export and import. It is the layer you would otherwise write on top of <code>better-sqlite3</code>, finished and tested. Version {{version}}, MIT, by Mr. Na3san.</p>
+
+<h2>Is Qeed a Redis replacement?</h2>
+<p>For a single Node process that wants persistence without a server, often yes: the API covers the parts of Redis people actually use (get, set, delete, increment, TTL, scan by prefix). It is not a replacement for Redis as a shared cache between services, because the cache is per process and every write takes the file lock in turn. If several services need to see the same hot data, you still want Redis.</p>
+
+<h2>Can I use it in production?</h2>
+<p>Yes, with the limits stated plainly: the cache is per process, values are stored in clear unless you set <code>encryptionKey</code>, and concurrent writers serialise on the file lock rather than running in parallel. The library ships 875 tests, including crash consistency under <code>SIGKILL</code>, four processes incrementing one counter, differential testing against a reference model, and mutation testing of the suite itself. That is evidence of care, not a guarantee for your workload. Run it against your own data before you trust it with something you cannot rebuild.</p>
+
+<h2>Why is the API synchronous?</h2>
+<p>Because SQLite is, and pretending otherwise would hide the cost. A synchronous call either returns the value or throws; there is no promise to forget, no ordering bug between two writes, and a transaction is a plain function. The trade-off is that a slow query blocks the event loop, so the API keeps every operation bounded: a query has a hard limit of 10,000 rows and the default is 100.</p>
+
+<h2>Why does <code>transaction</code> reject async callbacks?</h2>
+<p>A SQLite transaction belongs to a connection. If your callback awaited something, the transaction would stay open across unrelated work, holding the write lock and turning every other writer into a <code>QEED_BUSY</code> after the timeout. Qeed refuses the callback instead of letting you discover that in production. Do the async work first, then call <code>transaction</code> with the data in hand.</p>
+
+<h2>Can several processes write to one file?</h2>
+<p>Yes, and the writes serialise on the file lock. <code>inc</code>, <code>dec</code>, <code>merge</code>, <code>push</code>, <code>pull</code>, <code>ensure</code>, <code>setIf</code> and <code>update</code> run their read and their write inside one <code>BEGIN IMMEDIATE</code> transaction, so three processes adding a hundred each end at three hundred rather than at a number that lost updates. What is not safe is a read and a write you write yourself: <code>db.get</code> followed by <code>db.set</code> in your code holds no lock between the two, so wrap that pair in <code>transaction</code>. <code>busyTimeout</code> decides how long a writer waits for the lock before <code>QEED_BUSY</code>.</p>
+
+<h2>Can several processes share the cache?</h2>
+<p>No. The cache lives in the process that made the read. Another process's write is invisible to a cached entry until it expires or is invalidated in that process. If a second process must always see fresh data, open it with <code>cacheEnabled: false</code>.</p>
+
+<h2>Does Qeed encrypt the file?</h2>
+<p>The file itself is plain SQLite, and with no key set anyone with read access to it reads every value. Two things change that. <code>encryptionKey</code> seals each value with AES-256-GCM before it is stored, so the rows are ciphertext and the file is useless without the key. The keys themselves are not sealed: key names, namespaces and row counts stay readable, which is what an index has to do. For whole-file protection use filesystem permissions, full-disk encryption or SQLCipher.</p>
+
+<h2>Can I store a <code>Date</code>?</h2>
+<p>You can pass one and it is stored as its ISO string, because that is what JSON does with a <code>Date</code>. It comes back as a string. Store <code>date.toISOString()</code> explicitly and parse on read if you want the behaviour to be obvious at the call site. An invalid <code>Date</code> is refused with <code>InvalidValueError</code>.</p>
+
+<h2>Why did my Buffer come back as a different object?</h2>
+<p>Every read returns a copy. On a cache hit and on a cache miss, the payload is cloned before it leaves the library, so mutating a returned Buffer cannot corrupt later reads. Compare with <code>Buffer.equals</code>, not <code>===</code>.</p>
+
+<h2>Why are my keys sorted strangely?</h2>
+<p>Keys are ordered by SQLite's default <code>BINARY</code> collation, which compares bytes: uppercase before lowercase, and <code>"user:10"</code> before <code>"user:2"</code>. Zero-pad numeric suffixes, or sort on a numeric field with <code>query().sort('id')</code>.</p>
+
+<h2>Can I use it in Bun, Deno, or the browser?</h2>
+<p>Not as tested. Qeed depends on <code>better-sqlite3</code>, a native Node addon, so it needs a filesystem and a Node runtime it was built for. Bun can load some Node native modules, but this project does not test it. The browser is out: there is no file to open.</p>
+
+<h2>How do I handle schema changes?</h2>
+<p>There is no schema you have to write. Each value is opaque JSON, so adding a field is just writing it. The usual pattern is a version field inside the value and a read path that upgrades old shapes:</p>
+{{code:examples/32-faq-versioning.js|examples/32-faq-versioning.js}}
+{{out:examples/32-faq-versioning.out|Real output}}
+
+<h2>How do I search text?</h2>
+<p>With <code>like</code>, over one namespace, which is a scan. SQLite's <code>LIKE</code> is case-insensitive for ASCII and case-sensitive for everything else, and without <code>fts: true</code> there is no index behind it. Turn <code>fts</code> on and <code>db.search(text)</code> answers from an FTS5 index with bm25 ranking and snippets. If you need your own inverted index yourself in a second namespace, or use SQLite's FTS5 through a direct <code>better-sqlite3</code> connection on the same file. Do not expect <code>like '%term%'</code> to be fast on a large namespace.</p>
+
+<h2>How big can the database get?</h2>
+<p>SQLite's own limit is about 281 TB, so the practical limit is elsewhere: <code>maxValueSize</code> per value, and the fact that any single call materialises its result in memory. <code>query()</code> is capped at 10,000 rows, but <code>keys()</code> and <code>values()</code> have no cap, so scanning a million keys builds a million-element array. Page with <code>limit</code> and <code>offset</code>, or stream with <code>export</code>.</p>
+
+<h2>Is there a CLI?</h2>
+<p>Yes. <code>bin/qeed.js</code> ships with the package and covers inspection and one-off work from a shell or a cron job: <code>get</code>, <code>keys</code>, <code>entries</code>, <code>stats</code>, <code>search</code>, <code>query</code>, <code>history</code>, <code>changes</code>, <code>set</code>, <code>delete</code>, <code>inc</code>, <code>dec</code>, <code>push</code>, <code>pull</code>, <code>revert</code>, <code>init</code>, <code>export</code>, <code>import</code>, <code>backup</code>, <code>restore</code>, <code>repair</code>, <code>audit</code> and <code>verify</code>, with <code>--json</code> and exit codes you can branch on: 0 ok, 1 error, 2 usage, 3 key not found. The <a href="api.html">API reference</a> lists the commands and the flags. The file is ordinary SQLite as well, so the <code>sqlite3</code> shell or any SQLite GUI opens it: the table is <code>qeed</code> and the value column holds JSON text or raw bytes.</p>
+
+<h2>What happens when the disk is full?</h2>
+<p>That path is untested, and this page will not pretend otherwise. Expect a write to fail with <code>QEED_WRITE</code> or <code>QEED_OPEN</code>, and treat the operation as failed rather than retrying blindly. A failed write inside a transaction rolls the transaction back, which is the behaviour you want, but a full disk can also make the rollback itself fail, and that surfaces as <code>TransactionError</code> with "could not be rolled back". Keep enough free space for the WAL to grow, and monitor it.</p>
+
+<h2>How do I test code that uses Qeed?</h2>
+<p>Use <code>':memory:'</code> and <code>{ sweeperInterval: 0 }</code>. No file, no timer, and a fresh database per test. When you need to test expiry, call <code>db.database.sweep()</code> instead of sleeping. When you need a real file, create it in a temp directory and delete the directory in <code>after</code>.</p>
+
+<h2>Is there a migration path from another store?</h2>
+<p>Export to NDJSON in the shape <code>import</code> expects, and import it. The fields are <code>namespace</code>, <code>key</code>, <code>type</code>, <code>value</code>, <code>meta</code>, <code>expiresAt</code>, <code>createdAt</code>, <code>updatedAt</code>; only <code>key</code> and <code>value</code> are required for a JSON row, and the rest default sensibly.</p>
+
+<h2>What does Qeed not do?</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Not supported</th><th>Use instead</th></tr></thead>
+<tbody>
+<tr><td>A cache shared between processes</td><td>Redis, a cache that is the database itself, or <code>cacheConsistency: 'file'</code> when a stale read would be wrong</td></tr>
+<tr><td>Namespaces as a security boundary</td><td>One file per tenant, or the scoped handles for code you do not trust</td></tr>
+<tr><td>Whole-file encryption</td><td><code>encryptionKey</code> seals values; for the file itself, full-disk encryption or SQLCipher</td></tr>
+<tr><td>A network transport for CRDT or cluster</td><td>A file moved by something you trust; there is no socket protocol</td></tr>
+<tr><td>A browser or WASM build</td><td>Node, or the HTTP server from another process</td></tr>
+<tr><td>A cross-shard transaction</td><td>One transaction per shard, or one file</td></tr>
+<tr><td>A queue dashboard, dead-letter table or rate limits</td><td><code>stats()</code>, <code>list()</code>, <code>retryFailed()</code> and your own tooling</td></tr>
+<tr><td>A full disk is handled but not simulated</td><td><code>maxFileBytes</code> is tested and reports <code>QEED_DISK_FULL</code>; a real full disk is left to monitoring</td></tr>
+<tr><td>Triggers on the <code>qeed</code> table</td><td>Nothing: the file is refused on purpose</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Where do I report a bug?</h2>
+<p>The library lives at <a href="https://github.com/mr-na3san/qeed">github.com/mr-na3san/qeed</a>. Include the Qeed version, the Node version, the smallest script that reproduces it, and the error's <code>toJSON()</code> output. If the bug is in this documentation, say which page and what the code does instead.</p>

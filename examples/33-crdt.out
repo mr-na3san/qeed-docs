@@ -1,0 +1,11 @@
+phone before sync: {"title":"Groceries","tags":["home"],"items":["milk"]}
+laptop before sync: {"owner":"ada","tags":["errand"],"items":["bread"]}
+sync: {"sent":3,"received":3}
+phone after sync: {"title":"Groceries","owner":"ada","tags":["home","errand"],"items":["bread","milk"]}
+laptop after sync: {"title":"Groceries","owner":"ada","tags":["home","errand"],"items":["bread","milk"]}
+the two agree: true
+both replicas agree on the winner: true
+the winner is one of the two writes: true
+tags after a concurrent re-add: ["errand","home"]
+operations replayed backwards: {"applied":10,"skipped":0}
+rebuilt state matches: true

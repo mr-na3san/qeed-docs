@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource Routes · Qeed</title>
+<meta name="description" content="Four routes for one resource, described as handlers that take params, query and body, so no framework is a dependency.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="routes">
+<div class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-topbar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-topbar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span class="brand-name">Qeed</span></a>
+  <div class="topbar-actions">
+    <button class="search-trigger" id="searchBtn" type="button" aria-label="Search the documentation"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="ico-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M15.5 12.4A6.4 6.4 0 0 1 7.6 4.5 6.5 6.5 0 1 0 15.5 12.4Z" fill="currentColor"/></svg><svg class="ico-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M1.6 10h2.2M16.2 10h2.2M3.9 3.9l1.6 1.6M14.5 14.5l1.6 1.6M16.1 3.9l-1.6 1.6M5.5 14.5l-1.6 1.6"/></g></svg></button>
+    <a class="ghost-link" href="https://github.com/mr-na3san/qeed">GitHub</a>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
+      <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link is-current" href="routes.html" aria-current="page">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+    </div>
+  </aside>
+  <main class="content" id="content">
+    <article class="prose">
+<h1>Resource Routes</h1>
+<p class="lead">Four routes for one resource, described rather than bound to a framework: a handler takes <code>{ params, query, body }</code> and returns <code>{ status, body }</code>, so adapting it to Express, Fastify or a fetch handler is a few lines.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The generator is a subpath and depends on nothing:</p>
+<pre class="code" data-lang="js"><code>const { createRoutes } = require('@na3san/qeed/routes');
+const router = createRoutes(db, { resource: 'users', basePath: '/users' });</code></pre>
+<p>It answers one question: what are the routes for this collection, and what does each one do with a request. It does not start a server, and it does not know what a framework is.</p>
+
+<h2 id="walking-through-it">Walking through it</h2>
+<figure class="snippet"><div class="block-label">examples/69-routes.js</div><pre class="code" data-lang="js"><code>'use strict';
+// Four routes for one resource, described rather than bound: a handler takes
+// { params, query, body } and returns { status, body }, so any framework adapter
+// is a few lines and this package depends on none of them.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Qeed = require('@na3san/qeed');
+const { createRoutes } = require('@na3san/qeed/routes');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qeed-routes-'));
+const db = new Qeed(path.join(dir, 'app.sqlite'));
+const router = createRoutes(db, { resource: 'users', basePath: '/users', namespace: 'app' });
+
+console.log('routes:', router.routes.map((route) =&gt; `${route.method} ${route.path}`).join(', '));
+
+const call = (method, url, request = {}) =&gt; {
+  const match = router.match(method, url);
+  if (match === null) return `no route for ${method} ${url}`;
+  const response = match.handler({ params: match.params, query: request.query, body: request.body });
+  return `${response.status} ${JSON.stringify(response.body)}`;
+};
+
+console.log('create:', call('PUT', '/users/u:1', { body: { name: 'ada' } }));
+console.log('replace:', call('PUT', '/users/u:1', { body: { name: 'ada lovelace' } }));
+console.log('read:', call('GET', '/users/u:1'));
+console.log('it is a plain key in the namespace:', JSON.stringify(db.get('u:1', { namespace: 'app' })));
+console.log('read a missing key:', call('GET', '/users/u:9'));
+console.log('write without a body:', call('PUT', '/users/u:2'));
+console.log('bad limit:', call('GET', '/users', { query: { limit: '0' } }));
+console.log('list:', call('GET', '/users', { query: { prefix: 'u:' } }));
+console.log('delete:', call('DELETE', '/users/u:1'));
+console.log('delete again:', call('DELETE', '/users/u:1'));
+console.log('unrouted:', call('POST', '/users'));
+
+db.close();
+fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>routes: GET /users, GET /users/:key, PUT /users/:key, DELETE /users/:key
+create: 201 {"key":"u:1","value":{"name":"ada"}}
+replace: 200 {"key":"u:1","value":{"name":"ada lovelace"}}
+read: 200 {"key":"u:1","value":{"name":"ada lovelace"}}
+it is a plain key in the namespace: {"name":"ada lovelace"}
+read a missing key: 404 {"error":"not found"}
+write without a body: 400 {"error":"a request body is required"}
+bad limit: 400 {"error":"limit must be a whole number from 1 to 1000"}
+list: 200 {"items":[{"key":"u:1","value":{"name":"ada lovelace"}}]}
+delete: 204 null
+delete again: 404 {"error":"not found"}
+unrouted: no route for POST /users</code></pre></figure>
+
+<h2 id="the-routes">The routes</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Route</th><th>Answers</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /users</code></td><td>200 with <code>{ items }</code>, filtered by <code>?prefix=</code> and capped by <code>?limit=</code> (100 by default, at most 1000).</td></tr>
+    <tr><td><code>GET /users/:key</code></td><td>200 with <code>{ key, value }</code>, or 404.</td></tr>
+    <tr><td><code>PUT /users/:key</code></td><td>201 the first time, 200 when it replaces, 400 when there is no body.</td></tr>
+    <tr><td><code>DELETE /users/:key</code></td><td>204, or 404 when the key was not there.</td></tr>
+  </tbody>
+</table>
+</div>
+<p><code>match(method, path)</code> returns the handler, the path parameters and the route it matched, or <code>null</code> when nothing does. A handler treats a <code>null</code> request like <code>{}</code>, so a caller with nothing to pass does not get a <code>TypeError</code>. A query string is ignored by the match, so the caller passes it in as <code>query</code>.</p>
+
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+  <li><strong>No server and no middleware.</strong> There is no listening socket, no body parsing and no auth. A handler receives a body that the caller already parsed.</li>
+  <li><strong>No nested resources or relations.</strong> One resource, one collection of keys. Relations between keys are a different row in this project and are not a router's job.</li>
+  <li><strong>No framework adapter in the package.</strong> The shape is deliberately plain so an adapter is a dozen lines in your codebase, where its error conventions belong.</li>
+</ul>
+
+    </article>
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="graphql.html"><span class="pager-dir">Previous</span><span class="pager-title">GraphQL Resolvers</span></a><a class="pager-link next" href="adapters.html"><span class="pager-dir">Next</span><span class="pager-title">Adapters</span></a></nav>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+  </main>
+</div>
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-head"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="searchInput" type="search" placeholder="Search methods, options, errors..." autocomplete="off" spellcheck="false" aria-label="Search query"><button class="icon-btn" id="searchClose" type="button" aria-label="Close search">Esc</button></div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+    <div class="search-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

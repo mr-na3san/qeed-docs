@@ -1,0 +1,26 @@
+count -> 8
+between -> 3
+startsWith -> 8
+endsWith -> 1
+has -> 4
+whereMeta -> 2
+whereText -> 1
+whereType -> 8
+aggregate -> {"count":8,"sum":360,"avg":45,"min":10,"max":80}
+sum -> 360 avg -> 45
+min -> 10 max -> 80
+groupBy -> [{"value":"a","count":4},{"value":"b","count":4}]
+groupBy minCount -> []
+distinct -> ["a","b"]
+countDistinct -> 2
+after -> ["user:07","user:08"]
+map -> ["user:01","user:02"]
+each -> 8 8
+sample -> 3
+nulls -> ["user:01"]
+explain rows -> true
+projection -> {"key":"user:02","tags.0":"even","tags.1":"paid"}
+updateAll -> 4
+after update -> 4
+deleteAll -> 4
+left -> 4

@@ -1,0 +1,6 @@
+value: {"name":"Grace","city":"Cairo","tags":["work"]}
+contested fields: name
+winner: laptop "Grace"
+discarded: phone "Ada"
+after compaction: 0
+value is still: Grace

@@ -1,0 +1,16 @@
+object: {"nested":{"list":[1,2,3]},"flag":true,"none":null}
+array: [1,"two",true,null]
+number: 42 number
+binary is a Buffer: true
+binary bytes: deadbeef
+date comes back as: string 2026-01-01T00:00:00.000Z
+mutating a read does not touch the store: {"nested":{"list":[1,2,3]},"flag":true,"none":null}
+NaN -> QEED_INVALID_VALUE: Unsupported number "NaN" at depth 0; JSON cannot store it
+Infinity -> QEED_INVALID_VALUE: Unsupported number "Infinity" at depth 0; JSON cannot store it
+undefined -> QEED_INVALID_VALUE: Cannot store undefined at depth 0; use delete instead
+function -> QEED_INVALID_VALUE: Unsupported value type "function" at depth 0
+bigint -> QEED_INVALID_VALUE: Unsupported value type "bigint" at depth 0
+invalid Date -> QEED_INVALID_VALUE: Cannot store an invalid Date
+class instance -> QEED_INVALID_VALUE: Unsupported value type at depth 0
+circular -> QEED_INVALID_VALUE: Value nesting exceeds the maximum depth of 64
+70 levels -> QEED_INVALID_VALUE: Value nesting exceeds the maximum depth of 64

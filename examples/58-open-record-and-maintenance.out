@@ -1,0 +1,9 @@
+opens after the first handle: 1
+opens after the second: 2
+last open was this process: true
+due before any run: true
+ran: optimize runs so far: 1
+due straight after: false
+ran: vacuum runs so far: 2
+a read-only handle reads the record: 2
+runs it can see: 2

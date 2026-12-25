@@ -1,0 +1,71 @@
+<h1>What's New in 0.3</h1>
+
+<div class="callout">
+  <span class="callout-icon">i</span>
+  <div><p>This page covers the 0.3.0 release and is kept as it was written. The current release is {{version}}: see the <a href="release-notes.html">release notes</a>.</p></div>
+</div>
+
+<p class="lead">Seven additions from this release: a fast way to fill a database, prepared queries, a query hook, a ceiling on the file, bracketed condition groups, typed keys, and a recorder for when something goes wrong. Each one is here with a runnable example and the limit it actually has.</p>
+
+<h2>Bulk loading</h2>
+<p><code>bulkLoad(entries, options?)</code> fills a database in one transaction with a single upsert per row, instead of the read-then-write that <code>set</code> does. On 5,000 rows it measured 78 ms against 123 ms for <code>mset</code> on the machine this was built on. It takes the same entries as <code>mset</code>, and <code>overwrite: false</code> keeps existing keys and counts them as skipped.</p>
+{{code:examples/40-bulk-load.js|examples/40-bulk-load.js}}
+{{out:examples/40-bulk-load.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ count, skipped, mode, durationMs }</code>, where <code>mode</code> is <code>bulk</code> or <code>set</code>.</dd>
+<dt>Limits</dt><dd>No per-key history and no per-namespace byte-budget check on the fast path, so when <code>history</code> or <code>maxNamespaceBytes</code> is on it runs the exact <code>set</code> path and says <code>mode: 'set'</code>. It emits one <code>bulk</code> event for the load rather than a <code>set</code> event per row. Rows still go through key, TTL, schema and size validation, still clear branch tombstones, still update the search index, and a bad row rolls the whole load back.</dd>
+</dl>
+
+<h2>Prepared queries</h2>
+<p><code>prepareQuery(build)</code> builds a query once and runs it with different values. The predicates are rebuilt from the values you pass, and the SQL text is the same every time the shape is the same, so SQLite compiles the statement once and reuses it. <code>preparedStatements()</code> reports how many are cached.</p>
+{{code:examples/41-prepared-query.js|examples/41-prepared-query.js}}
+{{out:examples/41-prepared-query.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ all(params), get(params), first(params), count(params), sql(params) }</code>.</dd>
+<dt>Limits</dt><dd>The cache holds 100 statements and drops the oldest first, so a loop that changes the shape of its query on every pass compiles each time rather than growing memory. Values are still validated on every call.</dd>
+</dl>
+
+<h2>A hook on every query</h2>
+<p><code>onQuery</code> is called after every builder run with the SQL, the values actually bound, the namespace or namespaces, the row count and the duration. Key reads and writes are not queries and are not reported. It is how you find the slow query without a profiler.</p>
+{{code:examples/42-query-hook.js|examples/42-query-hook.js}}
+{{out:examples/42-query-hook.out|Real output}}
+<dl class="kv">
+<dt>Limits</dt><dd>A hook that throws does not break the query: it is counted as <code>error.QEED_HOOK</code> and emitted as <code>hookError</code> on the event bus. The hook runs in the same thread as the query, so keep it cheap.</dd>
+</dl>
+
+<h2>A ceiling on the file</h2>
+<p><code>maxFileBytes</code> stops the database file growing past a size you choose. It is set as SQLite's own <code>max_page_count</code>, so the ceiling holds on every write path, including <code>import</code> and <code>bulkLoad</code>. A refused write reports <code>QEED_DISK_FULL</code> with <code>reason: 'file-size'</code>, and <code>fileBudget()</code> tells you where you stand.</p>
+{{code:examples/43-file-budget.js|examples/43-file-budget.js}}
+{{out:examples/43-file-budget.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd><code>fileBudget()</code> gives <code>{ limit, bytes, remaining, pages, maxPages }</code>, or <code>null</code> when no ceiling is set.</dd>
+<dt>Limits</dt><dd>The ceiling is on the database file, not the WAL: a checkpoint or a vacuum moves bytes between the two rather than removing them. The error keeps the <code>QEED_DISK_FULL</code> code so a handler that already deals with a full disk keeps working.</dd>
+</dl>
+
+<h2>Bracketed condition groups</h2>
+<p><code>whereGroup(build)</code> and <code>orWhereGroup(build)</code> add a bracketed group, and a group can hold another group, so <code>(a OR b) AND (c OR d)</code> is writable. Inside a group the methods are <code>where</code>, <code>whereMeta</code>, <code>orWhere</code>, <code>whereGroup</code> and <code>orWhereGroup</code>, and every value is still bound as a parameter.</p>
+{{code:examples/44-condition-groups.js|examples/44-condition-groups.js}}
+{{out:examples/44-condition-groups.out|Real output}}
+<dl class="kv">
+<dt>Limits</dt><dd>A group with no conditions is refused rather than rendered as nothing, because an empty group would quietly widen the query. There is no NOT group, and a group cannot point at another namespace.</dd>
+</dl>
+
+<h2>Typed keys</h2>
+<p><code>defineKeySchema(pattern, types)</code> types the variable segments of a key. The types are <code>int</code>, <code>uuid</code>, <code>date</code> (<code>YYYY-MM-DD</code>), <code>string</code> and <code>RegExp</code>. A key that matches the shape with a segment of the wrong type is refused with <code>QEED_INVALID_KEY</code> before anything is written, and a key whose segment count or literal segments do not match passes untouched, so a schema constrains only the keys it describes.</p>
+{{code:examples/45-key-schema.js|examples/45-key-schema.js}}
+{{out:examples/45-key-schema.out|Real output}}
+<dl class="kv">
+<dt>Limits</dt><dd>One type per segment: no optional segments and no alternatives. A declaration naming a segment the pattern does not contain, or a type that does not exist, is refused when you make it rather than ignored. Every write path enforces it, because the check runs at the top of the value check that <code>set</code>, <code>mset</code>, <code>bulkLoad</code>, <code>setIf</code>, <code>inc</code> and <code>import</code> all call.</dd>
+</dl>
+
+<h2>An event recorder</h2>
+<p><code>db.record({ max, types })</code> keeps the last events in a bounded in-memory buffer, so a handle that misbehaved can be inspected without writing listeners first. It taps the emitter alongside normal <code>on</code> listeners rather than replacing them.</p>
+{{code:examples/46-event-recorder.js|examples/46-event-recorder.js}}
+{{out:examples/46-event-recorder.out|Real output}}
+<dl class="kv">
+<dt>Returns</dt><dd><code>{ startedAt, entries(), counts(), clear(), stop() }</code>.</dd>
+<dt>Limits</dt><dd>The buffer lives in the process: it does not survive a restart and does not see events another process wrote. <code>stop()</code> detaches the tap and leaves the entries already kept readable.</dd>
+</dl>
+
+<h2>Where these are documented</h2>
+<p>The API reference carries each signature with its throws; the <a href="query-builder.html">Query Builder</a> page covers groups, prepared queries and the hook in context; the <a href="configuration.html">Configuration</a> page has <code>maxFileBytes</code> and <code>onQuery</code> beside the other options. The library's README runs its own snippets in its test suite, so the examples on this page and the ones there are both executed.</p>

@@ -1,0 +1,13 @@
+update on a missing key: false
+update returns: true
+update keeps the expiry: true
+profile: {"name":"Ada Lovelace"}
+merge returns the new value: {"ui":{"theme":"dark","density":"compact"},"flags":["a"],"count":1}
+merge creates a missing key: {"created":true}
+arrays are replaced, not concatenated: ["a"]
+the object you pass in is not mutated: {"ui":{"density":"roomy"}}
+ensure writes when missing: {"hits":0}
+ensure keeps the existing value: {"hits":0}
+ensure ttl only applies to the write: true
+merge with an array: QEED_INVALID_VALUE - merge requires a plain object
+merge into an array value: QEED_INVALID_VALUE - merge requires the existing value to be an object

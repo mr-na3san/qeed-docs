@@ -1,0 +1,45 @@
+<h1>Feature Flags</h1>
+<p class="lead">A flag client that keeps its definitions in the same file as everything else: a default, per-environment overrides, a percentage rollout that keeps a subject on the same side, and a kill switch that beats all of it.</p>
+
+<h2>Overview</h2>
+<p>The client is a subpath, so the main entry point stays what it was:</p>
+<pre class="code" data-lang="js"><code>const { createFlags } = require('@na3san/qeed/flags');
+const flags = createFlags(db, { environment: 'production' });</code></pre>
+<p>A flag is a definition with three optional parts, evaluated in this order: the kill switch, the override for this environment, the rollout, and finally the default. That order is the whole contract.</p>
+
+<h2>Defining a flag</h2>
+{{code:examples/66-flags.js|examples/66-flags.js}}
+{{out:examples/66-flags.out|Real output}}
+
+<h2>The evaluation order</h2>
+<ol class="steps">
+  <li><strong>The kill switch.</strong> <code>kill(name)</code> makes <code>enabled</code> answer <code>false</code> everywhere, whatever the override and the default say. <code>restore(name)</code> removes it. <code>kill(name)</code> and <code>restore(name)</code> refuse a name that is not defined with <code>QEED_VALIDATION</code>, so a typo cannot look like a switch that worked.</li>
+  <li><strong>The environment override.</strong> <code>overrides: { production: true }</code> applies only to a client created with <code>environment: 'production'</code>, so the same file can serve staging and production with different answers.</li>
+  <li><strong>The rollout.</strong> <code>rollout: 20</code> puts a subject in when a hash of the flag name and the subject lands under 20 out of 100. The same subject always lands the same way, and two flags do not agree on every subject.</li>
+  <li><strong>The default.</strong> Everything else.</li>
+</ol>
+
+<h2>The API</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>define(name, definition)</code></td><td>Stores a definition: <code>default</code>, <code>overrides</code>, <code>rollout</code>. An unknown field is refused.</td></tr>
+    <tr><td><code>read(name)</code></td><td>The stored definition, or <code>null</code>.</td></tr>
+    <tr><td><code>enabled(name, subject)</code></td><td><code>true</code> or <code>false</code>. Throws for a flag that was never defined, because a silent <code>false</code> hides a typo.</td></tr>
+    <tr><td><code>all(subject)</code></td><td>Every flag at once, as an object.</td></tr>
+    <tr><td><code>names()</code></td><td>The defined flags, sorted.</td></tr>
+    <tr><td><code>kill(name)</code>, <code>restore(name)</code>, <code>killed(name)</code></td><td>The switch, in all three directions.</td></tr>
+    <tr><td><code>forget(name)</code></td><td>Removes the definition.</td></tr>
+    <tr><td><code>onChange(listener)</code></td><td>Calls back on every flag write in this namespace, and returns a function that stops it.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>What it does not do</h2>
+<ul>
+  <li><strong>No server and no polling.</strong> A definition lives in the file, so every process reading that file sees the same one. There is nothing to fetch.</li>
+  <li><strong>No percentage stability across a flag rename.</strong> The bucket is the flag name plus the subject, so renaming a flag reshuffles who is in it.</li>
+  <li><strong>No exposure tracking.</strong> Reading a flag records nothing. <code>onChange</code> tells you when a definition changed, not who evaluated it.</li>
+</ul>
+<p>Definitions are ordinary keys in the <code>flags</code> namespace, so they survive a reopen, appear in <code>keys({ namespace: 'flags' })</code>, and travel with a backup like any other key.</p>

@@ -1,0 +1,8 @@
+slow operations: mset
+slow queries: 0
+sample keys: 2000 bytes over zero: true
+history length: 1
+wal mode: wal lagging: true checkpoints: 0
+after optimize: lagging: false checkpoints: 1
+maintenance due: true
+maintenance due after a run: false

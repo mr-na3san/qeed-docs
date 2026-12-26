@@ -296,8 +296,8 @@ run('loose').then((loose) =&gt; {
   console.log('failed:', error.message);
   fs.rmSync(dir, { recursive: true, force: true });
 });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 208 ms
-200 + 200 inc() inside transaction() -&gt; counter = 400 in 200 ms
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 198 ms
+200 + 200 inc() inside transaction() -&gt; counter = 400 in 188 ms
 expected value in both runs: 400
 a reader in a third process sees: 400</code></pre></figure>
 
@@ -427,12 +427,12 @@ target.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>export: {"count":4,"bytes":true}
 lines in the file: 5
-first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798269910795,"updatedAt":1798269910795}
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798286884863,"updatedAt":1798286884863}
 import: {"count":4,"skipped":0,"verified":true,"durationMs":0}
 imported binary survives: true binary payload
 imported other namespace: 1
 import again with overwrite false: {"count":0,"skipped":4,"verified":true,"durationMs":0}
-import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":0}
+import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":1}
 archive keys: 4
 prefix export count: 2
 bad line: QEED_VALIDATION: Import line 2 is not valid JSON

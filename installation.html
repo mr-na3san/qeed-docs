@@ -173,7 +173,7 @@ console.log('version:', Qeed.version);
 console.log('error classes:', typeof Qeed.errors.InvalidKeyError);
 db.close();</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>read through an ESM import: esm
-version: 0.39.5
+version: 0.39.7
 error classes: function</code></pre></figure>
 <p>TypeScript users get <code>types/index.d.ts</code> automatically, because <code>package.json</code> points <code>types</code> at it and the exports map names it per condition. Import it as <code>import Qeed = require('@na3san/qeed')</code> or with <code>esModuleInterop</code> as a default import.</p>
 

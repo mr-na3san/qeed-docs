@@ -140,7 +140,7 @@ instanceof ValidationError: false
 as JSON for a log line: {"name":"InvalidKeyError","code":"QEED_INVALID_KEY","message":"Key must not be empty"}
 closed handle -&gt; QEED_CLOSED: Database is closed
 error classes exported: QeedError, InvalidKeyError, InvalidValueError, ValidationError, TransactionError, QueryError, BackupError, CacheError, DecryptionError, LockError, QueueError, ClusterError, NotLeaderError, SearchError, IntegrityError, ServerError
-version: 0.39.5</code></pre></figure>
+version: 0.39.7</code></pre></figure>
 
 <h2 id="writing-and-reading-values">Writing and reading values</h2>
 <figure class="snippet"><div class="block-label">examples/api-strings.js</div><pre class="code" data-lang="js"><code>'use strict';
@@ -175,8 +175,8 @@ console.log('ensure with a bad key -&gt;', (() =&gt; {
 })());
 
 db.close();</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>set -&gt; {"key":"user:1","namespace":"app","created":true,"expiresAt":null,"updatedAt":1798269920844}
-set on an existing key -&gt; {"key":"user:1","namespace":"app","created":false,"expiresAt":null,"updatedAt":1798269920846}
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>set -&gt; {"key":"user:1","namespace":"app","created":true,"expiresAt":null,"updatedAt":1798286894641}
+set on an existing key -&gt; {"key":"user:1","namespace":"app","created":false,"expiresAt":null,"updatedAt":1798286894643}
 get -&gt; {"name":"Ada L"}
 get missing -&gt; undefined
 has -&gt; true false
@@ -1054,12 +1054,12 @@ target.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>export: {"count":4,"bytes":true}
 lines in the file: 5
-first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798269910795,"updatedAt":1798269910795}
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798286884863,"updatedAt":1798286884863}
 import: {"count":4,"skipped":0,"verified":true,"durationMs":0}
 imported binary survives: true binary payload
 imported other namespace: 1
 import again with overwrite false: {"count":0,"skipped":4,"verified":true,"durationMs":0}
-import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":0}
+import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":1}
 archive keys: 4
 prefix export count: 2
 bad line: QEED_VALIDATION: Import line 2 is not valid JSON
@@ -1371,7 +1371,7 @@ limit and offset: [3,4]
 count ignores limit: 6
 exists: true false
 SQL: SELECT key, value, type FROM qeed WHERE qeed.namespace = ? AND (qeed.expires_at IS NULL OR qeed.expires_at &gt; ?) AND (((CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.status') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.status') END) = ? AND (CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.total') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.total') END) &gt;= ?)) ORDER BY (CASE WHEN qeed.type = 'json' THEN json_extract(CAST(qeed.value AS TEXT), '$.total') WHEN qeed.type = 'jsonb' THEN json_extract(qeed.value, '$.total') END) DESC, qeed.key ASC LIMIT ? OFFSET ?
-params: ["default",1798269909425,"paid",50,10,0]
+params: ["default",1798286883519,"paid",50,10,0]
 default limit is 100: 100
 rows come back as copies: 25</code></pre></figure>
 

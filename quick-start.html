@@ -89,7 +89,7 @@ console.log('cache hit rate:', report.cache.hitRate);
 db.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>settings on first boot: {"theme":"dark","locale":"en","pageSize":20}
-session expires at: 2026-12-26T08:25:12.269Z
+session expires at: 2026-12-26T13:08:06.244Z
 after merge: {"theme":"light","locale":"en","pageSize":20}
 page views: 1 2
 sessions: session:43=user, session:42=admin
@@ -319,11 +319,11 @@ console.log('read+write batch  :', (Number(process.hrtime.bigint() - t2) / 1e6).
 
 db.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 183.7 ms 27215 ops/s
-one transaction   : 56.9 ms 87947 ops/s
-speed-up          : 3.23x
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 191.8 ms 26064 ops/s
+one transaction   : 58.9 ms 84904 ops/s
+speed-up          : 3.26x
 rows after both   : 5000
-read+write batch  : 143.3 ms</code></pre></figure>
+read+write batch  : 167.6 ms</code></pre></figure>
 <p>The speed-up is not a micro-optimisation: outside a transaction every <code>set</code> is its own commit, and a commit is an fsync. The exact ratio depends on your disk; the direction never changes.</p>
 
 <h2 id="edge-cases-worth-knowing-on-day-one">Edge cases worth knowing on day one</h2>

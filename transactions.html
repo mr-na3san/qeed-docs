@@ -189,11 +189,11 @@ console.log('read+write batch  :', (Number(process.hrtime.bigint() - t2) / 1e6).
 
 db.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 183.7 ms 27215 ops/s
-one transaction   : 56.9 ms 87947 ops/s
-speed-up          : 3.23x
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 191.8 ms 26064 ops/s
+one transaction   : 58.9 ms 84904 ops/s
+speed-up          : 3.26x
 rows after both   : 5000
-read+write batch  : 143.3 ms</code></pre></figure>
+read+write batch  : 167.6 ms</code></pre></figure>
 <p>Three patterns, in the order they pay off:</p>
 <ul>
   <li><strong>One transaction per batch</strong>, not per row. The commit is the expensive part.</li>
@@ -255,8 +255,8 @@ run('loose').then((loose) =&gt; {
   console.log('failed:', error.message);
   fs.rmSync(dir, { recursive: true, force: true });
 });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 208 ms
-200 + 200 inc() inside transaction() -&gt; counter = 400 in 200 ms
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 198 ms
+200 + 200 inc() inside transaction() -&gt; counter = 400 in 188 ms
 expected value in both runs: 400
 a reader in a third process sees: 400</code></pre></figure>
 <p>Two processes each calling <code>inc</code> 200 times reach 400, because <code>inc</code> runs its read and its write inside one <code>BEGIN IMMEDIATE</code> transaction: the write lock is taken before the value is read, so neither process can read a value the other is about to change. The example runs both forms, the bare call and the call wrapped in <code>transaction</code>, and prints the same count for both.</p>

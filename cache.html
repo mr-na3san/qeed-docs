@@ -348,10 +348,10 @@ run('cold keys, cache on (1000)', { cacheEntries: 1000 }, 50000, cold);
 run('cold keys, cache off', { cacheEnabled: false }, 50000, cold);
 
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>hot keys, cache on (1000)       200000 reads    335.3 ms    596545 reads/s  hitRate 0.9975  sum 49900000
-hot keys, cache off             200000 reads   1104.0 ms    181167 reads/s  hitRate      0  sum 49900000
-cold keys, cache on (1000)       50000 reads    301.0 ms    166132 reads/s  hitRate 0.0196  sum 1249975000
-cold keys, cache off             50000 reads    258.3 ms    193605 reads/s  hitRate      0  sum 1249975000</code></pre></figure>
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>hot keys, cache on (1000)       200000 reads    329.0 ms    607939 reads/s  hitRate 0.9975  sum 49900000
+hot keys, cache off             200000 reads   1160.7 ms    172307 reads/s  hitRate      0  sum 49900000
+cold keys, cache on (1000)       50000 reads    310.4 ms    161070 reads/s  hitRate 0.0196  sum 1249975000
+cold keys, cache off             50000 reads    265.9 ms    188032 reads/s  hitRate      0  sum 1249975000</code></pre></figure>
 
 <div class="table-wrap">
 <table>

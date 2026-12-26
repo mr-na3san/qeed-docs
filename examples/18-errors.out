@@ -16,4 +16,4 @@ instanceof ValidationError: false
 as JSON for a log line: {"name":"InvalidKeyError","code":"QEED_INVALID_KEY","message":"Key must not be empty"}
 closed handle -> QEED_CLOSED: Database is closed
 error classes exported: QeedError, InvalidKeyError, InvalidValueError, ValidationError, TransactionError, QueryError, BackupError, CacheError, DecryptionError, LockError, QueueError, ClusterError, NotLeaderError, SearchError, IntegrityError, ServerError
-version: 0.39.3
+version: 0.39.7

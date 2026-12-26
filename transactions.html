@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link is-current" href="transactions.html" aria-current="page">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link" href="advanced.html">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.7</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -189,11 +189,11 @@ console.log('read+write batch  :', (Number(process.hrtime.bigint() - t2) / 1e6).
 
 db.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 191.8 ms 26073 ops/s
-one transaction   : 60.1 ms 83140 ops/s
-speed-up          : 3.19x
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>one write per key : 183.7 ms 27215 ops/s
+one transaction   : 56.9 ms 87947 ops/s
+speed-up          : 3.23x
 rows after both   : 5000
-read+write batch  : 146.6 ms</code></pre></figure>
+read+write batch  : 143.3 ms</code></pre></figure>
 <p>Three patterns, in the order they pay off:</p>
 <ul>
   <li><strong>One transaction per batch</strong>, not per row. The commit is the expensive part.</li>
@@ -255,8 +255,8 @@ run('loose').then((loose) =&gt; {
   console.log('failed:', error.message);
   fs.rmSync(dir, { recursive: true, force: true });
 });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 218 ms
-200 + 200 inc() inside transaction() -&gt; counter = 400 in 229 ms
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 208 ms
+200 + 200 inc() inside transaction() -&gt; counter = 400 in 200 ms
 expected value in both runs: 400
 a reader in a third process sees: 400</code></pre></figure>
 <p>Two processes each calling <code>inc</code> 200 times reach 400, because <code>inc</code> runs its read and its write inside one <code>BEGIN IMMEDIATE</code> transaction: the write lock is taken before the value is read, so neither process can read a value the other is about to change. The example runs both forms, the bare call and the call wrapped in <code>transaction</code>, and prints the same count for both.</p>
@@ -370,7 +370,7 @@ the rollback cleared the cache, so the value is fresh: before</code></pre></figu
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="query-builder.html"><span class="pager-dir">Previous</span><span class="pager-title">Query Builder</span></a><a class="pager-link next" href="cache.html"><span class="pager-dir">Next</span><span class="pager-title">Cache System</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.7, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

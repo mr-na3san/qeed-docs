@@ -27,7 +27,7 @@
     <div class="sidebar-inner">
       <div class="sidebar-brand"><span class="mark"><img class="logo-img" src="assets/logo.png" alt="" width="30" height="30" decoding="async"><svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" role="img" aria-label="Qeed"><defs><linearGradient id="qg-sidebar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#qg-sidebar)"/><circle cx="14.6" cy="13.8" r="6.9" fill="none" stroke="#0b0913" stroke-width="4.1"/><path d="M18.6 17.9 24.7 24" stroke="#0b0913" stroke-width="4.1" stroke-linecap="round"/></svg></span><span>Qeed<em>docs</em></span></div>
       <nav><div class="nav-group"><div class="nav-group-title">Getting started</div><ul class="nav-list"><li><a class="nav-link" href="index.html">Home</a></li><li><a class="nav-link" href="installation.html">Installation</a></li><li><a class="nav-link" href="quick-start.html">Quick Start</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Using Qeed</div><ul class="nav-list"><li><a class="nav-link" href="configuration.html">Configuration</a></li><li><a class="nav-link" href="query-builder.html">Query Builder</a></li><li><a class="nav-link" href="transactions.html">Transactions</a></li><li><a class="nav-link" href="cache.html">Cache System</a></li><li><a class="nav-link" href="queue.html">Job Queue</a></li><li><a class="nav-link" href="file-format.html">The File Format</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Building with Qeed</div><ul class="nav-list"><li><a class="nav-link" href="crdt.html">CRDT Sync</a></li><li><a class="nav-link" href="cluster.html">Consensus Clustering</a></li><li><a class="nav-link" href="memory.html">Agent Memory</a></li><li><a class="nav-link" href="flags.html">Feature Flags</a></li><li><a class="nav-link" href="redis.html">Redis-Style Facade</a></li><li><a class="nav-link" href="graphql.html">GraphQL Resolvers</a></li><li><a class="nav-link" href="routes.html">Resource Routes</a></li><li><a class="nav-link" href="adapters.html">Adapters</a></li><li><a class="nav-link" href="cookbook.html">Cookbook</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Reference</div><ul class="nav-list"><li><a class="nav-link" href="api.html">API Reference</a></li><li><a class="nav-link is-current" href="advanced.html" aria-current="page">Advanced Guide</a></li><li><a class="nav-link" href="benchmarks.html">Benchmarks</a></li><li><a class="nav-link" href="faq.html">FAQ</a></li><li><a class="nav-link" href="release-notes.html">Release notes</a></li></ul></div></nav>
-      <div class="sidebar-foot"><span class="version-pill">v0.39.3</span><span class="license">MIT</span></div>
+      <div class="sidebar-foot"><span class="version-pill">v0.39.7</span><span class="license">MIT</span></div>
     </div>
   </aside>
   <main class="content" id="content">
@@ -181,11 +181,11 @@ target.close();
 fs.rmSync(dir, { recursive: true, force: true });</code></pre></figure>
 <figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>export: {"count":4,"bytes":true}
 lines in the file: 5
-first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798240448763,"updatedAt":1798240448763}
-import: {"count":4,"skipped":0,"verified":true,"durationMs":1}
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798269910795,"updatedAt":1798269910795}
+import: {"count":4,"skipped":0,"verified":true,"durationMs":0}
 imported binary survives: true binary payload
 imported other namespace: 1
-import again with overwrite false: {"count":0,"skipped":4,"verified":true,"durationMs":1}
+import again with overwrite false: {"count":0,"skipped":4,"verified":true,"durationMs":0}
 import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":0}
 archive keys: 4
 prefix export count: 2
@@ -299,8 +299,8 @@ run('loose').then((loose) =&gt; {
   console.log('failed:', error.message);
   fs.rmSync(dir, { recursive: true, force: true });
 });</code></pre></figure>
-<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 218 ms
-200 + 200 inc() inside transaction() -&gt; counter = 400 in 229 ms
+<figure class="snippet output"><div class="block-label">Real output</div><pre class="code" data-lang="text"><code>200 + 200 bare inc() calls -&gt; counter = 400 in 208 ms
+200 + 200 inc() inside transaction() -&gt; counter = 400 in 200 ms
 expected value in both runs: 400
 a reader in a third process sees: 400</code></pre></figure>
 <p>Until 0.1.1 a counter shared by two processes lost updates, because the read and the write were separate statements with a JavaScript value in between. Since 0.2.0 every read-modify-write runs inside a transaction that takes SQLite's write lock with <code>BEGIN IMMEDIATE</code>, so the whole operation is atomic across processes and the numbers above add up.</p>
@@ -731,7 +731,7 @@ report names the database: true</code></pre></figure>
 
     </article>
     <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="api.html"><span class="pager-dir">Previous</span><span class="pager-title">API Reference</span></a><a class="pager-link next" href="benchmarks.html"><span class="pager-dir">Next</span><span class="pager-title">Benchmarks</span></a></nav>
-    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.3, written from the source and the test suite.</p></footer>
+    <footer class="site-footer"><p>Qeed is built and maintained by Mr.&nbsp;Na3san. Docs for version 0.39.7, written from the source and the test suite.</p></footer>
   </main>
 </div>
 <div class="search-overlay" id="searchOverlay" hidden>

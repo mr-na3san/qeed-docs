@@ -1,5 +1,5 @@
-set -> {"key":"user:1","namespace":"app","created":true,"expiresAt":null,"updatedAt":1798286894641}
-set on an existing key -> {"key":"user:1","namespace":"app","created":false,"expiresAt":null,"updatedAt":1798286894643}
+set -> {"key":"user:1","namespace":"app","created":true,"expiresAt":null,"updatedAt":1798287559671}
+set on an existing key -> {"key":"user:1","namespace":"app","created":false,"expiresAt":null,"updatedAt":1798287559673}
 get -> {"name":"Ada L"}
 get missing -> undefined
 has -> true false

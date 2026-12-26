@@ -1,11 +1,11 @@
 export: {"count":4,"bytes":true}
 lines in the file: 5
-first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798286884863,"updatedAt":1798286884863}
+first line: {"namespace":"default","key":"blob","type":"buffer","value":"YmluYXJ5IHBheWxvYWQ=","meta":null,"expiresAt":null,"createdAt":1798287550015,"updatedAt":1798287550015}
 import: {"count":4,"skipped":0,"verified":true,"durationMs":0}
 imported binary survives: true binary payload
 imported other namespace: 1
 import again with overwrite false: {"count":0,"skipped":4,"verified":true,"durationMs":0}
-import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":1}
+import into a forced namespace: {"count":4,"skipped":0,"verified":true,"durationMs":0}
 archive keys: 4
 prefix export count: 2
 bad line: QEED_VALIDATION: Import line 2 is not valid JSON

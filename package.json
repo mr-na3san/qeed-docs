@@ -17,7 +17,7 @@
     "search:test": "node scripts/search-test.mjs"
   },
   "devDependencies": {
-    "@na3san/qeed": "file:../../tmp/na3san-qeed-0.39.7.tgz",
+    "@na3san/qeed": "file:../../tmp/na3san-qeed-1.0.0.tgz",
     "better-sqlite3": "^13.2.0",
     "puppeteer-core": "^23.11.1"
   }

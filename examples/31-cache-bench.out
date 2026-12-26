@@ -1,4 +1,4 @@
-hot keys, cache on (1000)       200000 reads    329.0 ms    607939 reads/s  hitRate 0.9975  sum 49900000
-hot keys, cache off             200000 reads   1160.7 ms    172307 reads/s  hitRate      0  sum 49900000
-cold keys, cache on (1000)       50000 reads    310.4 ms    161070 reads/s  hitRate 0.0196  sum 1249975000
-cold keys, cache off             50000 reads    265.9 ms    188032 reads/s  hitRate      0  sum 1249975000
+hot keys, cache on (1000)       200000 reads    319.1 ms    626739 reads/s  hitRate 0.9975  sum 49900000
+hot keys, cache off             200000 reads   1132.9 ms    176541 reads/s  hitRate      0  sum 49900000
+cold keys, cache on (1000)       50000 reads    297.5 ms    168093 reads/s  hitRate 0.0196  sum 1249975000
+cold keys, cache off             50000 reads    268.5 ms    186189 reads/s  hitRate      0  sum 1249975000
